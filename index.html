@@ -86,11 +86,11 @@
                     <h1 class="text-xl font-black tracking-wider">50音特訓大師</h1>
                     <p class="text-indigo-200 text-xs">日文五十音隨堂測驗</p>
                 </div>
-                <!-- 待複習錯題提示 -->
-                <div class="flex items-center gap-1.5 bg-indigo-700/60 px-3 py-1.5 rounded-full border border-indigo-500/30 text-xs font-bold text-yellow-300">
-                    <span>🧠 待複習錯題:</span>
+                <!-- 可點擊切換「專屬錯題複習模式」的按鈕 -->
+                <button id="review-mode-btn" onclick="toggleReviewOnlyMode()" title="點擊切換「專屬錯題複習模式」" class="flex items-center gap-1.5 bg-indigo-700/70 hover:bg-indigo-800 px-3 py-1.5 rounded-full border border-indigo-400/40 text-xs font-bold text-yellow-300 transition active:scale-95 shadow-sm cursor-pointer">
+                    <span id="review-pool-label">🧠 待複習錯題:</span>
                     <span id="review-pool-count" class="font-black text-sm">0</span>
-                </div>
+                </button>
             </div>
 
             <!-- 20題進度條與紀錄 -->
@@ -167,6 +167,7 @@
             <div id="quiz-area" class="w-full flex flex-col items-center">
                 <!-- Character Display -->
                 <div id="card-container" class="w-36 h-36 bg-white border-4 border-indigo-100 rounded-3xl shadow-inner flex flex-col items-center justify-center mb-3 relative">
+                    <span id="retry-badge" class="hidden absolute top-2 left-2 text-[10px] font-black px-2 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 rounded-full">🔁 當下重考</span>
                     <span id="char-display" class="jp-char text-6xl text-indigo-900 select-none">あ</span>
                     <span id="char-type-tag" class="absolute bottom-2 text-[10px] font-bold px-2 py-0.5 bg-indigo-50 text-indigo-500 rounded-full">平假名</span>
                     
@@ -275,7 +276,7 @@
                 <div class="text-center mb-3">
                     <div class="text-3xl mb-1">🎉</div>
                     <h2 class="text-xl font-black text-indigo-900">本輪 20 題特訓完成！</h2>
-                    <p class="text-xs text-gray-500">錯題已自動加入下一輪優先記憶庫</p>
+                    <p class="text-xs text-gray-500">累積錯題已自動保存，下一輪與錯題模式可持續複習</p>
                 </div>
 
                 <!-- 成績統計 -->
@@ -289,7 +290,7 @@
                         <div id="final-highscore" class="text-lg font-black text-emerald-600 font-mono">0</div>
                     </div>
                     <div>
-                        <div class="text-[10px] text-gray-500 font-bold">本輪答錯</div>
+                        <div class="text-[10px] text-gray-500 font-bold">累積待複習</div>
                         <div id="final-wrong-count" class="text-lg font-black text-red-500 font-mono">0</div>
                     </div>
                 </div>
@@ -304,7 +305,7 @@
                 </div>
 
                 <button onclick="restartGame()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-lg transition active:scale-95 text-sm">
-                    🔄 開始下一輪特訓 (含錯題複習)
+                    🔄 開始下一輪特訓 (含累積錯題複習)
                 </button>
             </div>
         </div>
@@ -414,6 +415,13 @@
             ]
         };
 
+        const ALL_KANA_ITEMS = [
+            ...kanaDatabase.basic,
+            ...kanaDatabase.dakuon,
+            ...kanaDatabase.youon
+        ];
+        const STORAGE_WRONG_POOL_KEY = 'kanaPersistentWrongPoolV1';
+
         // State variables
         let practiceType = 'quiz'; // 'quiz', 'write', or 'chart'
         let chartCategory = 'basic'; // 'basic', 'dakuon', 'youon'
@@ -430,7 +438,10 @@
         const TOTAL_QUESTIONS = 20;
 
         let wrongList = [];
-        let persistentWrongPool = [];
+        let persistentWrongPool = []; // 累積待複習錯題池（隔輪或複習專區答對才移除）
+        let immediateRetryQueue = []; // 當下立刻重考佇列
+        let isImmediateRetry = false; // 標記目前題目是否為「答錯當下立刻重考」
+        let isReviewOnlyMode = false; // 專屬錯題複習模式開關
         let isAnswering = false;
         let countdownTimer = null;
         let soundEnabled = true;
@@ -450,6 +461,41 @@
         let useNaturalAudio = true; // 預設優先使用線上自然真人感日文音檔
         let currentAudioPlayer = null;
         const audioCache = new Map();
+
+        // 載入與儲存累積待複習錯題池 (localStorage)
+        function findKanaItemByRomaji(romaji) {
+            return ALL_KANA_ITEMS.find(k => k.romaji === romaji) || null;
+        }
+
+        function loadSavedWrongPool() {
+            try {
+                const raw = localStorage.getItem(STORAGE_WRONG_POOL_KEY);
+                if (!raw) {
+                    persistentWrongPool = [];
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) {
+                    persistentWrongPool = [];
+                    return;
+                }
+                persistentWrongPool = parsed
+                    .map(entry => {
+                        const rom = typeof entry === 'string' ? entry : entry?.romaji;
+                        return findKanaItemByRomaji(rom);
+                    })
+                    .filter(Boolean);
+            } catch (e) {
+                persistentWrongPool = [];
+            }
+        }
+
+        function saveWrongPool() {
+            try {
+                const romajis = persistentWrongPool.map(item => item.romaji);
+                localStorage.setItem(STORAGE_WRONG_POOL_KEY, JSON.stringify(romajis));
+            } catch (e) {}
+        }
 
         function loadJapaneseVoice() {
             if (!('speechSynthesis' in window)) return;
@@ -669,6 +715,7 @@
         }
 
         function init() {
+            loadSavedWrongPool();
             updateHighscoreUI();
             initCanvas();
             updateKanaList();
@@ -687,6 +734,8 @@
             const countEl = document.getElementById('question-count-display');
             const progressEl = document.getElementById('progress-bar');
             const poolEl = document.getElementById('review-pool-count');
+            const reviewBtn = document.getElementById('review-mode-btn');
+            const reviewLabel = document.getElementById('review-pool-label');
 
             if (scoreEl) scoreEl.textContent = score;
             if (streakEl) streakEl.textContent = `${streak} 🔥`;
@@ -696,6 +745,39 @@
                 progressEl.style.width = `${pct}%`;
             }
             if (poolEl) poolEl.textContent = persistentWrongPool.length;
+
+            // 更新右上角「待複習錯題 / 複習中」按鈕視覺狀態
+            if (reviewBtn && reviewLabel) {
+                if (isReviewOnlyMode) {
+                    reviewLabel.textContent = '🔥 複習中:';
+                    reviewBtn.className = 'flex items-center gap-1.5 bg-amber-300 hover:bg-amber-200 px-3 py-1.5 rounded-full border-2 border-red-500 text-xs font-black text-red-900 transition active:scale-95 shadow-md cursor-pointer animate-pulse';
+                } else {
+                    reviewLabel.textContent = '🧠 待複習錯題:';
+                    reviewBtn.className = 'flex items-center gap-1.5 bg-indigo-700/70 hover:bg-indigo-800 px-3 py-1.5 rounded-full border border-indigo-400/40 text-xs font-bold text-yellow-300 transition active:scale-95 shadow-sm cursor-pointer';
+                }
+            }
+        }
+
+        // 切換專屬錯題複習模式
+        function toggleReviewOnlyMode() {
+            if (!isReviewOnlyMode && persistentWrongPool.length === 0) {
+                showFeedback(true, '✨ 目前沒有待複習錯題，繼續保持全對紀錄！');
+                setTimeout(hideFeedback, 1600);
+                return;
+            }
+            isReviewOnlyMode = !isReviewOnlyMode;
+            if (practiceType === 'chart') {
+                setPracticeType('quiz');
+            }
+            updateStatsUI();
+            loadNextQuestion();
+            if (isReviewOnlyMode) {
+                showFeedback(false, `🔥 已進入「專屬錯題複習模式」（共 ${persistentWrongPool.length} 題，答對即移除！）`);
+                setTimeout(hideFeedback, 1800);
+            } else {
+                showFeedback(true, '🎯 已返回一般特訓模式');
+                setTimeout(hideFeedback, 1200);
+            }
         }
 
         // 切換練習類型: 選擇題 (quiz) vs 手寫 (write) vs 對照表 (chart)
@@ -905,6 +987,8 @@
             streak = 0;
             questionIndex = 0;
             wrongList = [];
+            immediateRetryQueue = [];
+            isImmediateRetry = false;
             isAnswering = false;
 
             updateStatsUI();
@@ -921,27 +1005,65 @@
             }
         }
 
+        // 從累積錯題池輪替抽題（不提前刪除，答對才真正移除）
+        function pickFromPersistentWrongPool(preferActiveRange = false) {
+            if (persistentWrongPool.length === 0) return null;
+            let idx = 0;
+            if (preferActiveRange) {
+                const inRangeIdx = persistentWrongPool.findIndex(item =>
+                    activeKanaList.some(a => a.romaji === item.romaji)
+                );
+                idx = inRangeIdx >= 0 ? inRangeIdx : 0;
+            }
+            const picked = persistentWrongPool[idx];
+            // 移到池尾輪替，避免連續抽到同一題
+            persistentWrongPool.splice(idx, 1);
+            persistentWrongPool.push(picked);
+            saveWrongPool();
+            return picked;
+        }
+
         function loadNextQuestion() {
             clearCountdown();
             hideFeedback();
 
-            if (questionIndex >= TOTAL_QUESTIONS) {
+            if (!isReviewOnlyMode && questionIndex >= TOTAL_QUESTIONS) {
                 showGameOverModal();
                 return;
             }
 
             isAnswering = false;
-            updateStatsUI();
+            isImmediateRetry = false;
 
-            // 優先從上一輪累積的錯題記憶池抽題
-            if (persistentWrongPool.length > 0) {
-                currentQuestion = persistentWrongPool.shift();
-                updateStatsUI();
+            // 1. 優先處理「答錯當下立刻重考」佇列（此題答對只算當下過關，不移除錯題池）
+            if (immediateRetryQueue.length > 0) {
+                currentQuestion = immediateRetryQueue.shift();
+                isImmediateRetry = true;
+            } else if (isReviewOnlyMode) {
+                // 2. 專屬錯題複習模式：100% 從累積錯題池抽題（答對才移除）
+                if (persistentWrongPool.length === 0) {
+                    isReviewOnlyMode = false;
+                    updateStatsUI();
+                    showFeedback(true, '🎊 太厲害了！所有待複習錯題已全部清空！');
+                    setTimeout(() => {
+                        hideFeedback();
+                        loadNextQuestion();
+                    }, 1600);
+                    return;
+                }
+                currentQuestion = pickFromPersistentWrongPool(false);
+                isImmediateRetry = false;
+            } else if (persistentWrongPool.length > 0 && Math.random() < 0.4) {
+                // 3. 一般模式後續題目：40% 機率穿插抽考累積錯題（隔題驗證，答對即移除）
+                currentQuestion = pickFromPersistentWrongPool(true);
+                isImmediateRetry = false;
             } else {
                 const randIdx = Math.floor(Math.random() * activeKanaList.length);
                 currentQuestion = activeKanaList[randIdx];
+                isImmediateRetry = false;
             }
 
+            updateStatsUI();
             determineDisplayType();
 
             if (practiceType === 'quiz') {
@@ -958,10 +1080,15 @@
         function setupQuizQuestion() {
             const charEl = document.getElementById('char-display');
             const tagEl = document.getElementById('char-type-tag');
+            const retryBadge = document.getElementById('retry-badge');
             const vocabJp = document.getElementById('vocab-jp');
             const vocabRom = document.getElementById('vocab-romaji');
             const vocabZh = document.getElementById('vocab-zh');
             const grid = document.getElementById('options-grid');
+
+            if (retryBadge) {
+                retryBadge.classList.toggle('hidden', !isImmediateRetry);
+            }
 
             const targetChar = currentDisplayType === 'hira' ? currentQuestion.hira : currentQuestion.kata;
             if (charEl) {
@@ -1004,6 +1131,21 @@
             }
         }
 
+        // 二次驗證：只有非「當下立刻重考」時答對，才真正從待複習錯題池移除
+        function handleVerifiedCorrect(item) {
+            if (!item) return { removedFromPool: false };
+            if (isImmediateRetry) {
+                return { removedFromPool: false };
+            }
+            const beforeLen = persistentWrongPool.length;
+            persistentWrongPool = persistentWrongPool.filter(w => w.romaji !== item.romaji);
+            if (persistentWrongPool.length !== beforeLen) {
+                saveWrongPool();
+                return { removedFromPool: true };
+            }
+            return { removedFromPool: false };
+        }
+
         function checkAnswer(selectedRomaji, btnElement) {
             if (isAnswering) return;
             isAnswering = true;
@@ -1021,6 +1163,7 @@
             playCurrentKanaSound();
 
             if (isCorrect) {
+                const { removedFromPool } = handleVerifiedCorrect(currentQuestion);
                 streak++;
                 score += 10 + Math.min(streak * 2, 20);
                 if (score > highScore) {
@@ -1029,11 +1172,21 @@
                     updateHighscoreUI();
                 }
                 updateStatsUI();
-                showFeedback(true, `🎉 太棒了！正確讀音就是 「${currentQuestion.romaji}」`);
+
+                let msg = `🎉 太棒了！正確讀音就是 「${currentQuestion.romaji}」`;
+                if (isImmediateRetry) {
+                    msg = `✅ 當下重考過關！已保留至待複習錯題供後續驗證`;
+                } else if (removedFromPool) {
+                    msg = `🌟 複習過關！已從待複習錯題移除 「${currentQuestion.romaji}」`;
+                }
+                showFeedback(true, msg);
+
                 setTimeout(() => {
-                    questionIndex++;
+                    if (!isReviewOnlyMode && !isImmediateRetry) {
+                        questionIndex++;
+                    }
                     loadNextQuestion();
-                }, 900);
+                }, isImmediateRetry || removedFromPool ? 1250 : 900);
             } else {
                 if (btnElement) btnElement.classList.add('btn-wrong');
                 streak = 0;
@@ -1049,6 +1202,10 @@
             }
             if (!persistentWrongPool.some(w => w.romaji === item.romaji)) {
                 persistentWrongPool.push(item);
+                saveWrongPool();
+            }
+            if (!immediateRetryQueue.some(q => q.romaji === item.romaji)) {
+                immediateRetryQueue.unshift(item);
             }
         }
 
@@ -1082,7 +1239,9 @@
 
         function skipErrorCountdown() {
             clearCountdown();
-            questionIndex++;
+            if (!isReviewOnlyMode && !isImmediateRetry) {
+                questionIndex++;
+            }
             loadNextQuestion();
         }
 
@@ -1122,7 +1281,7 @@
 
             if (finalScore) finalScore.textContent = score;
             if (finalHigh) finalHigh.textContent = highScore;
-            if (finalWrong) finalWrong.textContent = wrongList.length;
+            if (finalWrong) finalWrong.textContent = persistentWrongPool.length;
 
             if (grid) {
                 grid.innerHTML = '';
@@ -1223,7 +1382,10 @@
 
             const targetChar = currentDisplayType === 'hira' ? currentQuestion.hira : currentQuestion.kata;
 
-            if (tagEl) tagEl.textContent = currentDisplayType === 'hira' ? '請寫出平假名' : '請寫出片假名';
+            if (tagEl) {
+                const baseTag = currentDisplayType === 'hira' ? '請寫出平假名' : '請寫出片假名';
+                tagEl.textContent = isImmediateRetry ? `🔁 當下重考 · ${baseTag}` : baseTag;
+            }
             if (romEl) romEl.textContent = currentQuestion.romaji;
             if (revealEl) {
                 revealEl.textContent = targetChar;
@@ -1286,6 +1448,7 @@
             playCurrentKanaSound();
 
             if (isCorrect) {
+                const { removedFromPool } = handleVerifiedCorrect(currentQuestion);
                 streak++;
                 score += 15 + Math.min(streak * 2, 20);
                 if (score > highScore) {
@@ -1294,11 +1457,21 @@
                     updateHighscoreUI();
                 }
                 updateStatsUI();
-                showFeedback(true, `🎉 筆畫精準！寫出正確的 「${targetChar} (${currentQuestion.romaji})」`);
+
+                let msg = `🎉 筆畫精準！寫出正確的 「${targetChar} (${currentQuestion.romaji})」`;
+                if (isImmediateRetry) {
+                    msg = `✅ 當下重考過關！已保留至待複習錯題供後續驗證`;
+                } else if (removedFromPool) {
+                    msg = `🌟 複習過關！已從待複習錯題移除 「${targetChar}」`;
+                }
+                showFeedback(true, msg);
+
                 setTimeout(() => {
-                    questionIndex++;
+                    if (!isReviewOnlyMode && !isImmediateRetry) {
+                        questionIndex++;
+                    }
                     loadNextQuestion();
-                }, 1000);
+                }, isImmediateRetry || removedFromPool ? 1300 : 1000);
             } else {
                 streak = 0;
                 recordWrongQuestion(currentQuestion);
@@ -1592,6 +1765,7 @@
         }
 
         // 明確掛載至 window 確保 inline onclick 隨時可呼叫
+        window.toggleReviewOnlyMode = toggleReviewOnlyMode;
         window.setPracticeType = setPracticeType;
         window.setChartCategory = setChartCategory;
         window.selectChartCell = selectChartCell;
