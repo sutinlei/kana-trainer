@@ -141,10 +141,15 @@
                         <input type="checkbox" id="range-youon" onchange="toggleRange()" class="rounded text-indigo-600 focus:ring-indigo-500"> 拗音
                     </label>
                 </div>
-                <!-- 語音開關按鈕 -->
-                <button id="sound-toggle-btn" onclick="toggleSound()" class="px-2.5 py-1 bg-indigo-100 text-indigo-700 font-bold rounded-lg hover:bg-indigo-200 transition active:scale-95 flex items-center gap-1 text-[11px] ml-auto">
-                    <span id="sound-icon">🔊</span> 語音: 開
-                </button>
+                <!-- 語音開關與人聲選擇按鈕 -->
+                <div class="flex items-center gap-1 ml-auto">
+                    <select id="voice-select" onchange="onVoiceSelectChange()" title="選擇日文語音" class="max-w-[125px] truncate bg-white border border-indigo-200 text-indigo-700 font-bold rounded-lg px-1.5 py-1 text-[10px] focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                        <option value="natural-audio">✨ 真人自然音檔</option>
+                    </select>
+                    <button id="sound-toggle-btn" onclick="toggleSound()" class="px-2.5 py-1 bg-indigo-100 text-indigo-700 font-bold rounded-lg hover:bg-indigo-200 transition active:scale-95 flex items-center gap-1 text-[11px] shrink-0">
+                        <span id="sound-icon">🔊</span> 語音: 開
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -202,9 +207,14 @@
                         <span id="write-type-tag" class="text-xs font-black bg-indigo-600 text-white px-2 py-0.5 rounded-lg shrink-0">請寫出平假名</span>
                         <span id="write-prompt-romaji" class="text-2xl font-black text-indigo-900 font-mono">ka</span>
                     </div>
-                    <button onclick="playCurrentKanaSound()" class="px-2.5 py-1 bg-white hover:bg-indigo-100 text-indigo-600 font-bold rounded-xl border border-indigo-200 text-xs transition active:scale-95 shadow-sm flex items-center gap-1">
-                        🔊 <span class="text-[10px]">發音</span>
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                        <button id="write-strict-btn" onclick="toggleWriteStrictness()" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold rounded-xl border border-amber-200 text-[10px] transition active:scale-95" title="切換手寫判定寬鬆度">
+                            🎯 判定: 適中
+                        </button>
+                        <button onclick="playCurrentKanaSound()" class="px-2.5 py-1 bg-white hover:bg-indigo-100 text-indigo-600 font-bold rounded-xl border border-indigo-200 text-xs transition active:scale-95 shadow-sm flex items-center gap-1">
+                            🔊 <span class="text-[10px]">發音</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- 手寫板 Canvas 區域 -->
@@ -432,26 +442,92 @@
         let strokePoints = [];
         let strokeCount = 0;
         let isAnswerRevealed = false;
-
-        // Speech Synthesis
+        let writeStrictMode = 'normal'; // 'relaxed' (寬鬆), 'normal' (適中), 'strict' (嚴格)
+        const refFeatureCache = new Map();
         let jpVoice = null;
+        let availableJpVoices = [];
+        let speechQueueTimers = [];
+        let useNaturalAudio = true; // 預設優先使用線上自然真人感日文音檔
+        let currentAudioPlayer = null;
+        const audioCache = new Map();
 
         function loadJapaneseVoice() {
             if (!('speechSynthesis' in window)) return;
             const voices = window.speechSynthesis.getVoices();
             if (!voices || voices.length === 0) return;
 
-            const jaVoices = voices.filter(v => v.lang.includes('ja') || v.lang.includes('JP'));
-            const preferredNames = ['Google 日本語', 'Kyoko', 'Nanami', 'Ayumi', 'Haruka', 'O-Ren', 'Female'];
+            availableJpVoices = voices.filter(v =>
+                v.lang && (v.lang.toLowerCase().startsWith('ja') || v.lang.toUpperCase().includes('JP'))
+            );
+
+            const preferredNames = [
+                'Microsoft Nanami',
+                'Nanami',
+                'Google 日本語',
+                'Kyoko',
+                'O-Ren',
+                'Haruka',
+                'Ayumi',
+                'Sayaka',
+                'Ichiro'
+            ];
+
+            let selected = null;
             for (const name of preferredNames) {
-                const found = jaVoices.find(v => v.name.includes(name));
+                const found = availableJpVoices.find(v => v.name.includes(name));
                 if (found) {
-                    jpVoice = found;
-                    return;
+                    selected = found;
+                    break;
                 }
             }
-            if (jaVoices.length > 0) {
-                jpVoice = jaVoices[0];
+            if (!selected && availableJpVoices.length > 0) {
+                selected = availableJpVoices[0];
+            }
+
+            if (selected && !jpVoice) {
+                jpVoice = selected;
+            }
+
+            const voiceSelect = document.getElementById('voice-select');
+            if (voiceSelect) {
+                voiceSelect.innerHTML = '';
+
+                // 第一選項固定為「✨ 真人自然音檔」
+                const naturalOpt = document.createElement('option');
+                naturalOpt.value = 'natural-audio';
+                naturalOpt.textContent = '✨ 真人自然音檔';
+                if (useNaturalAudio) naturalOpt.selected = true;
+                voiceSelect.appendChild(naturalOpt);
+
+                availableJpVoices.forEach((v, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = idx.toString();
+                    const shortName = v.name
+                        .replace('Microsoft ', '')
+                        .replace(' Online (Natural)', ' (自然)')
+                        .replace(' - Japanese (Japan)', '');
+                    opt.textContent = `🎙️ ${shortName}`;
+                    if (!useNaturalAudio && jpVoice && v.name === jpVoice.name) {
+                        opt.selected = true;
+                    }
+                    voiceSelect.appendChild(opt);
+                });
+            }
+        }
+
+        function onVoiceSelectChange() {
+            const voiceSelect = document.getElementById('voice-select');
+            if (!voiceSelect) return;
+            if (voiceSelect.value === 'natural-audio') {
+                useNaturalAudio = true;
+                speakText('こんにちは', 0.9);
+                return;
+            }
+            useNaturalAudio = false;
+            const idx = parseInt(voiceSelect.value, 10);
+            if (!isNaN(idx) && availableJpVoices[idx]) {
+                jpVoice = availableJpVoices[idx];
+                speakText('こんにちは', 0.9);
             }
         }
 
@@ -460,24 +536,120 @@
             window.speechSynthesis.onvoiceschanged = loadJapaneseVoice;
         }
 
-        function speakText(text, rate = 0.85) {
-            if (!soundEnabled || !('speechSynthesis' in window) || !text) return;
-            try {
+        function stopAllAudio() {
+            if (currentAudioPlayer) {
+                try {
+                    currentAudioPlayer.pause();
+                    currentAudioPlayer.currentTime = 0;
+                } catch (e) {}
+                currentAudioPlayer = null;
+            }
+            if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
-                const cleanText = text.replace(/\s*\(.*?\)\s*/g, '').trim();
-                const utterance = new SpeechSynthesisUtterance(cleanText || text);
-                utterance.lang = 'ja-JP';
-                if (jpVoice) utterance.voice = jpVoice;
-                utterance.rate = rate;
-                utterance.pitch = 1.05;
-                window.speechSynthesis.speak(utterance);
+            }
+            clearSpeechTimers();
+        }
+
+        function clearSpeechTimers() {
+            speechQueueTimers.forEach(t => clearTimeout(t));
+            speechQueueTimers = [];
+        }
+
+        // 瀏覽器內建語音備援函式 (支援語速 0.9 與標點停頓)
+        function speakWithWebSpeech(targetText, rate = 0.9) {
+            if (!('speechSynthesis' in window) || !targetText) return;
+            try {
+                const tokens = targetText.split(/([、，。．！？!?]+)/).filter(s => s.trim().length > 0);
+                const segments = [];
+                for (let i = 0; i < tokens.length; i++) {
+                    const part = tokens[i].trim();
+                    if (/^[、，。．！？!?]+$/.test(part)) {
+                        if (segments.length > 0) {
+                            segments[segments.length - 1].pauseAfter = /[。．！？!?]/.test(part) ? 450 : 240;
+                        }
+                    } else {
+                        segments.push({ text: part, pauseAfter: 0 });
+                    }
+                }
+
+                if (segments.length === 0) return;
+
+                const speakSegment = (index) => {
+                    if (!soundEnabled || index >= segments.length) return;
+                    const seg = segments[index];
+                    const utterance = new SpeechSynthesisUtterance(seg.text);
+                    utterance.lang = 'ja-JP';
+                    if (jpVoice) utterance.voice = jpVoice;
+                    utterance.rate = rate;
+                    utterance.pitch = 1.02;
+
+                    utterance.onend = () => {
+                        if (index + 1 < segments.length) {
+                            const timer = setTimeout(() => {
+                                speakSegment(index + 1);
+                            }, seg.pauseAfter || 180);
+                            speechQueueTimers.push(timer);
+                        }
+                    };
+
+                    window.speechSynthesis.speak(utterance);
+                };
+
+                speakSegment(0);
             } catch (e) {
-                console.warn('Speech error:', e);
+                console.warn('WebSpeech error:', e);
+            }
+        }
+
+        // 優先播放自然真人日文音檔，載入失敗或離線時自動無縫退回 Web Speech
+        function speakText(text, rate = 0.9) {
+            if (!soundEnabled || !text) return;
+            stopAllAudio();
+
+            // 清除括號標注（例如 "雨 (あめ)" -> "雨"）
+            const cleanText = text.replace(/\s*\(.*?\)\s*/g, '').trim();
+            const targetText = cleanText || text;
+
+            if (!useNaturalAudio) {
+                speakWithWebSpeech(targetText, rate);
+                return;
+            }
+
+            // 建立自然日文語音音檔 URL 並快取
+            const encoded = encodeURIComponent(targetText);
+            const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q=${encoded}`;
+
+            let audio = audioCache.get(targetText);
+            if (!audio) {
+                audio = new Audio(audioUrl);
+                audio.preload = 'auto';
+                audioCache.set(targetText, audio);
+            }
+
+            audio.playbackRate = rate;
+            currentAudioPlayer = audio;
+
+            let fallbackTriggered = false;
+            const triggerFallback = () => {
+                if (fallbackTriggered) return;
+                fallbackTriggered = true;
+                speakWithWebSpeech(targetText, rate);
+            };
+
+            audio.onerror = triggerFallback;
+            const playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(() => {
+                    triggerFallback();
+                });
             }
         }
 
         function toggleSound() {
             soundEnabled = !soundEnabled;
+            if (!soundEnabled) {
+                stopAllAudio();
+            }
             const btn = document.getElementById('sound-toggle-btn');
             if (btn) {
                 btn.innerHTML = soundEnabled
@@ -488,12 +660,12 @@
 
         function playCurrentKanaSound() {
             if (!currentQuestion) return;
-            speakText(currentQuestion.hira, 0.8);
+            speakText(currentQuestion.hira, 0.9);
         }
 
         function playVocabSound() {
             if (!currentQuestion || !currentQuestion.word) return;
-            speakText(currentQuestion.word.jp, 0.85);
+            speakText(currentQuestion.word.jp, 0.9);
         }
 
         function init() {
@@ -668,12 +840,12 @@
             if (romEl) romEl.textContent = item.romaji;
             if (wordEl && item.word) wordEl.textContent = `${item.word.jp} · ${item.word.zh}`;
 
-            speakText(item.hira, 0.8);
+            speakText(item.hira, 0.9);
         }
 
         function playChartSelectedWord() {
             if (selectedChartItem && selectedChartItem.word) {
-                speakText(selectedChartItem.word.jp, 0.85);
+                speakText(selectedChartItem.word.jp, 0.9);
             }
         }
 
@@ -962,7 +1134,7 @@
                         card.className = 'flip-card h-24 cursor-pointer select-none';
                         card.onclick = () => {
                             card.classList.toggle('flipped');
-                            speakText(item.hira, 0.8);
+                            speakText(item.hira, 0.9);
                         };
                         card.innerHTML = `
                             <div class="flip-card-inner relative w-full h-full">
@@ -1085,6 +1257,20 @@
             }
         }
 
+        function toggleWriteStrictness() {
+            const btn = document.getElementById('write-strict-btn');
+            if (writeStrictMode === 'normal') {
+                writeStrictMode = 'relaxed';
+                if (btn) btn.textContent = '🌱 判定: 寬鬆';
+            } else if (writeStrictMode === 'relaxed') {
+                writeStrictMode = 'strict';
+                if (btn) btn.textContent = '🔥 判定: 嚴格';
+            } else {
+                writeStrictMode = 'normal';
+                if (btn) btn.textContent = '🎯 判定: 適中';
+            }
+        }
+
         function submitHandwritingCheck() {
             if (isAnswering || !canvas) return;
             if (strokePoints.length < 8 || strokeCount < 1) {
@@ -1118,7 +1304,6 @@
                 recordWrongQuestion(currentQuestion);
                 updateStatsUI();
 
-                // 將正確字形疊加顯示在畫布上供對照
                 const revealEl = document.getElementById('answer-reveal-text');
                 if (revealEl) {
                     revealEl.textContent = targetChar;
@@ -1196,30 +1381,10 @@
             return { minX, maxX, minY, maxY, count, width: maxX - minX + 1, height: maxY - minY + 1 };
         }
 
-        function evaluateHandwrittenCanvas(targetChar) {
-            const w = canvas.width;
-            const h = canvas.height;
-            const userImg = ctx.getImageData(0, 0, w, h).data;
-            const userBox = getBoundingBox(userImg, w, h, 50);
+        // 建立並快取標準字形的 5x5 特徵向量與擴張遮罩，供全體假名競品比對使用
+        function getRefCharFeatures(char, w, h) {
+            if (refFeatureCache.has(char)) return refFeatureCache.get(char);
 
-            if (userBox.count < 240 || strokeCount < 1) return false;
-            if (userBox.width < 32 || userBox.height < 32) return false;
-
-            // 1. 嚴格校驗標準筆畫數（移除 ±1 寬容誤差，確保「ほ(4畫)」與「は(3畫)」等近形字不混淆）
-            if (targetChar.length === 1) {
-                const baseChar = targetChar.normalize('NFD')[0];
-                const diacriticStrokes = targetChar !== baseChar ? (targetChar.normalize('NFD').charCodeAt(1) === 0x3099 ? 2 : 1) : 0;
-                const range = kanaStrokeMap[baseChar];
-                if (range) {
-                    const minStrokes = range[0] + diacriticStrokes;
-                    const maxStrokes = range[1] + diacriticStrokes;
-                    if (strokeCount < minStrokes || strokeCount > maxStrokes) {
-                        return false;
-                    }
-                }
-            }
-
-            // 2. 繪製標準參考字形
             const refCanvas = document.createElement('canvas');
             refCanvas.width = w;
             refCanvas.height = h;
@@ -1227,95 +1392,88 @@
             refCtx.fillStyle = '#000';
             refCtx.textAlign = 'center';
             refCtx.textBaseline = 'middle';
-            const fontSize = targetChar.length > 1 ? 105 : 155;
+            const fontSize = char.length > 1 ? 105 : 155;
             refCtx.font = `bold ${fontSize}px "Kosugi Maru", sans-serif`;
-            refCtx.fillText(targetChar, w / 2, h / 2 + 6);
+            refCtx.fillText(char, w / 2, h / 2 + 6);
 
             const refData = refCtx.getImageData(0, 0, w, h).data;
-            const refBox = getBoundingBox(refData, w, h, 50);
-            if (refBox.count === 0) return false;
+            const box = getBoundingBox(refData, w, h, 50);
 
-            // 3. 檢查字形長寬比例是否吻合
-            const userRatio = userBox.width / Math.max(1, userBox.height);
-            const refRatio = refBox.width / Math.max(1, refBox.height);
-            if (userRatio / refRatio > 1.75 || refRatio / userRatio > 1.75) {
-                return false;
-            }
-
-            // 4. 5x5 (25宮格) 空間結構比對 + 局部差異檢查 (兼顧手寫自然彈性與近形字區分)
             const GRID_SIZE = 5;
-            const gridUser = new Array(GRID_SIZE * GRID_SIZE).fill(0);
-            const gridRef = new Array(GRID_SIZE * GRID_SIZE).fill(0);
-
-            for (let y = userBox.minY; y <= userBox.maxY; y++) {
-                for (let x = userBox.minX; x <= userBox.maxX; x++) {
-                    if (userImg[(y * w + x) * 4 + 3] > 50) {
-                        const gx = Math.min(GRID_SIZE - 1, Math.floor(((x - userBox.minX) / Math.max(1, userBox.width)) * GRID_SIZE));
-                        const gy = Math.min(GRID_SIZE - 1, Math.floor(((y - userBox.minY) / Math.max(1, userBox.height)) * GRID_SIZE));
-                        gridUser[gy * GRID_SIZE + gx]++;
+            const grid = new Array(GRID_SIZE * GRID_SIZE).fill(0);
+            if (box.count > 0) {
+                for (let y = box.minY; y <= box.maxY; y++) {
+                    for (let x = box.minX; x <= box.maxX; x++) {
+                        if (refData[(y * w + x) * 4 + 3] > 50) {
+                            const gx = Math.min(GRID_SIZE - 1, Math.floor(((x - box.minX) / Math.max(1, box.width)) * GRID_SIZE));
+                            const gy = Math.min(GRID_SIZE - 1, Math.floor(((y - box.minY) / Math.max(1, box.height)) * GRID_SIZE));
+                            grid[gy * GRID_SIZE + gx]++;
+                        }
                     }
                 }
+                for (let i = 0; i < grid.length; i++) grid[i] /= box.count;
             }
-
-            for (let y = refBox.minY; y <= refBox.maxY; y++) {
-                for (let x = refBox.minX; x <= refBox.maxX; x++) {
-                    if (refData[(y * w + x) * 4 + 3] > 50) {
-                        const gx = Math.min(GRID_SIZE - 1, Math.floor(((x - refBox.minX) / Math.max(1, refBox.width)) * GRID_SIZE));
-                        const gy = Math.min(GRID_SIZE - 1, Math.floor(((y - refBox.minY) / Math.max(1, refBox.height)) * GRID_SIZE));
-                        gridRef[gy * GRID_SIZE + gx]++;
-                    }
-                }
-            }
-
-            let dot = 0, normU = 0, normR = 0, maxCellDiff = 0;
-            for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
-                const uVal = gridUser[i] / userBox.count;
-                const rVal = gridRef[i] / refBox.count;
-                dot += uVal * rVal;
-                normU += uVal * uVal;
-                normR += rVal * rVal;
-                const diff = Math.abs(uVal - rVal);
-                if (diff > maxCellDiff) maxCellDiff = diff;
-            }
-            const gridSimilarity = dot / (Math.sqrt(normU) * Math.sqrt(normR) || 1);
-            // 放寬單格差異門檻至 0.14，避免正常手寫圓弧大小變化被誤判
-            if (gridSimilarity < 0.72 || maxCellDiff > 0.14) return false;
-
-            // 5. 將使用者字跡正規化縮放對齊到參考字形中心後，計算像素精準度與雙向涵蓋率
-            const normUserCanvas = document.createElement('canvas');
-            normUserCanvas.width = w;
-            normUserCanvas.height = h;
-            const nuCtx = normUserCanvas.getContext('2d');
-            nuCtx.drawImage(
-                canvas,
-                userBox.minX, userBox.minY, userBox.width, userBox.height,
-                refBox.minX, refBox.minY, refBox.width, refBox.height
-            );
-            const normUserData = nuCtx.getImageData(0, 0, w, h).data;
 
             const dilatedCanvas = document.createElement('canvas');
             dilatedCanvas.width = w;
             dilatedCanvas.height = h;
             const dCtx = dilatedCanvas.getContext('2d');
-            dCtx.filter = 'blur(4px)';
+            dCtx.filter = 'blur(5px)';
             dCtx.drawImage(refCanvas, 0, 0);
             const dilatedData = dCtx.getImageData(0, 0, w, h).data;
 
-            // 同時擴張使用者字跡以計算標準字形的真實被覆蓋率
-            const dilatedUserCanvas = document.createElement('canvas');
-            dilatedUserCanvas.width = w;
-            dilatedUserCanvas.height = h;
-            const duCtx = dilatedUserCanvas.getContext('2d');
-            duCtx.filter = 'blur(4px)';
-            duCtx.drawImage(normUserCanvas, 0, 0);
-            const dilatedUserData = duCtx.getImageData(0, 0, w, h).data;
+            const feat = { char, box, grid, refData, dilatedData };
+            refFeatureCache.set(char, feat);
+            return feat;
+        }
+
+        // 計算使用者筆跡與任一候選假名的綜合相似度分數 (0 ~ 1)
+        function scoreAgainstCandidate(userImg, userBox, userGrid, candidateChar, w, h) {
+            const ref = getRefCharFeatures(candidateChar, w, h);
+            if (ref.box.count === 0) return { totalScore: 0, precision: 0, recall: 0, gridSim: 0 };
+
+            // 1. 寬高比懲罰
+            const userRatio = userBox.width / Math.max(1, userBox.height);
+            const refRatio = ref.box.width / Math.max(1, ref.box.height);
+            const ratioDiff = Math.max(userRatio / refRatio, refRatio / userRatio);
+            if (ratioDiff > 2.3) return { totalScore: 0, precision: 0, recall: 0, gridSim: 0 };
+            const ratioScore = Math.max(0, 1 - (ratioDiff - 1) * 0.45);
+
+            // 2. 5x5 空間網格餘弦相似度
+            let dot = 0, normU = 0, normR = 0;
+            for (let i = 0; i < 25; i++) {
+                dot += userGrid[i] * ref.grid[i];
+                normU += userGrid[i] * userGrid[i];
+                normR += ref.grid[i] * ref.grid[i];
+            }
+            const gridSim = dot / (Math.sqrt(normU) * Math.sqrt(normR) || 1);
+
+            // 3. 正規化縮放疊合後的雙向覆蓋率 (Precision & Recall)
+            const normCanvas = document.createElement('canvas');
+            normCanvas.width = w;
+            normCanvas.height = h;
+            const nuCtx = normCanvas.getContext('2d');
+            nuCtx.drawImage(
+                canvas,
+                userBox.minX, userBox.minY, userBox.width, userBox.height,
+                ref.box.minX, ref.box.minY, ref.box.width, ref.box.height
+            );
+            const normData = nuCtx.getImageData(0, 0, w, h).data;
+
+            const duCanvas = document.createElement('canvas');
+            duCanvas.width = w;
+            duCanvas.height = h;
+            const duCtx = duCanvas.getContext('2d');
+            duCtx.filter = 'blur(5px)';
+            duCtx.drawImage(normCanvas, 0, 0);
+            const duData = duCtx.getImageData(0, 0, w, h).data;
 
             let normPixels = 0, matchedPixels = 0, coveredRefPixels = 0;
-            for (let i = 3; i < normUserData.length; i += 4) {
-                const isU = normUserData[i] > 50;
-                const isR = refData[i] > 50;
-                const isD = dilatedData[i] > 35;
-                const isDU = dilatedUserData[i] > 35;
+            for (let i = 3; i < normData.length; i += 4) {
+                const isU = normData[i] > 50;
+                const isR = ref.refData[i] > 50;
+                const isD = ref.dilatedData[i] > 28;
+                const isDU = duData[i] > 28;
                 if (isU) {
                     normPixels++;
                     if (isD) matchedPixels++;
@@ -1325,11 +1483,112 @@
                 }
             }
 
-            if (normPixels === 0) return false;
+            if (normPixels === 0) return { totalScore: 0, precision: 0, recall: 0, gridSim: 0 };
             const precision = matchedPixels / normPixels;
-            const recall = coveredRefPixels / refBox.count;
+            const recall = coveredRefPixels / ref.box.count;
 
-            return precision >= 0.42 && recall >= 0.42;
+            // 4. 筆畫數吻合度加權
+            let strokeFactor = 1.0;
+            if (candidateChar.length === 1) {
+                const baseChar = candidateChar.normalize('NFD')[0];
+                const diacriticStrokes = candidateChar !== baseChar ? (candidateChar.normalize('NFD').charCodeAt(1) === 0x3099 ? 2 : 1) : 0;
+                const range = kanaStrokeMap[baseChar];
+                if (range) {
+                    const minS = range[0] + diacriticStrokes;
+                    const maxS = range[1] + diacriticStrokes;
+                    if (strokeCount < minS || strokeCount > maxS) {
+                        const dist = strokeCount < minS ? (minS - strokeCount) : (strokeCount - maxS);
+                        strokeFactor = dist === 1 ? 0.84 : 0.45;
+                    }
+                }
+            }
+
+            const totalScore = (gridSim * 0.35 + precision * 0.35 + recall * 0.2 + ratioScore * 0.1) * strokeFactor;
+            return { totalScore, precision, recall, gridSim };
+        }
+
+        function evaluateHandwrittenCanvas(targetChar) {
+            const w = canvas.width;
+            const h = canvas.height;
+            const userImg = ctx.getImageData(0, 0, w, h).data;
+            const userBox = getBoundingBox(userImg, w, h, 50);
+
+            if (userBox.count < 240 || strokeCount < 1) return false;
+            if (userBox.width < 32 || userBox.height < 32) return false;
+
+            // 依目前難度模式設定筆畫容許與最低及格線
+            const strokeTol = writeStrictMode === 'relaxed' ? 1 : (writeStrictMode === 'normal' ? 1 : 0);
+            const minScoreThreshold = writeStrictMode === 'relaxed' ? 0.46 : (writeStrictMode === 'normal' ? 0.53 : 0.62);
+            const topRankLimit = writeStrictMode === 'relaxed' ? 4 : (writeStrictMode === 'normal' ? 2 : 1);
+
+            // 1. 筆畫數硬性防呆（擋掉只畫 1 筆亂塗或筆畫差太多的情況）
+            if (targetChar.length === 1) {
+                const baseChar = targetChar.normalize('NFD')[0];
+                const diacriticStrokes = targetChar !== baseChar ? (targetChar.normalize('NFD').charCodeAt(1) === 0x3099 ? 2 : 1) : 0;
+                const range = kanaStrokeMap[baseChar];
+                if (range) {
+                    const strictChars = ['ほ', 'は', 'ホ', 'ハ'];
+                    const tol = strictChars.includes(baseChar) ? 0 : strokeTol;
+                    const minStrokes = Math.max(1, range[0] + diacriticStrokes - tol);
+                    const maxStrokes = range[1] + diacriticStrokes + tol;
+                    if (strokeCount < minStrokes || strokeCount > maxStrokes) {
+                        return false;
+                    }
+                }
+            }
+
+            // 2. 計算使用者筆跡的 5x5 特徵
+            const GRID_SIZE = 5;
+            const userGrid = new Array(GRID_SIZE * GRID_SIZE).fill(0);
+            for (let y = userBox.minY; y <= userBox.maxY; y++) {
+                for (let x = userBox.minX; x <= userBox.maxX; x++) {
+                    if (userImg[(y * w + x) * 4 + 3] > 50) {
+                        const gx = Math.min(GRID_SIZE - 1, Math.floor(((x - userBox.minX) / Math.max(1, userBox.width)) * GRID_SIZE));
+                        const gy = Math.min(GRID_SIZE - 1, Math.floor(((y - userBox.minY) / Math.max(1, userBox.height)) * GRID_SIZE));
+                        userGrid[gy * GRID_SIZE + gx]++;
+                    }
+                }
+            }
+            for (let i = 0; i < userGrid.length; i++) userGrid[i] /= userBox.count;
+
+            // 3. 計算目標假名分數，並與同字種（平假名或片假名）所有清音做競品對決！
+            const targetResult = scoreAgainstCandidate(userImg, userBox, userGrid, targetChar, w, h);
+            if (
+                targetResult.totalScore < minScoreThreshold ||
+                targetResult.precision < 0.36 ||
+                targetResult.recall < 0.36 ||
+                targetResult.gridSim < 0.65
+            ) {
+                return false;
+            }
+
+            // 若為單字假名，比對全套 46 個同類假名，確保你的字確實像「目標字」而不是更像其他字
+            if (targetChar.length === 1) {
+                const candidateList = kanaDatabase.basic.map(k =>
+                    currentDisplayType === 'hira' ? k.hira : k.kata
+                );
+                if (!candidateList.includes(targetChar)) {
+                    candidateList.push(targetChar);
+                }
+
+                const scores = candidateList.map(ch => ({
+                    char: ch,
+                    score: ch === targetChar
+                        ? targetResult.totalScore
+                        : scoreAgainstCandidate(userImg, userBox, userGrid, ch, w, h).totalScore
+                }));
+
+                scores.sort((a, b) => b.score - a.score);
+                const rank = scores.findIndex(s => s.char === targetChar) + 1;
+
+                // 必須排進最像的前幾名，且不能輸給第一名太多（防止把「わ」寫成「れ」）
+                if (rank > topRankLimit) return false;
+                if (scores[0].char !== targetChar && (scores[0].score - targetResult.totalScore) > 0.04) {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         // 明確掛載至 window 確保 inline onclick 隨時可呼叫
@@ -1345,8 +1604,10 @@
         window.playCurrentKanaSound = playCurrentKanaSound;
         window.playVocabSound = playVocabSound;
         window.toggleSound = toggleSound;
+        window.onVoiceSelectChange = onVoiceSelectChange;
         window.clearCanvas = clearCanvas;
         window.toggleRevealAnswer = toggleRevealAnswer;
+        window.toggleWriteStrictness = toggleWriteStrictness;
         window.submitHandwritingCheck = submitHandwritingCheck;
 
         window.addEventListener('DOMContentLoaded', init);
