@@ -87,9 +87,9 @@
                     <p class="text-indigo-200 text-xs">日文五十音隨堂測驗</p>
                 </div>
                 <!-- 可點擊切換「專屬錯題複習模式」的按鈕 -->
-                <button id="review-mode-btn" onclick="toggleReviewOnlyMode()" title="點擊切換「專屬錯題複習模式」" class="flex items-center gap-1.5 bg-indigo-700/70 hover:bg-indigo-800 px-3 py-1.5 rounded-full border border-indigo-400/40 text-xs font-bold text-yellow-300 transition active:scale-95 shadow-sm cursor-pointer">
+                <button type="button" id="review-mode-btn" onclick="toggleReviewOnlyMode()" title="點擊切換「專屬錯題複習模式」" class="flex items-center gap-1.5 bg-indigo-500/80 hover:bg-indigo-400 active:bg-indigo-800 px-3.5 py-2 rounded-full border-2 border-yellow-300/80 text-xs font-black text-yellow-200 transition active:scale-95 shadow-md cursor-pointer select-none">
                     <span id="review-pool-label">🧠 待複習錯題:</span>
-                    <span id="review-pool-count" class="font-black text-sm">0</span>
+                    <span id="review-pool-count" class="font-black text-sm text-white bg-indigo-800/70 px-1.5 py-0.5 rounded-full">0</span>
                 </button>
             </div>
 
@@ -1689,10 +1689,12 @@
             if (userBox.count < 240 || strokeCount < 1) return false;
             if (userBox.width < 32 || userBox.height < 32) return false;
 
-            // 依目前難度模式設定筆畫容許與最低及格線
+            // 依目前難度模式設定筆畫容許與最低及格線（優化日常手寫體容錯率）
             const strokeTol = writeStrictMode === 'relaxed' ? 1 : (writeStrictMode === 'normal' ? 1 : 0);
-            const minScoreThreshold = writeStrictMode === 'relaxed' ? 0.46 : (writeStrictMode === 'normal' ? 0.53 : 0.62);
-            const topRankLimit = writeStrictMode === 'relaxed' ? 4 : (writeStrictMode === 'normal' ? 2 : 1);
+            const minScoreThreshold = writeStrictMode === 'relaxed' ? 0.42 : (writeStrictMode === 'normal' ? 0.48 : 0.58);
+            const topRankLimit = writeStrictMode === 'relaxed' ? 6 : (writeStrictMode === 'normal' ? 4 : 2);
+            const maxTopGap = writeStrictMode === 'relaxed' ? 0.14 : (writeStrictMode === 'normal' ? 0.09 : 0.04);
+            const minGridSim = writeStrictMode === 'relaxed' ? 0.50 : (writeStrictMode === 'normal' ? 0.55 : 0.64);
 
             // 1. 筆畫數硬性防呆（擋掉只畫 1 筆亂塗或筆畫差太多的情況）
             if (targetChar.length === 1) {
@@ -1728,9 +1730,9 @@
             const targetResult = scoreAgainstCandidate(userImg, userBox, userGrid, targetChar, w, h);
             if (
                 targetResult.totalScore < minScoreThreshold ||
-                targetResult.precision < 0.36 ||
-                targetResult.recall < 0.36 ||
-                targetResult.gridSim < 0.65
+                targetResult.precision < 0.30 ||
+                targetResult.recall < 0.32 ||
+                targetResult.gridSim < minGridSim
             ) {
                 return false;
             }
@@ -1756,7 +1758,7 @@
 
                 // 必須排進最像的前幾名，且不能輸給第一名太多（防止把「わ」寫成「れ」）
                 if (rank > topRankLimit) return false;
-                if (scores[0].char !== targetChar && (scores[0].score - targetResult.totalScore) > 0.04) {
+                if (scores[0].char !== targetChar && (scores[0].score - targetResult.totalScore) > maxTopGap) {
                     return false;
                 }
             }
