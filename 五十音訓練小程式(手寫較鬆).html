@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日文50音大師 - 50-ON Master</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Nunito:wght@400;600;800;900&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .jp-char {
+            font-family: 'Kosugi Maru', sans-serif;
+        }
+
+        /* Custom Animations */
+        @keyframes pop {
+            0% { transform: scale(0.9); opacity: 0.5; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .animate-pop { animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
+
+        .btn-option {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-option:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+        
+        /* 答對與答錯樣式 */
+        .btn-correct {
+            background-color: #10b981 !important; /* Tailwind emerald-500 */
+            color: white !important;
+            border-color: #059669 !important;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+            transform: scale(1.02);
+        }
+        .btn-wrong {
+            background-color: #ef4444 !important; /* Tailwind red-500 */
+            color: white !important;
+            border-color: #dc2626 !important;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Card Flip Style for Wrong Review */
+        .flip-card {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            backface-visibility: hidden;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-3 sm:p-4 text-gray-800">
+
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[740px] max-h-[96vh] relative">
+        
+        <!-- Header / Stats -->
+        <header class="bg-indigo-600 text-white p-4 sm:p-5 rounded-b-3xl shadow-md z-10 relative">
+            <div class="flex justify-between items-center mb-2">
+                <div>
+                    <h1 class="text-xl font-black tracking-wider">50音特訓大師</h1>
+                    <p class="text-indigo-200 text-xs">日文五十音隨堂測驗</p>
+                </div>
+                <!-- 待複習錯題提示 -->
+                <div class="flex items-center gap-1.5 bg-indigo-700/60 px-3 py-1.5 rounded-full border border-indigo-500/30 text-xs font-bold text-yellow-300">
+                    <span>🧠 待複習錯題:</span>
+                    <span id="review-pool-count" class="font-black text-sm">0</span>
+                </div>
+            </div>
+
+            <!-- 20題進度條與紀錄 -->
+            <div class="space-y-1.5 pt-1 border-t border-indigo-500/40">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-indigo-200">測驗進度: <b class="text-white font-mono" id="question-count-display">1 / 20</b></span>
+                    <div>
+                        <span class="text-indigo-200">得分:</span>
+                        <span class="font-black font-mono text-sm ml-1 text-yellow-300" id="score-display">0</span>
+                        <span class="text-indigo-200 ml-2">最高:</span>
+                        <span class="font-black font-mono text-sm ml-1 text-emerald-300" id="highscore-display">0</span>
+                        <span class="text-indigo-200 ml-2">連勝:</span>
+                        <span class="font-black font-mono text-sm ml-1 text-orange-300" id="streak-display">0 🔥</span>
+                    </div>
+                </div>
+                <div class="w-full bg-indigo-800/60 h-2 rounded-full overflow-hidden p-0.5">
+                    <div id="progress-bar" class="bg-yellow-400 h-full rounded-full transition-all duration-300" style="width: 5%;"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Controls: 模式與練習類型切換 -->
+        <div class="p-3 bg-gray-50 border-b border-gray-100 flex flex-col gap-2">
+            <!-- 練習模式切換: 選擇題 vs 手寫 vs 對照表 -->
+            <div class="flex justify-center gap-1 bg-indigo-100/70 p-1 rounded-xl text-xs font-bold">
+                <button id="type-quiz" class="flex-1 py-1 rounded-lg bg-indigo-600 text-white shadow" onclick="setPracticeType('quiz')">🎯 選擇題</button>
+                <button id="type-write" class="flex-1 py-1 rounded-lg text-indigo-700 hover:bg-indigo-200/50" onclick="setPracticeType('write')">✍️ 手寫</button>
+                <button id="type-chart" class="flex-1 py-1 rounded-lg text-indigo-700 hover:bg-indigo-200/50" onclick="setPracticeType('chart')">📖 對照表</button>
+            </div>
+
+            <!-- 假名類型 (在對照表模式下自動隱藏) -->
+            <div id="kana-mode-bar" class="flex justify-center gap-1 bg-gray-200 p-1 rounded-xl text-xs font-bold">
+                <button id="mode-hiragana" class="flex-1 py-1.5 rounded-lg transition-all bg-indigo-600 text-white shadow" onclick="setMode('hiragana')">平假名 (あ)</button>
+                <button id="mode-katakana" class="flex-1 py-1.5 rounded-lg transition-all text-gray-600 hover:text-indigo-600" onclick="setMode('katakana')">片假名 (ア)</button>
+                <button id="mode-mixed" class="flex-1 py-1.5 rounded-lg transition-all text-gray-600 hover:text-indigo-600" onclick="setMode('mixed')">混合 (あ/ア)</button>
+            </div>
+
+            <!-- 範圍選擇 & 語音開關 -->
+            <div class="flex justify-between items-center text-xs font-semibold text-gray-600 pt-1 px-1">
+                <div id="range-checkboxes" class="flex gap-3">
+                    <label class="flex items-center gap-1 cursor-pointer hover:text-indigo-600">
+                        <input type="checkbox" id="range-basic" checked onchange="toggleRange()" class="rounded text-indigo-600 focus:ring-indigo-500"> 清音
+                    </label>
+                    <label class="flex items-center gap-1 cursor-pointer hover:text-indigo-600">
+                        <input type="checkbox" id="range-dakuon" onchange="toggleRange()" class="rounded text-indigo-600 focus:ring-indigo-500"> 濁音/半濁
+                    </label>
+                    <label class="flex items-center gap-1 cursor-pointer hover:text-indigo-600">
+                        <input type="checkbox" id="range-youon" onchange="toggleRange()" class="rounded text-indigo-600 focus:ring-indigo-500"> 拗音
+                    </label>
+                </div>
+                <!-- 語音開關按鈕 -->
+                <button id="sound-toggle-btn" onclick="toggleSound()" class="px-2.5 py-1 bg-indigo-100 text-indigo-700 font-bold rounded-lg hover:bg-indigo-200 transition active:scale-95 flex items-center gap-1 text-[11px] ml-auto">
+                    <span id="sound-icon">🔊</span> 語音: 開
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Flashcard Area -->
+        <div class="flex-1 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+            
+            <!-- Feedback Banner (答對/答錯與10秒倒數) -->
+            <div id="feedback-banner" class="absolute top-2 left-4 right-4 z-20 transition-all duration-300 transform -translate-y-4 opacity-0 pointer-events-none">
+                <div id="feedback-content" class="p-3 rounded-2xl shadow-lg text-center font-bold text-sm flex flex-col items-center gap-2">
+                    <!-- Dynamic feedback content -->
+                </div>
+            </div>
+
+            <!-- 1. 選擇題模式區域 (Quiz Card Area) -->
+            <div id="quiz-area" class="w-full flex flex-col items-center">
+                <!-- Character Display -->
+                <div id="card-container" class="w-36 h-36 bg-white border-4 border-indigo-100 rounded-3xl shadow-inner flex flex-col items-center justify-center mb-3 relative">
+                    <span id="char-display" class="jp-char text-6xl text-indigo-900 select-none">あ</span>
+                    <span id="char-type-tag" class="absolute bottom-2 text-[10px] font-bold px-2 py-0.5 bg-indigo-50 text-indigo-500 rounded-full">平假名</span>
+                    
+                    <!-- 聽發音按鈕 -->
+                    <button onclick="playCurrentKanaSound()" class="absolute top-2 right-2 p-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-full transition active:scale-95 text-xs font-bold" title="聽發音">
+                        🔊
+                    </button>
+                </div>
+
+                <!-- 搭配語詞展示區 (Word Vocabulary) -->
+                <div id="vocab-container" class="w-full bg-indigo-50/80 border border-indigo-100 rounded-2xl p-2.5 mb-4 flex items-center justify-between shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-black bg-indigo-600 text-white px-2 py-0.5 rounded-lg shrink-0">例詞</span>
+                        <div class="flex flex-col">
+                            <div class="flex items-baseline gap-1.5">
+                                <span id="vocab-jp" class="jp-char font-bold text-gray-800 text-sm">雨 (あめ)</span>
+                                <span id="vocab-romaji" class="text-[11px] font-mono font-semibold text-indigo-600">ame</span>
+                            </div>
+                            <span id="vocab-zh" class="text-[11px] text-gray-500 font-medium">雨水 / 雨</span>
+                        </div>
+                    </div>
+                    <button onclick="playVocabSound()" class="px-2.5 py-1 bg-white hover:bg-indigo-100 text-indigo-600 font-bold rounded-xl border border-indigo-200 text-xs transition active:scale-95 shadow-sm flex items-center gap-1 shrink-0">
+                        🔊 <span class="text-[10px]">聽單字</span>
+                    </button>
+                </div>
+
+                <!-- Options Grid -->
+                <div id="options-grid" class="w-full grid grid-cols-2 gap-3 px-2">
+                    <!-- Buttons injected via JS -->
+                </div>
+            </div>
+
+            <!-- 2. 手寫模式區域 (Handwriting Canvas Area) -->
+            <div id="handwrite-area" class="w-full flex flex-col items-center hidden">
+                <!-- 拼音提示標題 -->
+                <div class="w-full bg-indigo-50 border border-indigo-100 rounded-2xl p-2.5 mb-2 flex items-center justify-between shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <span id="write-type-tag" class="text-xs font-black bg-indigo-600 text-white px-2 py-0.5 rounded-lg shrink-0">請寫出平假名</span>
+                        <span id="write-prompt-romaji" class="text-2xl font-black text-indigo-900 font-mono">ka</span>
+                    </div>
+                    <button onclick="playCurrentKanaSound()" class="px-2.5 py-1 bg-white hover:bg-indigo-100 text-indigo-600 font-bold rounded-xl border border-indigo-200 text-xs transition active:scale-95 shadow-sm flex items-center gap-1">
+                        🔊 <span class="text-[10px]">發音</span>
+                    </button>
+                </div>
+
+                <!-- 手寫板 Canvas 區域 -->
+                <div class="relative w-56 h-56 bg-white border-4 border-indigo-200 rounded-3xl shadow-inner overflow-hidden mb-3">
+                    <!-- 答案透視輔助文字 (點擊顯示答案時呈現) -->
+                    <span id="answer-reveal-text" class="absolute inset-0 flex items-center justify-center jp-char text-9xl text-gray-200 font-bold select-none pointer-events-none opacity-0 transition-opacity">あ</span>
+                    <!-- 九宮格輔助線 -->
+                    <div class="absolute inset-0 border-r border-b border-indigo-100/60 pointer-events-none" style="background-size: 50% 50%; background-image: linear-gradient(to right, rgba(224, 231, 255, 0.4) 1px, transparent 1px), linear-gradient(to bottom, rgba(224, 231, 255, 0.4) 1px, transparent 1px);"></div>
+                    
+                    <canvas id="write-canvas" width="224" height="224" class="w-full h-full cursor-crosshair relative z-10 touch-none"></canvas>
+                </div>
+
+                <!-- 手寫控制按鈕列 -->
+                <div class="w-full flex justify-between gap-2 px-1">
+                    <button onclick="clearCanvas()" class="flex-1 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition active:scale-95">🧹 清空畫布</button>
+                    <button onclick="toggleRevealAnswer()" id="reveal-btn" class="flex-1 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-xl text-xs border border-indigo-200 transition active:scale-95">👁️ 提示答案</button>
+                    <button onclick="submitHandwritingCheck()" id="submit-write-btn" class="flex-[2] py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-xs shadow transition active:scale-95 flex items-center justify-center gap-1">
+                        🚀 提交檢查
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. 平假名/片假名對照表模式區域 (50-On Chart Area) -->
+            <div id="chart-area" class="w-full h-full flex flex-col hidden overflow-hidden">
+                <!-- 對照表分類標籤 & 點擊單字提示欄 -->
+                <div class="flex items-center justify-between gap-1.5 mb-2 shrink-0">
+                    <div class="flex gap-1 bg-gray-100 p-1 rounded-xl text-[11px] font-bold">
+                        <button id="chart-tab-basic" onclick="setChartCategory('basic')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white shadow transition">清音</button>
+                        <button id="chart-tab-dakuon" onclick="setChartCategory('dakuon')" class="px-2.5 py-1 rounded-lg text-gray-600 hover:text-indigo-600 transition">濁音/半濁</button>
+                        <button id="chart-tab-youon" onclick="setChartCategory('youon')" class="px-2.5 py-1 rounded-lg text-gray-600 hover:text-indigo-600 transition">拗音</button>
+                    </div>
+                    <span class="text-[10px] text-indigo-500 font-bold">👆 點擊字卡聽發音</span>
+                </div>
+
+                <!-- 選中字卡詳細語詞小卡 -->
+                <div id="chart-detail-bar" class="w-full bg-indigo-50 border border-indigo-100 rounded-xl px-3 py-1.5 mb-2 flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span id="chart-detail-kana" class="jp-char text-lg font-black text-indigo-900">あ / ア</span>
+                        <span id="chart-detail-romaji" class="text-xs font-mono font-bold text-indigo-600 bg-white px-1.5 py-0.5 rounded border border-indigo-100">a</span>
+                        <span id="chart-detail-word" class="text-xs text-gray-700 font-bold ml-1">雨 (あめ) · 雨</span>
+                    </div>
+                    <button onclick="playChartSelectedWord()" class="px-2 py-0.5 bg-indigo-600 text-white text-[10px] font-bold rounded-lg hover:bg-indigo-700 active:scale-95 transition">🔊 例詞</button>
+                </div>
+
+                <!-- 50音滾動對照網格 -->
+                <div class="flex-1 overflow-y-auto pr-1 pb-2">
+                    <div id="chart-grid" class="grid grid-cols-5 gap-1.5">
+                        <!-- Chart cells injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Game Over & Wrong Review Modal (完成20題結算與錯題複習卡片) -->
+        <div id="game-over-modal" class="absolute inset-0 bg-indigo-950/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-4 hidden">
+            <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl flex flex-col max-h-[88vh] animate-pop">
+                <div class="text-center mb-3">
+                    <div class="text-3xl mb-1">🎉</div>
+                    <h2 class="text-xl font-black text-indigo-900">本輪 20 題特訓完成！</h2>
+                    <p class="text-xs text-gray-500">錯題已自動加入下一輪優先記憶庫</p>
+                </div>
+
+                <!-- 成績統計 -->
+                <div class="grid grid-cols-3 gap-2 bg-indigo-50 p-3 rounded-2xl text-center mb-3 border border-indigo-100">
+                    <div>
+                        <div class="text-[10px] text-gray-500 font-bold">本次得分</div>
+                        <div id="final-score" class="text-lg font-black text-indigo-600 font-mono">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-gray-500 font-bold">歷史最高</div>
+                        <div id="final-highscore" class="text-lg font-black text-emerald-600 font-mono">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-gray-500 font-bold">本輪答錯</div>
+                        <div id="final-wrong-count" class="text-lg font-black text-red-500 font-mono">0</div>
+                    </div>
+                </div>
+
+                <!-- 錯題卡片複習區 -->
+                <div class="text-xs font-bold text-gray-700 mb-1.5 flex items-center justify-between">
+                    <span>🃏 本輪錯題複習卡片：</span>
+                    <span class="text-[10px] text-indigo-500">點擊卡片翻面</span>
+                </div>
+                <div id="wrong-cards-grid" class="grid grid-cols-2 gap-2 overflow-y-auto flex-1 pr-1 mb-4 min-h-[120px]">
+                    <!-- Wrong review cards injected via JS -->
+                </div>
+
+                <button onclick="restartGame()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-lg transition active:scale-95 text-sm">
+                    🔄 開始下一輪特訓 (含錯題複習)
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 50音完整資料庫 (包含標準日文單字語詞)
+        const kanaDatabase = {
+            basic: [
+                { hira: 'あ', kata: 'ア', romaji: 'a', word: { jp: '雨 (あめ)', romaji: 'ame', zh: '雨水 / 雨' } },
+                { hira: 'い', kata: 'イ', romaji: 'i', word: { jp: '犬 (いぬ)', romaji: 'inu', zh: '狗' } },
+                { hira: 'う', kata: 'ウ', romaji: 'u', word: { jp: '海 (うみ)', romaji: 'umi', zh: '大海' } },
+                { hira: 'え', kata: 'エ', romaji: 'e', word: { jp: '駅 (えき)', romaji: 'eki', zh: '車站' } },
+                { hira: 'お', kata: 'オ', romaji: 'o', word: { jp: 'お茶 (おちゃ)', romaji: 'ocha', zh: '茶' } },
+                { hira: 'か', kata: 'カ', romaji: 'ka', word: { jp: '傘 (かさ)', romaji: 'kasa', zh: '雨傘' } },
+                { hira: 'き', kata: 'キ', romaji: 'ki', word: { jp: '木 (き)', romaji: 'ki', zh: '樹木' } },
+                { hira: 'く', kata: 'ク', romaji: 'ku', word: { jp: '靴 (くつ)', romaji: 'kutsu', zh: '鞋子' } },
+                { hira: 'け', kata: 'ケ', romaji: 'ke', word: { jp: 'ケーキ', romaji: 'kēki', zh: '蛋糕' } },
+                { hira: 'こ', kata: 'コ', romaji: 'ko', word: { jp: '子供 (こども)', romaji: 'kodomo', zh: '小孩' } },
+                { hira: 'さ', kata: 'サ', romaji: 'sa', word: { jp: '桜 (さくら)', romaji: 'sakura', zh: '櫻花' } },
+                { hira: 'し', kata: 'シ', romaji: 'shi', word: { jp: '塩 (しお)', romaji: 'shio', zh: '鹽巴' } },
+                { hira: 'す', kata: 'ス', romaji: 'su', word: { jp: '寿司 (すし)', romaji: 'sushi', zh: '壽司' } },
+                { hira: 'せ', kata: 'セ', romaji: 'se', word: { jp: '世界 (せかい)', romaji: 'sekai', zh: '世界' } },
+                { hira: 'そ', kata: 'ソ', romaji: 'so', word: { jp: '空 (そら)', romaji: 'sora', zh: '天空' } },
+                { hira: 'た', kata: 'タ', romaji: 'ta', word: { jp: '卵 (たまご)', romaji: 'tamago', zh: '雞蛋' } },
+                { hira: 'ち', kata: 'チ', romaji: 'chi', word: { jp: '地図 (ちず)', romaji: 'chizu', zh: '地圖' } },
+                { hira: 'つ', kata: 'ツ', romaji: 'tsu', word: { jp: '月 (つき)', romaji: 'tsuki', zh: '月亮' } },
+                { hira: 'て', kata: 'テ', romaji: 'te', word: { jp: '手紙 (てがみ)', romaji: 'tegami', zh: '信件' } },
+                { hira: 'と', kata: 'ト', romaji: 'to', word: { jp: '時計 (とけい)', romaji: 'tokei', zh: '時鐘 / 手錶' } },
+                { hira: 'な', kata: 'ナ', romaji: 'na', word: { jp: '夏 (なつ)', romaji: 'natsu', zh: '夏天' } },
+                { hira: 'に', kata: 'ニ', romaji: 'ni', word: { jp: '肉 (にく)', romaji: 'niku', zh: '肉類' } },
+                { hira: 'ぬ', kata: 'ヌ', romaji: 'nu', word: { jp: '布 (ぬの)', romaji: 'nuno', zh: '布料' } },
+                { hira: 'ね', kata: 'ネ', romaji: 'ne', word: { jp: '猫 (ねこ)', romaji: 'neko', zh: '貓咪' } },
+                { hira: 'の', kata: 'ノ', romaji: 'no', word: { jp: '飲み物 (のみもの)', romaji: 'nomimono', zh: '飲料' } },
+                { hira: 'は', kata: 'ハ', romaji: 'ha', word: { jp: '花 (はな)', romaji: 'hana', zh: '花朵' } },
+                { hira: 'ひ', kata: 'ヒ', romaji: 'hi', word: { jp: '飛行機 (ひこうき)', romaji: 'hikōki', zh: '飛機' } },
+                { hira: 'ふ', kata: 'フ', romaji: 'fu', word: { jp: '冬 (ふゆ)', romaji: 'fuyu', zh: '冬天' } },
+                { hira: 'へ', kata: 'ヘ', romaji: 'he', word: { jp: '部屋 (へや)', romaji: 'heya', zh: '房間' } },
+                { hira: 'ほ', kata: 'ホ', romaji: 'ho', word: { jp: '星 (ほし)', romaji: 'hoshi', zh: '星星' } },
+                { hira: 'ま', kata: 'マ', romaji: 'ma', word: { jp: '窓 (まど)', romaji: 'mado', zh: '窗戶' } },
+                { hira: 'み', kata: 'ミ', romaji: 'mi', word: { jp: '水 (みず)', romaji: 'mizu', zh: '水' } },
+                { hira: 'む', kata: 'ム', romaji: 'mu', word: { jp: '虫 (むし)', romaji: 'mushi', zh: '昆蟲' } },
+                { hira: 'め', kata: 'メ', romaji: 'me', word: { jp: '眼鏡 (めがね)', romaji: 'megane', zh: '眼鏡' } },
+                { hira: 'も', kata: 'モ', romaji: 'mo', word: { jp: '森 (もり)', romaji: 'mori', zh: '森林' } },
+                { hira: 'や', kata: 'ヤ', romaji: 'ya', word: { jp: '山 (やま)', romaji: 'yama', zh: '山岳' } },
+                { hira: 'ゆ', kata: 'ユ', romaji: 'yu', word: { jp: '雪 (ゆき)', romaji: 'yuki', zh: '雪' } },
+                { hira: 'よ', kata: 'ヨ', romaji: 'yo', word: { jp: '夜 (よる)', romaji: 'yoru', zh: '夜晚' } },
+                { hira: 'ら', kata: 'ラ', romaji: 'ra', word: { jp: 'ラーメン', romaji: 'rāmen', zh: '拉麵' } },
+                { hira: 'り', kata: 'リ', romaji: 'ri', word: { jp: 'りんご', romaji: 'ringo', zh: '蘋果' } },
+                { hira: 'る', kata: 'ル', romaji: 'ru', word: { jp: '留守 (るす)', romaji: 'rusu', zh: '不在家' } },
+                { hira: 'れ', kata: 'レ', romaji: 're', word: { jp: '冷蔵庫 (れいぞうこ)', romaji: 'reizōko', zh: '冰箱' } },
+                { hira: 'ろ', kata: 'ロ', romaji: 'ro', word: { jp: '蝋燭 (ろうそく)', romaji: 'rōsoku', zh: '蠟燭' } },
+                { hira: 'わ', kata: 'ワ', romaji: 'wa', word: { jp: '私 (わたし)', romaji: 'watashi', zh: '我' } },
+                { hira: 'を', kata: 'ヲ', romaji: 'wo', word: { jp: '本を読む (ほんをよむ)', romaji: 'hon wo yomu', zh: '看書 (助詞)' } },
+                { hira: 'ん', kata: 'ン', romaji: 'n', word: { jp: 'パン', romaji: 'pan', zh: '麵包' } }
+            ],
+            dakuon: [
+                { hira: 'が', kata: 'ガ', romaji: 'ga', word: { jp: '学校 (がっこう)', romaji: 'gakkō', zh: '學校' } },
+                { hira: 'ぎ', kata: 'ギ', romaji: 'gi', word: { jp: '銀行 (ぎんこう)', romaji: 'ginkō', zh: '銀行' } },
+                { hira: 'ぐ', kata: 'グ', romaji: 'gu', word: { jp: '具合 (ぐあい)', romaji: 'guai', zh: '身體狀況' } },
+                { hira: 'げ', kata: 'ゲ', romaji: 'ge', word: { jp: '元気 (げんき)', romaji: 'genki', zh: '有精神 / 健康' } },
+                { hira: 'ご', kata: 'ゴ', romaji: 'go', word: { jp: 'ご飯 (ごはん)', romaji: 'gohan', zh: '白飯 / 餐點' } },
+                { hira: 'ざ', kata: 'ザ', romaji: 'za', word: { jp: '雑誌 (ざっし)', romaji: 'zasshi', zh: '雜誌' } },
+                { hira: 'じ', kata: 'ジ', romaji: 'ji', word: { jp: '時間 (じかん)', romaji: 'jikan', zh: '時間' } },
+                { hira: 'ず', kata: 'ズ', romaji: 'zu', word: { jp: '頭痛 (ずつう)', romaji: 'zutsū', zh: '頭痛' } },
+                { hira: 'ぜ', kata: 'ゼ', romaji: 'ze', word: { jp: '全部 (ぜんぶ)', romaji: 'zenbu', zh: '全部' } },
+                { hira: 'ぞ', kata: 'ゾ', romaji: 'zo', word: { jp: '象 (ぞう)', romaji: 'zō', zh: '大象' } },
+                { hira: 'だ', kata: 'ダ', romaji: 'da', word: { jp: '大学 (だいがく)', romaji: 'daigaku', zh: '大學' } },
+                { hira: 'ぢ', kata: 'ヂ', romaji: 'di', word: { jp: '鼻血 (はなぢ)', romaji: 'hanadi', zh: '流鼻血' } },
+                { hira: 'づ', kata: 'ヅ', romaji: 'du', word: { jp: '続く (つづく)', romaji: 'tsuduku', zh: '繼續' } },
+                { hira: 'で', kata: 'デ', romaji: 'de', word: { jp: '電車 (でんしゃ)', romaji: 'densha', zh: '電車' } },
+                { hira: 'ど', kata: 'ド', romaji: 'do', word: { jp: '土曜日 (どようび)', romaji: 'doyōbi', zh: '星期六' } },
+                { hira: 'ば', kata: 'バ', romaji: 'ba', word: { jp: 'バス', romaji: 'basu', zh: '公車' } },
+                { hira: 'び', kata: 'ビ', romaji: 'bi', word: { jp: '病院 (びょういん)', romaji: 'byōin', zh: '醫院' } },
+                { hira: 'ぶ', kata: 'ブ', romaji: 'bu', word: { jp: '豚肉 (ぶたにく)', romaji: 'butaniku', zh: '豬肉' } },
+                { hira: 'べ', kata: 'ベ', romaji: 'be', word: { jp: '勉強 (べんきょう)', romaji: 'benkyō', zh: '讀書 / 學習' } },
+                { hira: 'ぼ', kata: 'ボ', romaji: 'bo', word: { jp: '帽子 (ぼうし)', romaji: 'bōshi', zh: '帽子' } },
+                { hira: 'ぱ', kata: 'パ', romaji: 'pa', word: { jp: 'パーティー', romaji: 'pātī', zh: '派對' } },
+                { hira: 'ぴ', kata: 'ピ', romaji: 'pi', word: { jp: 'ピアノ', romaji: 'piano', zh: '鋼琴' } },
+                { hira: 'ぷ', kata: 'プ', romaji: 'pu', word: { jp: 'プレゼント', romaji: 'purezento', zh: '禮物' } },
+                { hira: 'ぺ', kata: 'ペ', romaji: 'pe', word: { jp: 'ペン', romaji: 'pen', zh: '鋼筆 / 筆' } },
+                { hira: 'ぽ', kata: 'ポ', romaji: 'po', word: { jp: 'ポスト', romaji: 'posuto', zh: '郵筒' } }
+            ],
+            youon: [
+                { hira: 'きゃ', kata: 'キャ', romaji: 'kya', word: { jp: 'お客様 (おきゃくさま)', romaji: 'okyakusama', zh: '客人' } },
+                { hira: 'きゅ', kata: 'キュ', romaji: 'kyu', word: { jp: '牛乳 (ぎゅうにゅう)', romaji: 'gyūnyū', zh: '牛奶' } },
+                { hira: 'きょ', kata: 'キョ', romaji: 'kyo', word: { jp: '今日 (きょう)', romaji: 'kyō', zh: '今天' } },
+                { hira: 'しゃ', kata: 'シャ', romaji: 'sha', word: { jp: '写真 (しゃしん)', romaji: 'shashin', zh: '照片' } },
+                { hira: 'しゅ', kata: 'シュ', romaji: 'shu', word: { jp: '宿題 (しゅくだい)', romaji: 'shukudai', zh: '回家作業' } },
+                { hira: 'しょ', kata: 'ショ', romaji: 'sho', word: { jp: '醤油 (しょうゆ)', romaji: 'shōyu', zh: '醬油' } },
+                { hira: 'ちゃ', kata: 'チャ', romaji: 'cha', word: { jp: '茶色 (ちゃいろ)', romaji: 'chairo', zh: '咖啡色 / 茶色' } },
+                { hira: 'ちゅ', kata: 'チュ', romaji: 'chu', word: { jp: '中国 (ちゅうごく)', romaji: 'chūgoku', zh: '中國' } },
+                { hira: 'ちょ', kata: 'チョ', romaji: 'cho', word: { jp: 'ちょっと', romaji: 'chotto', zh: '稍微 / 一下' } },
+                { hira: 'にゃ', kata: 'ニャ', romaji: 'nya', word: { jp: 'にゃんこ', romaji: 'nyanko', zh: '喵星人' } },
+                { hira: 'にゅ', kata: 'ニュ', romaji: 'nyu', word: { jp: 'ニュース', romaji: 'nyūsu', zh: '新聞' } },
+                { hira: 'にょ', kata: 'ニョ', romaji: 'nyo', word: { jp: '女房 (にょうぼう)', romaji: 'nyōbō', zh: '妻子' } },
+                { hira: 'ひゃ', kata: 'ヒャ', romaji: 'hya', word: { jp: '百円 (ひゃくえん)', romaji: 'hyakuen', zh: '一百日圓' } },
+                { hira: 'ひゅ', kata: 'ヒュ', romaji: 'hyu', word: { jp: 'ヒューマン', romaji: 'hyūman', zh: '人類' } },
+                { hira: 'ひょ', kata: 'ヒョ', romaji: 'hyo', word: { jp: '病院 (びょういん)', romaji: 'byōin', zh: '醫院' } },
+                { hira: 'みゃ', kata: 'ミャ', romaji: 'mya', word: { jp: '脈拍 (みゃくはく)', romaji: 'myakuhaku', zh: '脈搏' } },
+                { hira: 'みゅ', kata: 'ミュ', romaji: 'myu', word: { jp: 'ミュージック', romaji: 'myūjikku', zh: '音樂' } },
+                { hira: 'みょ', kata: 'ミョ', romaji: 'myo', word: { jp: '名字 (みょうじ)', romaji: 'myōji', zh: '姓氏' } },
+                { hira: 'りゃ', kata: 'リャ', romaji: 'rya', word: { jp: '略語 (りゃくご)', romaji: 'ryakugo', zh: '簡稱' } },
+                { hira: 'りゅ', kata: 'リュ', romaji: 'ryu', word: { jp: '留学生 (りゅうがくせい)', romaji: 'ryūgakusei', zh: '留學生' } },
+                { hira: 'りょ', kata: 'リョ', romaji: 'ryo', word: { jp: '旅行 (りょこう)', romaji: 'ryokō', zh: '旅行' } }
+            ]
+        };
+
+        // State variables
+        let practiceType = 'quiz'; // 'quiz', 'write', or 'chart'
+        let chartCategory = 'basic'; // 'basic', 'dakuon', 'youon'
+        let selectedChartItem = kanaDatabase.basic[0];
+        let currentMode = 'hiragana'; // 'hiragana', 'katakana', 'mixed'
+        let activeKanaList = [];
+        let currentQuestion = null;
+        let currentDisplayType = 'hira'; // 'hira' or 'kata'
+
+        let score = 0;
+        let highScore = parseInt(localStorage.getItem('kanaHighScore') || '0', 10);
+        let streak = 0;
+        let questionIndex = 0;
+        const TOTAL_QUESTIONS = 20;
+
+        let wrongList = [];
+        let persistentWrongPool = [];
+        let isAnswering = false;
+        let countdownTimer = null;
+        let soundEnabled = true;
+
+        // Handwriting Canvas variables
+        let canvas = null;
+        let ctx = null;
+        let isDrawing = false;
+        let strokePoints = [];
+        let strokeCount = 0;
+        let isAnswerRevealed = false;
+
+        // Speech Synthesis
+        let jpVoice = null;
+
+        function loadJapaneseVoice() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || voices.length === 0) return;
+
+            const jaVoices = voices.filter(v => v.lang.includes('ja') || v.lang.includes('JP'));
+            const preferredNames = ['Google 日本語', 'Kyoko', 'Nanami', 'Ayumi', 'Haruka', 'O-Ren', 'Female'];
+            for (const name of preferredNames) {
+                const found = jaVoices.find(v => v.name.includes(name));
+                if (found) {
+                    jpVoice = found;
+                    return;
+                }
+            }
+            if (jaVoices.length > 0) {
+                jpVoice = jaVoices[0];
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            loadJapaneseVoice();
+            window.speechSynthesis.onvoiceschanged = loadJapaneseVoice;
+        }
+
+        function speakText(text, rate = 0.85) {
+            if (!soundEnabled || !('speechSynthesis' in window) || !text) return;
+            try {
+                window.speechSynthesis.cancel();
+                const cleanText = text.replace(/\s*\(.*?\)\s*/g, '').trim();
+                const utterance = new SpeechSynthesisUtterance(cleanText || text);
+                utterance.lang = 'ja-JP';
+                if (jpVoice) utterance.voice = jpVoice;
+                utterance.rate = rate;
+                utterance.pitch = 1.05;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                console.warn('Speech error:', e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            if (btn) {
+                btn.innerHTML = soundEnabled
+                    ? '<span id="sound-icon">🔊</span> 語音: 開'
+                    : '<span id="sound-icon">🔇</span> 語音: 關';
+            }
+        }
+
+        function playCurrentKanaSound() {
+            if (!currentQuestion) return;
+            speakText(currentQuestion.hira, 0.8);
+        }
+
+        function playVocabSound() {
+            if (!currentQuestion || !currentQuestion.word) return;
+            speakText(currentQuestion.word.jp, 0.85);
+        }
+
+        function init() {
+            updateHighscoreUI();
+            initCanvas();
+            updateKanaList();
+            renderChart();
+            restartGame();
+        }
+
+        function updateHighscoreUI() {
+            const el = document.getElementById('highscore-display');
+            if (el) el.textContent = highScore;
+        }
+
+        function updateStatsUI() {
+            const scoreEl = document.getElementById('score-display');
+            const streakEl = document.getElementById('streak-display');
+            const countEl = document.getElementById('question-count-display');
+            const progressEl = document.getElementById('progress-bar');
+            const poolEl = document.getElementById('review-pool-count');
+
+            if (scoreEl) scoreEl.textContent = score;
+            if (streakEl) streakEl.textContent = `${streak} 🔥`;
+            if (countEl) countEl.textContent = `${Math.min(questionIndex + 1, TOTAL_QUESTIONS)} / ${TOTAL_QUESTIONS}`;
+            if (progressEl) {
+                const pct = Math.min(100, Math.round(((questionIndex + 1) / TOTAL_QUESTIONS) * 100));
+                progressEl.style.width = `${pct}%`;
+            }
+            if (poolEl) poolEl.textContent = persistentWrongPool.length;
+        }
+
+        // 切換練習類型: 選擇題 (quiz) vs 手寫 (write) vs 對照表 (chart)
+        function setPracticeType(type) {
+            practiceType = type;
+            clearCountdown();
+
+            const btnQuiz = document.getElementById('type-quiz');
+            const btnWrite = document.getElementById('type-write');
+            const btnChart = document.getElementById('type-chart');
+
+            const quizArea = document.getElementById('quiz-area');
+            const handwriteArea = document.getElementById('handwrite-area');
+            const chartArea = document.getElementById('chart-area');
+
+            const kanaModeBar = document.getElementById('kana-mode-bar');
+            const rangeCheckboxes = document.getElementById('range-checkboxes');
+
+            const activeCls = ['bg-indigo-600', 'text-white', 'shadow'];
+            const inactiveCls = ['text-indigo-700', 'hover:bg-indigo-200/50'];
+
+            [
+                { btn: btnQuiz, id: 'quiz' },
+                { btn: btnWrite, id: 'write' },
+                { btn: btnChart, id: 'chart' }
+            ].forEach(item => {
+                if (!item.btn) return;
+                if (item.id === type) {
+                    item.btn.classList.add(...activeCls);
+                    item.btn.classList.remove(...inactiveCls);
+                } else {
+                    item.btn.classList.remove(...activeCls);
+                    item.btn.classList.add(...inactiveCls);
+                }
+            });
+
+            if (quizArea) quizArea.classList.toggle('hidden', type !== 'quiz');
+            if (handwriteArea) handwriteArea.classList.toggle('hidden', type !== 'write');
+            if (chartArea) chartArea.classList.toggle('hidden', type !== 'chart');
+
+            if (kanaModeBar) kanaModeBar.classList.toggle('hidden', type === 'chart');
+            if (rangeCheckboxes) rangeCheckboxes.classList.toggle('invisible', type === 'chart');
+
+            hideFeedback();
+
+            if (type === 'chart') {
+                renderChart();
+            } else if (type === 'write') {
+                initCanvas();
+                if (currentQuestion) setupHandwriteQuestion();
+            } else if (type === 'quiz') {
+                if (currentQuestion) setupQuizQuestion();
+            }
+        }
+
+        // 對照表分類切換
+        function setChartCategory(cat) {
+            chartCategory = cat;
+            ['basic', 'dakuon', 'youon'].forEach(c => {
+                const tab = document.getElementById(`chart-tab-${c}`);
+                if (!tab) return;
+                if (c === cat) {
+                    tab.classList.add('bg-indigo-600', 'text-white', 'shadow');
+                    tab.classList.remove('text-gray-600', 'hover:text-indigo-600');
+                } else {
+                    tab.classList.remove('bg-indigo-600', 'text-white', 'shadow');
+                    tab.classList.add('text-gray-600', 'hover:text-indigo-600');
+                }
+            });
+            renderChart();
+        }
+
+        function renderChart() {
+            const grid = document.getElementById('chart-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            if (chartCategory === 'youon') {
+                grid.className = 'grid grid-cols-3 gap-2';
+                kanaDatabase.youon.forEach(item => {
+                    grid.appendChild(createChartCell(item));
+                });
+                return;
+            }
+
+            grid.className = 'grid grid-cols-5 gap-1.5';
+            const list = kanaDatabase[chartCategory] || [];
+
+            if (chartCategory === 'basic') {
+                // 依照標準五十音表排列（や行與わ行保留空白位置）
+                const layout = [
+                    'a','i','u','e','o',
+                    'ka','ki','ku','ke','ko',
+                    'sa','shi','su','se','so',
+                    'ta','chi','tsu','te','to',
+                    'na','ni','nu','ne','no',
+                    'ha','hi','fu','he','ho',
+                    'ma','mi','mu','me','mo',
+                    'ya',null,'yu',null,'yo',
+                    'ra','ri','ru','re','ro',
+                    'wa',null,null,null,'wo',
+                    'n',null,null,null,null
+                ];
+                layout.forEach(rom => {
+                    if (!rom) {
+                        const empty = document.createElement('div');
+                        empty.className = 'rounded-xl bg-gray-50/50 border border-dashed border-gray-200/60 h-16';
+                        grid.appendChild(empty);
+                    } else {
+                        const item = list.find(k => k.romaji === rom);
+                        if (item) grid.appendChild(createChartCell(item));
+                    }
+                });
+            } else {
+                list.forEach(item => {
+                    grid.appendChild(createChartCell(item));
+                });
+            }
+        }
+
+        function createChartCell(item) {
+            const btn = document.createElement('button');
+            btn.className = 'bg-white hover:bg-indigo-50 border border-indigo-100 rounded-xl p-1.5 flex flex-col items-center justify-center shadow-sm transition active:scale-95 h-16';
+            btn.innerHTML = `
+                <div class="flex items-baseline gap-1">
+                    <span class="jp-char text-lg font-black text-indigo-900">${item.hira}</span>
+                    <span class="jp-char text-xs font-bold text-indigo-400">${item.kata}</span>
+                </div>
+                <span class="text-[10px] font-mono font-bold text-gray-500">${item.romaji}</span>
+            `;
+            btn.onclick = () => selectChartCell(item);
+            return btn;
+        }
+
+        function selectChartCell(item) {
+            selectedChartItem = item;
+            const kanaEl = document.getElementById('chart-detail-kana');
+            const romEl = document.getElementById('chart-detail-romaji');
+            const wordEl = document.getElementById('chart-detail-word');
+
+            if (kanaEl) kanaEl.textContent = `${item.hira} / ${item.kata}`;
+            if (romEl) romEl.textContent = item.romaji;
+            if (wordEl && item.word) wordEl.textContent = `${item.word.jp} · ${item.word.zh}`;
+
+            speakText(item.hira, 0.8);
+        }
+
+        function playChartSelectedWord() {
+            if (selectedChartItem && selectedChartItem.word) {
+                speakText(selectedChartItem.word.jp, 0.85);
+            }
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            ['hiragana', 'katakana', 'mixed'].forEach(m => {
+                const btn = document.getElementById(`mode-${m}`);
+                if (!btn) return;
+                if (m === mode) {
+                    btn.classList.add('bg-indigo-600', 'text-white', 'shadow');
+                    btn.classList.remove('text-gray-600', 'hover:text-indigo-600');
+                } else {
+                    btn.classList.remove('bg-indigo-600', 'text-white', 'shadow');
+                    btn.classList.add('text-gray-600', 'hover:text-indigo-600');
+                }
+            });
+            if (currentQuestion) {
+                determineDisplayType();
+                if (practiceType === 'quiz') setupQuizQuestion();
+                if (practiceType === 'write') setupHandwriteQuestion();
+            }
+        }
+
+        function toggleRange() {
+            const basic = document.getElementById('range-basic');
+            const dakuon = document.getElementById('range-dakuon');
+            const youon = document.getElementById('range-youon');
+
+            if (!basic.checked && !dakuon.checked && !youon.checked) {
+                basic.checked = true;
+            }
+            updateKanaList();
+            restartGame();
+        }
+
+        function updateKanaList() {
+            const basic = document.getElementById('range-basic')?.checked;
+            const dakuon = document.getElementById('range-dakuon')?.checked;
+            const youon = document.getElementById('range-youon')?.checked;
+
+            let list = [];
+            if (basic) list = list.concat(kanaDatabase.basic);
+            if (dakuon) list = list.concat(kanaDatabase.dakuon);
+            if (youon) list = list.concat(kanaDatabase.youon);
+
+            if (list.length === 0) list = [...kanaDatabase.basic];
+            activeKanaList = list;
+        }
+
+        function restartGame() {
+            clearCountdown();
+            hideFeedback();
+            const modal = document.getElementById('game-over-modal');
+            if (modal) modal.classList.add('hidden');
+
+            score = 0;
+            streak = 0;
+            questionIndex = 0;
+            wrongList = [];
+            isAnswering = false;
+
+            updateStatsUI();
+            loadNextQuestion();
+        }
+
+        function determineDisplayType() {
+            if (currentMode === 'hiragana') {
+                currentDisplayType = 'hira';
+            } else if (currentMode === 'katakana') {
+                currentDisplayType = 'kata';
+            } else {
+                currentDisplayType = Math.random() < 0.5 ? 'hira' : 'kata';
+            }
+        }
+
+        function loadNextQuestion() {
+            clearCountdown();
+            hideFeedback();
+
+            if (questionIndex >= TOTAL_QUESTIONS) {
+                showGameOverModal();
+                return;
+            }
+
+            isAnswering = false;
+            updateStatsUI();
+
+            // 優先從上一輪累積的錯題記憶池抽題
+            if (persistentWrongPool.length > 0) {
+                currentQuestion = persistentWrongPool.shift();
+                updateStatsUI();
+            } else {
+                const randIdx = Math.floor(Math.random() * activeKanaList.length);
+                currentQuestion = activeKanaList[randIdx];
+            }
+
+            determineDisplayType();
+
+            if (practiceType === 'quiz') {
+                setupQuizQuestion();
+            } else if (practiceType === 'write') {
+                setupHandwriteQuestion();
+            }
+
+            if (practiceType !== 'chart') {
+                setTimeout(() => playCurrentKanaSound(), 150);
+            }
+        }
+
+        function setupQuizQuestion() {
+            const charEl = document.getElementById('char-display');
+            const tagEl = document.getElementById('char-type-tag');
+            const vocabJp = document.getElementById('vocab-jp');
+            const vocabRom = document.getElementById('vocab-romaji');
+            const vocabZh = document.getElementById('vocab-zh');
+            const grid = document.getElementById('options-grid');
+
+            const targetChar = currentDisplayType === 'hira' ? currentQuestion.hira : currentQuestion.kata;
+            if (charEl) {
+                charEl.textContent = targetChar;
+                charEl.classList.remove('animate-pop');
+                void charEl.offsetWidth;
+                charEl.classList.add('animate-pop');
+            }
+            if (tagEl) {
+                tagEl.textContent = currentDisplayType === 'hira' ? '平假名' : '片假名';
+            }
+
+            if (currentQuestion.word) {
+                if (vocabJp) vocabJp.textContent = currentQuestion.word.jp;
+                if (vocabRom) vocabRom.textContent = currentQuestion.word.romaji;
+                if (vocabZh) vocabZh.textContent = currentQuestion.word.zh;
+            }
+
+            // 產生 4 個不重複選項
+            const options = [currentQuestion];
+            const pool = activeKanaList.length >= 4 ? activeKanaList : kanaDatabase.basic;
+            while (options.length < 4) {
+                const cand = pool[Math.floor(Math.random() * pool.length)];
+                if (!options.some(o => o.romaji === cand.romaji)) {
+                    options.push(cand);
+                }
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            if (grid) {
+                grid.innerHTML = '';
+                options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-option py-3.5 px-4 bg-white hover:bg-indigo-50 border-2 border-indigo-100 rounded-2xl font-black text-xl text-indigo-900 shadow-sm';
+                    btn.textContent = opt.romaji;
+                    btn.dataset.romaji = opt.romaji;
+                    btn.onclick = () => checkAnswer(opt.romaji, btn);
+                    grid.appendChild(btn);
+                });
+            }
+        }
+
+        function checkAnswer(selectedRomaji, btnElement) {
+            if (isAnswering) return;
+            isAnswering = true;
+
+            const isCorrect = selectedRomaji === currentQuestion.romaji;
+            const buttons = document.querySelectorAll('#options-grid button');
+
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.romaji === currentQuestion.romaji) {
+                    btn.classList.add('btn-correct');
+                }
+            });
+
+            playCurrentKanaSound();
+
+            if (isCorrect) {
+                streak++;
+                score += 10 + Math.min(streak * 2, 20);
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('kanaHighScore', highScore.toString());
+                    updateHighscoreUI();
+                }
+                updateStatsUI();
+                showFeedback(true, `🎉 太棒了！正確讀音就是 「${currentQuestion.romaji}」`);
+                setTimeout(() => {
+                    questionIndex++;
+                    loadNextQuestion();
+                }, 900);
+            } else {
+                if (btnElement) btnElement.classList.add('btn-wrong');
+                streak = 0;
+                recordWrongQuestion(currentQuestion);
+                updateStatsUI();
+                startErrorCountdown(10);
+            }
+        }
+
+        function recordWrongQuestion(item) {
+            if (!wrongList.some(w => w.romaji === item.romaji)) {
+                wrongList.push(item);
+            }
+            if (!persistentWrongPool.some(w => w.romaji === item.romaji)) {
+                persistentWrongPool.push(item);
+            }
+        }
+
+        function startErrorCountdown(seconds) {
+            clearCountdown();
+            let remaining = seconds;
+            const targetChar = currentDisplayType === 'hira' ? currentQuestion.hira : currentQuestion.kata;
+
+            const renderBanner = () => {
+                const html = `
+                    <div>❌ 答錯囉！「<span class="text-lg underline">${targetChar}</span>」的正確讀音是 <span class="text-lg bg-white text-red-600 px-2 py-0.5 rounded-lg font-mono">${currentQuestion.romaji}</span></div>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="text-xs bg-red-800/40 px-2 py-1 rounded-lg">⏳ 記憶倒數 ${remaining} 秒</span>
+                        <button onclick="playCurrentKanaSound()" class="px-2.5 py-1 bg-white/90 hover:bg-white text-red-700 rounded-lg text-xs font-black shadow-sm">🔊 重複聽發音</button>
+                        <button onclick="skipErrorCountdown()" class="px-2.5 py-1 bg-yellow-300 hover:bg-yellow-200 text-red-900 rounded-lg text-xs font-black shadow-sm">跳過 ⚡</button>
+                    </div>
+                `;
+                showFeedback(false, html, true);
+            };
+
+            renderBanner();
+            countdownTimer = setInterval(() => {
+                remaining--;
+                if (remaining <= 0) {
+                    skipErrorCountdown();
+                } else {
+                    renderBanner();
+                }
+            }, 1000);
+        }
+
+        function skipErrorCountdown() {
+            clearCountdown();
+            questionIndex++;
+            loadNextQuestion();
+        }
+
+        function clearCountdown() {
+            if (countdownTimer) {
+                clearInterval(countdownTimer);
+                countdownTimer = null;
+            }
+        }
+
+        function showFeedback(isSuccess, contentHtml, allowPointer = false) {
+            const banner = document.getElementById('feedback-banner');
+            const content = document.getElementById('feedback-content');
+            if (!banner || !content) return;
+
+            content.innerHTML = contentHtml;
+            content.className = isSuccess
+                ? 'p-3 rounded-2xl shadow-lg text-center font-bold text-sm flex flex-col items-center gap-1 bg-emerald-500 text-white'
+                : 'p-3 rounded-2xl shadow-lg text-center font-bold text-sm flex flex-col items-center gap-1 bg-red-600 text-white';
+
+            banner.classList.remove('-translate-y-4', 'opacity-0', 'pointer-events-none');
+            if (!allowPointer) banner.classList.add('pointer-events-none');
+        }
+
+        function hideFeedback() {
+            const banner = document.getElementById('feedback-banner');
+            if (!banner) return;
+            banner.classList.add('-translate-y-4', 'opacity-0', 'pointer-events-none');
+        }
+
+        function showGameOverModal() {
+            const modal = document.getElementById('game-over-modal');
+            const finalScore = document.getElementById('final-score');
+            const finalHigh = document.getElementById('final-highscore');
+            const finalWrong = document.getElementById('final-wrong-count');
+            const grid = document.getElementById('wrong-cards-grid');
+
+            if (finalScore) finalScore.textContent = score;
+            if (finalHigh) finalHigh.textContent = highScore;
+            if (finalWrong) finalWrong.textContent = wrongList.length;
+
+            if (grid) {
+                grid.innerHTML = '';
+                if (wrongList.length === 0) {
+                    grid.innerHTML = '<div class="col-span-2 text-center py-6 text-emerald-600 font-black text-sm">🌟 太厲害了！本輪 20 題全對零失誤！</div>';
+                } else {
+                    wrongList.forEach(item => {
+                        const card = document.createElement('div');
+                        card.className = 'flip-card h-24 cursor-pointer select-none';
+                        card.onclick = () => {
+                            card.classList.toggle('flipped');
+                            speakText(item.hira, 0.8);
+                        };
+                        card.innerHTML = `
+                            <div class="flip-card-inner relative w-full h-full">
+                                <div class="flip-card-front absolute inset-0 bg-red-50 border-2 border-red-200 rounded-2xl flex flex-col items-center justify-center p-2">
+                                    <span class="jp-char text-3xl font-black text-red-900">${item.hira} / ${item.kata}</span>
+                                    <span class="text-[10px] text-red-500 font-bold mt-1">點擊翻面看讀音</span>
+                                </div>
+                                <div class="flip-card-back absolute inset-0 bg-indigo-600 text-white rounded-2xl flex flex-col items-center justify-center p-2">
+                                    <span class="text-xl font-black font-mono">${item.romaji}</span>
+                                    <span class="text-[10px] text-indigo-200 text-center mt-0.5">${item.word ? item.word.jp : ''}</span>
+                                </div>
+                            </div>
+                        `;
+                        grid.appendChild(card);
+                    });
+                }
+            }
+
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        // ================= 手寫模式邏輯 =================
+        function initCanvas() {
+            canvas = document.getElementById('write-canvas');
+            if (!canvas) return;
+            ctx = canvas.getContext('2d');
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = '#1e1b4b';
+
+            if (canvas.dataset.bound) return;
+            canvas.dataset.bound = 'true';
+
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: (clientX - rect.left) * (canvas.width / rect.width),
+                    y: (clientY - rect.top) * (canvas.height / rect.height)
+                };
+            };
+
+            const startDraw = (e) => {
+                if (isAnswering) return;
+                e.preventDefault();
+                isDrawing = true;
+                strokeCount++;
+                const pos = getPos(e);
+                strokePoints.push(pos);
+                ctx.beginPath();
+                ctx.moveTo(pos.x, pos.y);
+            };
+
+            const moveDraw = (e) => {
+                if (!isDrawing || isAnswering) return;
+                e.preventDefault();
+                const pos = getPos(e);
+                strokePoints.push(pos);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+            };
+
+            const endDraw = () => {
+                isDrawing = false;
+            };
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', moveDraw);
+            window.addEventListener('mouseup', endDraw);
+
+            canvas.addEventListener('touchstart', startDraw, { passive: false });
+            canvas.addEventListener('touchmove', moveDraw, { passive: false });
+            canvas.addEventListener('touchend', endDraw);
+        }
+
+        function setupHandwriteQuestion() {
+            clearCanvas();
+            isAnswerRevealed = false;
+
+            const tagEl = document.getElementById('write-type-tag');
+            const romEl = document.getElementById('write-prompt-romaji');
+            const revealEl = document.getElementById('answer-reveal-text');
+            const revealBtn = document.getElementById('reveal-btn');
+
+            const targetChar = currentDisplayType === 'hira' ? currentQuestion.hira : currentQuestion.kata;
+
+            if (tagEl) tagEl.textContent = currentDisplayType === 'hira' ? '請寫出平假名' : '請寫出片假名';
+            if (romEl) romEl.textContent = currentQuestion.romaji;
+            if (revealEl) {
+                revealEl.textContent = targetChar;
+                revealEl.classList.remove('opacity-100', 'text-emerald-500/40');
+                revealEl.classList.add('opacity-0', 'text-gray-200');
+            }
+            if (revealBtn) revealBtn.textContent = '👁️ 提示答案';
+        }
+
+        function clearCanvas() {
+            if (!ctx || !canvas) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            strokePoints = [];
+            strokeCount = 0;
+        }
+
+        function toggleRevealAnswer() {
+            const revealEl = document.getElementById('answer-reveal-text');
+            const revealBtn = document.getElementById('reveal-btn');
+            if (!revealEl) return;
+
+            isAnswerRevealed = !isAnswerRevealed;
+            if (isAnswerRevealed) {
+                revealEl.classList.remove('opacity-0');
+                revealEl.classList.add('opacity-100');
+                if (revealBtn) revealBtn.textContent = '🙈 隱藏提示';
+            } else {
+                revealEl.classList.remove('opacity-100');
+                revealEl.classList.add('opacity-0');
+                if (revealBtn) revealBtn.textContent = '👁️ 提示答案';
+            }
+        }
+
+        function submitHandwritingCheck() {
+            if (isAnswering || !canvas) return;
+            if (strokePoints.length < 8 || strokeCount < 1) {
+                showFeedback(false, '✍️ 請先在畫布上寫出假名筆畫再提交檢查！');
+                setTimeout(hideFeedback, 1500);
+                return;
+            }
+
+            isAnswering = true;
+            const targetChar = currentDisplayType === 'hira' ? currentQuestion.hira : currentQuestion.kata;
+            const isCorrect = evaluateHandwrittenCanvas(targetChar);
+
+            playCurrentKanaSound();
+
+            if (isCorrect) {
+                streak++;
+                score += 15 + Math.min(streak * 2, 20);
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('kanaHighScore', highScore.toString());
+                    updateHighscoreUI();
+                }
+                updateStatsUI();
+                showFeedback(true, `🎉 筆畫精準！寫出正確的 「${targetChar} (${currentQuestion.romaji})」`);
+                setTimeout(() => {
+                    questionIndex++;
+                    loadNextQuestion();
+                }, 1000);
+            } else {
+                streak = 0;
+                recordWrongQuestion(currentQuestion);
+                updateStatsUI();
+
+                // 將正確字形疊加顯示在畫布上供對照
+                const revealEl = document.getElementById('answer-reveal-text');
+                if (revealEl) {
+                    revealEl.textContent = targetChar;
+                    revealEl.classList.remove('opacity-0', 'text-gray-200');
+                    revealEl.classList.add('opacity-100', 'text-emerald-500/40');
+                }
+
+                startWriteErrorCountdown(6, targetChar);
+            }
+        }
+
+        function startWriteErrorCountdown(seconds, targetChar) {
+            clearCountdown();
+            let remaining = seconds;
+
+            const renderBanner = () => {
+                const html = `
+                    <div>❌ 筆畫不符！正確的「${currentQuestion.romaji}」寫法為 <span class="text-xl bg-white text-red-600 px-2 py-0.5 rounded-lg jp-char">${targetChar}</span></div>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="text-xs bg-red-800/40 px-2 py-1 rounded-lg">⏳ 對照記憶 ${remaining} 秒</span>
+                        <button onclick="skipErrorCountdown()" class="px-2.5 py-1 bg-yellow-300 hover:bg-yellow-200 text-red-900 rounded-lg text-xs font-black shadow-sm">跳過 ⚡</button>
+                    </div>
+                `;
+                showFeedback(false, html, true);
+            };
+
+            renderBanner();
+            countdownTimer = setInterval(() => {
+                remaining--;
+                if (remaining <= 0) {
+                    skipErrorCountdown();
+                } else {
+                    renderBanner();
+                }
+            }, 1000);
+        }
+
+        // 收緊比對門檻 + 邊界框檢查的字形覆蓋比對演算法
+        const kanaStrokeMap = {
+            'あ':[2,4],'い':[2,2],'う':[2,2],'え':[2,3],'お':[3,3],
+            'か':[3,3],'き':[3,4],'く':[1,1],'け':[3,3],'こ':[2,2],
+            'さ':[2,3],'し':[1,1],'す':[2,2],'せ':[3,3],'そ':[1,2],
+            'た':[3,4],'ち':[2,2],'つ':[1,1],'て':[1,1],'と':[2,2],
+            'な':[3,4],'に':[3,3],'ぬ':[2,3],'ね':[2,3],'の':[1,1],
+            'は':[3,3],'ひ':[1,2],'ふ':[3,4],'へ':[1,1],'ほ':[4,4],
+            'ま':[3,3],'み':[2,2],'む':[3,3],'め':[2,2],'も':[3,3],
+            'や':[3,3],'ゆ':[2,2],'よ':[2,2],
+            'ら':[2,2],'り':[2,2],'る':[1,1],'れ':[2,2],'ろ':[1,1],
+            'わ':[2,2],'を':[3,3],'ん':[1,1],
+            'ア':[2,2],'イ':[2,2],'ウ':[3,3],'エ':[3,3],'オ':[3,3],
+            'カ':[2,2],'キ':[3,3],'ク':[2,2],'ケ':[3,3],'コ':[2,2],
+            'サ':[3,3],'シ':[3,3],'ス':[2,2],'セ':[2,2],'ソ':[2,2],
+            'タ':[3,3],'チ':[3,3],'ツ':[3,3],'テ':[3,3],'ト':[2,2],
+            'ナ':[2,2],'ニ':[2,2],'ヌ':[2,2],'ネ':[4,4],'ノ':[1,1],
+            'ハ':[2,2],'ヒ':[2,2],'フ':[1,1],'ヘ':[1,1],'ホ':[4,4],
+            'マ':[2,2],'ミ':[3,3],'ム':[2,2],'メ':[2,2],'モ':[3,3],
+            'ヤ':[2,2],'ユ':[2,2],'ヨ':[3,3],
+            'ラ':[2,2],'リ':[2,2],'ル':[2,2],'レ':[1,1],'ロ':[3,3],
+            'ワ':[2,2],'ヲ':[2,3],'ン':[2,2]
+        };
+
+        function getBoundingBox(imgData, w, h, alphaThreshold = 50) {
+            let minX = w, maxX = -1, minY = h, maxY = -1, count = 0;
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    if (imgData[(y * w + x) * 4 + 3] > alphaThreshold) {
+                        count++;
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+            return { minX, maxX, minY, maxY, count, width: maxX - minX + 1, height: maxY - minY + 1 };
+        }
+
+        function evaluateHandwrittenCanvas(targetChar) {
+            const w = canvas.width;
+            const h = canvas.height;
+            const userImg = ctx.getImageData(0, 0, w, h).data;
+            const userBox = getBoundingBox(userImg, w, h, 50);
+
+            if (userBox.count < 240 || strokeCount < 1) return false;
+            if (userBox.width < 32 || userBox.height < 32) return false;
+
+            // 1. 嚴格校驗標準筆畫數（移除 ±1 寬容誤差，確保「ほ(4畫)」與「は(3畫)」等近形字不混淆）
+            if (targetChar.length === 1) {
+                const baseChar = targetChar.normalize('NFD')[0];
+                const diacriticStrokes = targetChar !== baseChar ? (targetChar.normalize('NFD').charCodeAt(1) === 0x3099 ? 2 : 1) : 0;
+                const range = kanaStrokeMap[baseChar];
+                if (range) {
+                    const minStrokes = range[0] + diacriticStrokes;
+                    const maxStrokes = range[1] + diacriticStrokes;
+                    if (strokeCount < minStrokes || strokeCount > maxStrokes) {
+                        return false;
+                    }
+                }
+            }
+
+            // 2. 繪製標準參考字形
+            const refCanvas = document.createElement('canvas');
+            refCanvas.width = w;
+            refCanvas.height = h;
+            const refCtx = refCanvas.getContext('2d');
+            refCtx.fillStyle = '#000';
+            refCtx.textAlign = 'center';
+            refCtx.textBaseline = 'middle';
+            const fontSize = targetChar.length > 1 ? 105 : 155;
+            refCtx.font = `bold ${fontSize}px "Kosugi Maru", sans-serif`;
+            refCtx.fillText(targetChar, w / 2, h / 2 + 6);
+
+            const refData = refCtx.getImageData(0, 0, w, h).data;
+            const refBox = getBoundingBox(refData, w, h, 50);
+            if (refBox.count === 0) return false;
+
+            // 3. 檢查字形長寬比例是否吻合
+            const userRatio = userBox.width / Math.max(1, userBox.height);
+            const refRatio = refBox.width / Math.max(1, refBox.height);
+            if (userRatio / refRatio > 1.75 || refRatio / userRatio > 1.75) {
+                return false;
+            }
+
+            // 4. 5x5 (25宮格) 空間結構比對 + 局部差異檢查 (兼顧手寫自然彈性與近形字區分)
+            const GRID_SIZE = 5;
+            const gridUser = new Array(GRID_SIZE * GRID_SIZE).fill(0);
+            const gridRef = new Array(GRID_SIZE * GRID_SIZE).fill(0);
+
+            for (let y = userBox.minY; y <= userBox.maxY; y++) {
+                for (let x = userBox.minX; x <= userBox.maxX; x++) {
+                    if (userImg[(y * w + x) * 4 + 3] > 50) {
+                        const gx = Math.min(GRID_SIZE - 1, Math.floor(((x - userBox.minX) / Math.max(1, userBox.width)) * GRID_SIZE));
+                        const gy = Math.min(GRID_SIZE - 1, Math.floor(((y - userBox.minY) / Math.max(1, userBox.height)) * GRID_SIZE));
+                        gridUser[gy * GRID_SIZE + gx]++;
+                    }
+                }
+            }
+
+            for (let y = refBox.minY; y <= refBox.maxY; y++) {
+                for (let x = refBox.minX; x <= refBox.maxX; x++) {
+                    if (refData[(y * w + x) * 4 + 3] > 50) {
+                        const gx = Math.min(GRID_SIZE - 1, Math.floor(((x - refBox.minX) / Math.max(1, refBox.width)) * GRID_SIZE));
+                        const gy = Math.min(GRID_SIZE - 1, Math.floor(((y - refBox.minY) / Math.max(1, refBox.height)) * GRID_SIZE));
+                        gridRef[gy * GRID_SIZE + gx]++;
+                    }
+                }
+            }
+
+            let dot = 0, normU = 0, normR = 0, maxCellDiff = 0;
+            for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
+                const uVal = gridUser[i] / userBox.count;
+                const rVal = gridRef[i] / refBox.count;
+                dot += uVal * rVal;
+                normU += uVal * uVal;
+                normR += rVal * rVal;
+                const diff = Math.abs(uVal - rVal);
+                if (diff > maxCellDiff) maxCellDiff = diff;
+            }
+            const gridSimilarity = dot / (Math.sqrt(normU) * Math.sqrt(normR) || 1);
+            // 放寬單格差異門檻至 0.14，避免正常手寫圓弧大小變化被誤判
+            if (gridSimilarity < 0.72 || maxCellDiff > 0.14) return false;
+
+            // 5. 將使用者字跡正規化縮放對齊到參考字形中心後，計算像素精準度與雙向涵蓋率
+            const normUserCanvas = document.createElement('canvas');
+            normUserCanvas.width = w;
+            normUserCanvas.height = h;
+            const nuCtx = normUserCanvas.getContext('2d');
+            nuCtx.drawImage(
+                canvas,
+                userBox.minX, userBox.minY, userBox.width, userBox.height,
+                refBox.minX, refBox.minY, refBox.width, refBox.height
+            );
+            const normUserData = nuCtx.getImageData(0, 0, w, h).data;
+
+            const dilatedCanvas = document.createElement('canvas');
+            dilatedCanvas.width = w;
+            dilatedCanvas.height = h;
+            const dCtx = dilatedCanvas.getContext('2d');
+            dCtx.filter = 'blur(4px)';
+            dCtx.drawImage(refCanvas, 0, 0);
+            const dilatedData = dCtx.getImageData(0, 0, w, h).data;
+
+            // 同時擴張使用者字跡以計算標準字形的真實被覆蓋率
+            const dilatedUserCanvas = document.createElement('canvas');
+            dilatedUserCanvas.width = w;
+            dilatedUserCanvas.height = h;
+            const duCtx = dilatedUserCanvas.getContext('2d');
+            duCtx.filter = 'blur(4px)';
+            duCtx.drawImage(normUserCanvas, 0, 0);
+            const dilatedUserData = duCtx.getImageData(0, 0, w, h).data;
+
+            let normPixels = 0, matchedPixels = 0, coveredRefPixels = 0;
+            for (let i = 3; i < normUserData.length; i += 4) {
+                const isU = normUserData[i] > 50;
+                const isR = refData[i] > 50;
+                const isD = dilatedData[i] > 35;
+                const isDU = dilatedUserData[i] > 35;
+                if (isU) {
+                    normPixels++;
+                    if (isD) matchedPixels++;
+                }
+                if (isR && isDU) {
+                    coveredRefPixels++;
+                }
+            }
+
+            if (normPixels === 0) return false;
+            const precision = matchedPixels / normPixels;
+            const recall = coveredRefPixels / refBox.count;
+
+            return precision >= 0.42 && recall >= 0.42;
+        }
+
+        // 明確掛載至 window 確保 inline onclick 隨時可呼叫
+        window.setPracticeType = setPracticeType;
+        window.setChartCategory = setChartCategory;
+        window.selectChartCell = selectChartCell;
+        window.playChartSelectedWord = playChartSelectedWord;
+        window.setMode = setMode;
+        window.toggleRange = toggleRange;
+        window.restartGame = restartGame;
+        window.checkAnswer = checkAnswer;
+        window.skipErrorCountdown = skipErrorCountdown;
+        window.playCurrentKanaSound = playCurrentKanaSound;
+        window.playVocabSound = playVocabSound;
+        window.toggleSound = toggleSound;
+        window.clearCanvas = clearCanvas;
+        window.toggleRevealAnswer = toggleRevealAnswer;
+        window.submitHandwritingCheck = submitHandwritingCheck;
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
