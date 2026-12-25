@@ -3243,7 +3243,7 @@
       window.speechSynthesis.cancel();
       document.querySelectorAll('.speaking-active').forEach(el => el.classList.remove('speaking-active'));
 
-      const cleanText = (text || '')
+      let cleanText = (text || '')
         .replace(/[（）()]/g, '')
         .replace(/____/g, 'なになに')
         .replace(/〜/g, '')
@@ -3254,9 +3254,15 @@
         .replace(/この一撃は/g, 'このいちげきわ')
         .replace(/こんにちは/g, 'こんにちわ')
         .replace(/雷/g, 'らい')
+        .replace(/^雨$/, 'あめ')
         .trim();
 
       if (!cleanText) return;
+
+      // 針對 2～3 字超短單字加入微停頓，避免語音引擎剛啟動時吞掉第一個音節
+      if (cleanText.length <= 3) {
+        cleanText = '、' + cleanText;
+      }
 
       const utterance = new SpeechSynthesisUtterance(cleanText);
       utterance.lang = 'ja-JP';
