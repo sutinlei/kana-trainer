@@ -53,6 +53,7 @@
       font-weight: 500;
       letter-spacing: 0.02em;
     }
+
     /* 繪本閱讀風短文專用助詞標紅與大字排版 */
     .story-reader-text {
       color: #1E3A8A;
@@ -91,6 +92,12 @@
       width: 100%;
       height: 100%;
       -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
     /* 語音播放波動動畫（維持文字清晰不閃爍） */
     @keyframes pulse-ring {
       0% { box-shadow: 0 0 0 0 rgba(217, 107, 67, 0.45); }
@@ -146,11 +153,20 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- 發音來源選擇器 -->
+          <div class="flex items-center gap-1 bg-white border border-linePaper rounded-xl px-2 py-1 shadow-2xs" title="選擇日文語音包來源">
+            <span class="text-xs shrink-0">🎙️</span>
+            <select id="voiceSelect" onchange="selectVoiceSource(this.value)"
+              class="text-xs font-medium text-indigoJp bg-transparent focus:outline-none cursor-pointer max-w-[105px] sm:max-w-[155px] truncate">
+              <option value="auto">自動推薦語音</option>
+            </select>
+          </div>
+
           <button id="speedToggleBtn" onclick="toggleSpeechSpeed()" 
             class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white border border-linePaper text-indigoJp hover:border-coralJp transition flex items-center gap-1 shadow-2xs"
             title="切換日文朗讀速度">
             <span>🐢 語速：</span>
-            <span id="speedLabel" class="font-bold text-coralJp">正常 1.0x</span>
+            <span id="speedLabel" class="font-bold text-coralJp">正常 0.95x</span>
           </button>
 
           <button onclick="openAddModal()" 
@@ -165,7 +181,7 @@
         <!-- 由 JS 動態渲染課程標籤 -->
       </div>
 
-      <!-- 第三排：凍結的「學習進度條 ＋ 四大模式分頁」 -->
+      <!-- 第三排：凍結的「學習進度條 ＋ 六大模式分頁」 -->
       <div class="bg-white/90 rounded-2xl p-2.5 sm:p-3 border border-linePaper shadow-2xs space-y-2.5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
           <div class="flex items-baseline justify-between sm:justify-start gap-2">
@@ -257,7 +273,7 @@
               <span>🔤 五十音完整對照表</span>
               <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-coralJp/15 text-coralJp">點擊任一格可聽發音</span>
             </h3>
-            <p class="text-xs text-inkLight mt-1">同時對照「平假名（圓潤）」、「片假名（方正）」與羅馬拼音，支援右上角語速切換</p>
+            <p class="text-xs text-inkLight mt-1">藍色粗體為「平假名」、右側為「片假名」與羅馬拼音，支援右上角語速切換</p>
           </div>
 
           <!-- 清音 / 濁音半濁音 / 拗音 切換按鈕 -->
@@ -568,7 +584,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-coralJp/15 text-coralJp">繪本閱讀風・紅色字為助詞</span>
-              <p class="text-xs text-inkLight mt-1">結合你已學過的單字，練習日本旅遊最常遇到的 4 大真實情境</p>
+              <p class="text-xs text-inkLight mt-1">結合你已學過的單字，練習日本旅遊最常遇到的 6 大真實情境</p>
             </div>
             <div class="flex items-center gap-2">
               <button onclick="toggleStoryTranslation()" id="storyTransToggleBtn"
@@ -582,7 +598,7 @@
             </div>
           </div>
 
-          <!-- 4 大生活情境分頁 -->
+          <!-- 6 大生活情境分頁 -->
           <div id="storyScenarioTabs" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
             <!-- 由 JS 動態渲染情境按鈕 -->
           </div>
@@ -780,7 +796,7 @@
 
   <!-- 底部資訊列 -->
   <footer class="max-w-5xl w-full mx-auto px-4 py-6 text-center text-xs text-inkLight border-t border-linePaper/60 mt-8">
-    <p>💡 下次上完課後，只要把新筆記拍給我，就能直接將第 3 堂、第 4 堂的內容累加進這本專屬網頁！</p>
+    <p>💡 下次上完課後，只要把新筆記拍給我，就能直接將新課程內容累加進這本專屬網頁！</p>
   </footer>
 
   <!-- ==================== 新增自訂筆記 Modal ==================== -->
@@ -842,8 +858,6 @@
     /**
      * ============================================================================
      * 課程資料庫 (BUILTIN_LESSONS)
-     * 未來每上完一堂新課，只要在這個陣列中新增一個新的課程物件 (lesson_3, lesson_4...)
-     * 網頁就會自動出現新的課程分頁，並把內容整合進總覽、翻牌與測驗中！
      * ============================================================================
      */
     const BUILTIN_LESSONS = [
@@ -852,7 +866,6 @@
         lessonLabel: '第 1 堂 (2026/12/14)',
         lessonTitle: '発音・基本挨拶・生活単語',
         items: [
-          // --- 1. 實用句型 (phrase) ---
           {
             id: 'l1_p1',
             category: 'phrase',
@@ -898,8 +911,6 @@
             meaning: '不用了／這樣就好。',
             note: '禮貌拒絕（注意語氣要柔和微笑，語氣太硬會像「隨便啦」）'
           },
-
-          // --- 2. 課堂單字 (vocab) ---
           {
             id: 'l1_v1',
             category: 'vocab',
@@ -1008,8 +1019,6 @@
             meaning: '豚骨、豬骨',
             note: '🍜 「豚」在日文裡就是豬的意思；拉麵常見口味：豚骨ラーメン'
           },
-
-          // --- 3. 發音與數字規則 (rule) ---
           {
             id: 'l1_r1',
             category: 'rule',
@@ -1080,7 +1089,6 @@
         lessonLabel: '第 2 堂 (12/17)',
         lessonTitle: '平假名 あ行～か行・い形容詞・生活會話',
         items: [
-          // --- 1. 實用句型 (phrase) ---
           {
             id: 'l2_p1',
             category: 'phrase',
@@ -1243,8 +1251,6 @@
             meaning: '午安／你好',
             note: '⭐ 重要發音規則：字尾寫的是平假名「は（ha）」，但作為問候語助詞時固定唸作「わ（wa）」。'
           },
-
-          // --- 2. 課堂單字 (vocab) ---
           {
             id: 'l2_v1',
             category: 'vocab',
@@ -1605,8 +1611,6 @@
             meaning: '學校',
             note: '注意中間有促音「っ」以及長音「う」（ga-kko-u）。'
           },
-
-          // --- 3. 形容詞・動詞・文化豆知識 (rule) ---
           {
             id: 'l2_r1a',
             category: 'rule',
@@ -1758,7 +1762,6 @@
         lessonLabel: '第 3 堂 (12/21)',
         lessonTitle: '〜は〜が好きです・日本美食・點餐與房號',
         items: [
-          // --- 1. 實用句型與文法 (phrase) ---
           {
             id: 'l3_p1',
             category: 'phrase',
@@ -1804,8 +1807,6 @@
             meaning: '不行、不可以、不要',
             note: '明確拒絕或禁止時使用（口語常直接寫片假名「ダメです」）。'
           },
-
-          // --- 2. 日本美食與飲品單字 (vocab) ---
           {
             id: 'l3_v1',
             category: 'vocab',
@@ -2004,8 +2005,6 @@
             meaning: '炸牡蠣（炸生蠔）',
             note: '🦪 海鮮炸物（27號）：「カキ」在海鮮裡指牡蠣。'
           },
-
-          // --- 3. 生活實用詞彙與文化 (rule) ---
           {
             id: 'l3_r1a',
             category: 'rule',
@@ -2076,7 +2075,6 @@
         lessonLabel: '第 4 堂 (12/24)',
         lessonTitle: '長音規則・平假名 さ行～ち・星期與生活單字',
         items: [
-          // --- 1. 實用句型與短語 (phrase) ---
           {
             id: 'l4_p1',
             category: 'phrase',
@@ -2158,8 +2156,6 @@
             meaning: '停下來！',
             note: '🚨 日本馬路地面與藍色倒三角形標誌最常見的「停車再開」標示。'
           },
-
-          // --- 2. 課堂單字 (vocab) ---
           {
             id: 'l4_v1a',
             category: 'vocab',
@@ -2258,15 +2254,6 @@
             reading: 'すぷーん',
             meaning: '湯匙（一般金屬／甜點小湯匙）',
             note: '🥄 源自英文 Spoon，喝咖啡、吃布丁或咖哩飯用的湯匙。'
-          },
-          {
-            id: 'l4_v7b',
-            category: 'vocab',
-            japaneseHtml: 'スプーン',
-            plainJapanese: 'スプーン',
-            reading: 'すぷーん',
-            meaning: '西式湯匙',
-            note: '🥄 源自英文 Spoon，一般金屬或西餐湯匙。'
           },
           {
             id: 'l4_v8a',
@@ -2529,8 +2516,6 @@
             meaning: '後方、之後',
             note: '⏳ 方位與時間名詞（例：あとで＝等一下、之後）。'
           },
-
-          // --- 3. 長音規則・形容詞與星期文法 (rule) ---
           {
             id: 'l4_r1',
             category: 'rule',
@@ -2689,7 +2674,7 @@
     };
 
     // ============================================================================
-    // 情境短文資料庫 (CONTEXTUAL_STORIES - 繪本風四大日本旅遊真實情境)
+    // 情境短文資料庫 (CONTEXTUAL_STORIES - 繪本風六大日本旅遊真實情境)
     // ============================================================================
     const CONTEXTUAL_STORIES = [
       {
@@ -2855,26 +2840,26 @@
     // ============================================================================
     const STORAGE_KEYS = {
       MASTERED: 'jp_notebook_mastered_v1',
-      CUSTOM_ITEMS: 'jp_notebook_custom_items_v1'
+      CUSTOM_ITEMS: 'jp_notebook_custom_items_v1',
+      VOICE_NAME: 'jp_notebook_voice_name_v1'
     };
 
     let state = {
-      selectedLessonId: 'all', // 'all' | 'lesson_1' | 'lesson_2' | 'custom'
-      selectedCategory: 'all', // 'all' | 'phrase' | 'vocab' | 'rule'
-      selectedKanaTab: 'seion',// 'seion' | 'dakuon' | 'yoon'
-      selectedStoryId: 'shopping', // 'shopping' | 'hotel' | 'restaurant' | 'cafe'
-      currentMode: 'notes',    // 'notes' | 'kana' | 'story' | 'flashcards' | 'quiz'
-      speechRate: 1.0,         // 1.0 (正常) 或 0.75 (慢速)
-      blurMeaning: false,      // 是否隱藏中文
-      showStoryTrans: true,    // 是否顯示情境短文中文翻譯
-      onlyUnmastered: false,   // 是否只顯示未熟記
-      masteredIds: new Set(),  // 已熟記項目 ID 集合
-      customItems: [],         // 使用者透過網頁自行新增的筆記
-      // 翻牌狀態
+      selectedLessonId: 'all',
+      selectedCategory: 'all',
+      selectedKanaTab: 'seion',
+      selectedStoryId: 'shopping',
+      currentMode: 'notes',
+      speechRate: 0.95,
+      selectedVoiceName: 'auto',
+      blurMeaning: false,
+      showStoryTrans: true,
+      onlyUnmastered: false,
+      masteredIds: new Set(),
+      customItems: [],
       fcIndex: 0,
       fcFlipped: false,
       fcDeck: [],
-      // 測驗狀態
       quizQuestions: [],
       quizCurrentIdx: 0,
       quizScore: 0,
@@ -2882,7 +2867,6 @@
       quizWrongList: []
     };
 
-    // 初始化載入 LocalStorage
     function loadFromStorage() {
       try {
         const savedMastered = JSON.parse(localStorage.getItem(STORAGE_KEYS.MASTERED) || '[]');
@@ -2890,6 +2874,9 @@
 
         const savedCustom = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_ITEMS) || '[]');
         state.customItems = Array.isArray(savedCustom) ? savedCustom : [];
+
+        const savedVoice = localStorage.getItem(STORAGE_KEYS.VOICE_NAME);
+        if (savedVoice) state.selectedVoiceName = savedVoice;
       } catch (e) {
         console.warn('讀取本機儲存失敗:', e);
       }
@@ -2911,7 +2898,6 @@
       }
     }
 
-    // 整合內建課程與使用者自行新增的筆記
     function getAllLessons() {
       const lessons = [...BUILTIN_LESSONS];
       if (state.customItems.length > 0) {
@@ -2925,7 +2911,6 @@
       return lessons;
     }
 
-    // 取得目前篩選課程與分類的所有項目
     function getFilteredItems() {
       const lessons = getAllLessons();
       let items = [];
@@ -2943,15 +2928,76 @@
     }
 
     // ============================================================================
-    // 語音朗讀引擎 (Web Speech API)
+    // 語音朗讀引擎 (Web Speech API - 支援「發音來源」切換 & 修正「雷」為「らい」)
     // ============================================================================
+    function getPreferredJapaneseVoice(voices) {
+      const jpVoices = voices.filter(v => (v.lang || '').toLowerCase().includes('ja'));
+      if (jpVoices.length === 0) return null;
+
+      // 1. 若使用者有手動指定語音包
+      if (state.selectedVoiceName && state.selectedVoiceName !== 'auto') {
+        const manual = jpVoices.find(v => v.name === state.selectedVoiceName);
+        if (manual) return manual;
+      }
+
+      // 2. 自動優先搜尋最自然的日文語音包
+      const priorityKeywords = [
+        'Google 日本語',
+        'Google Japanese',
+        'Microsoft Nanami',
+        'Microsoft Haruka',
+        'Nanami',
+        'Haruka',
+        'Kyoko',
+        'Otoya'
+      ];
+      for (const kw of priorityKeywords) {
+        const found = jpVoices.find(v => v.name.includes(kw));
+        if (found) return found;
+      }
+
+      // 3. 退回預設 ja-JP
+      return jpVoices.find(v => v.lang.toLowerCase() === 'ja-jp') || jpVoices[0];
+    }
+
+    function populateVoiceDropdown() {
+      const selectEl = document.getElementById('voiceSelect');
+      if (!selectEl || !('speechSynthesis' in window)) return;
+
+      const voices = window.speechSynthesis.getVoices();
+      const jpVoices = voices.filter(v => (v.lang || '').toLowerCase().includes('ja'));
+      const recommended = getPreferredJapaneseVoice(voices);
+
+      let html = `<option value="auto">自動推薦${recommended ? ` (${recommended.name.replace(/Microsoft |Google |Online \(Natural\) - /g, '')})` : ''}</option>`;
+      jpVoices.forEach(v => {
+        const cleanLabel = v.name.replace(/Microsoft |Online \(Natural\) - /g, '');
+        const selectedAttr = state.selectedVoiceName === v.name ? 'selected' : '';
+        html += `<option value="${v.name.replace(/"/g, '&quot;')}" ${selectedAttr}>${cleanLabel}</option>`;
+      });
+
+      selectEl.innerHTML = html;
+      if (state.selectedVoiceName !== 'auto' && !jpVoices.some(v => v.name === state.selectedVoiceName)) {
+        selectEl.value = 'auto';
+      }
+    }
+
+    function selectVoiceSource(voiceName) {
+      state.selectedVoiceName = voiceName;
+      try {
+        localStorage.setItem(STORAGE_KEYS.VOICE_NAME, voiceName);
+      } catch (e) {}
+      const displayName = voiceName === 'auto' ? '自動推薦語音' : voiceName.replace(/Microsoft |Online \(Natural\) - /g, '');
+      showToast(`已切換發音來源：${displayName}`);
+      speakJapanese('こんにちは');
+    }
+
     function toggleSpeechSpeed() {
-      state.speechRate = state.speechRate === 1.0 ? 0.75 : 1.0;
+      state.speechRate = state.speechRate === 0.95 ? 0.75 : 0.95;
       const label = document.getElementById('speedLabel');
       if (label) {
-        label.textContent = state.speechRate === 1.0 ? '正常 1.0x' : '慢速 0.75x';
+        label.textContent = state.speechRate === 0.95 ? '正常 0.95x' : '慢速 0.75x';
       }
-      showToast(`已切換朗讀語速為：${state.speechRate === 1.0 ? '正常 1.0x' : '慢速 0.75x'}`);
+      showToast(`已切換朗讀語速為：${state.speechRate === 0.95 ? '正常 0.95x' : '慢速 0.75x'}`);
     }
 
     function speakJapanese(text, btnEl) {
@@ -2967,6 +3013,7 @@
         .replace(/\(.*?\)/g, '')
         .replace(/＿＿/g, 'なになに')
         .replace(/〜/g, '')
+        .replace(/雷/g, 'らい')
         .trim();
 
       const utterance = new SpeechSynthesisUtterance(cleanText);
@@ -2974,8 +3021,7 @@
       utterance.rate = state.speechRate;
 
       const voices = window.speechSynthesis.getVoices();
-      const jpVoice = voices.find(v => v.lang.includes('ja') && (v.name.includes('Google') || v.name.includes('Kyoko') || v.name.includes('Otoya')))
-                   || voices.find(v => v.lang.includes('ja'));
+      const jpVoice = getPreferredJapaneseVoice(voices);
       if (jpVoice) utterance.voice = jpVoice;
 
       if (btnEl) {
@@ -3034,9 +3080,15 @@
         { keys: ['くま', '熊'], emoji: '🐼' },
         { keys: ['赤ちゃん', '寶寶'], emoji: '👶' },
         { keys: ['風邪', '感冒'], emoji: '😷' },
-        { keys: ['音柱'], emoji: '⚔️' },
-        { keys: ['百', '千', '万', '五', '九', '十', '番号', 'ナンバー'], emoji: '🔢' },
-        { keys: ['好き', '愛'], emoji: '💖' }
+        { keys: ['音柱', '一撃'], emoji: '⚔️' },
+        { keys: ['百', '千', '万', '五', '九', '十', '番号', 'ナンバー', '一', '三', '七'], emoji: '🔢' },
+        { keys: ['好き', '愛'], emoji: '💖' },
+        { keys: ['すし', '寿司', '壽司'], emoji: '🍣' },
+        { keys: ['蓮華', 'スプーン', '湯匙'], emoji: '🥄' },
+        { keys: ['写真', '照片'], emoji: '📷' },
+        { keys: ['空港', '機場'], emoji: '✈️' },
+        { keys: ['自転車', '腳踏車'], emoji: '🚲' },
+        { keys: ['切手', '手紙', '郵票', '書信'], emoji: '✉️' }
       ];
 
       for (const entry of emojiMap) {
@@ -3050,7 +3102,7 @@
     }
 
     // ============================================================================
-    // 課程標籤列與進度條控制 (renderLessonFilterBar / selectLesson / selectCategory)
+    // 課程標籤列與進度條控制
     // ============================================================================
     function renderLessonFilterBar() {
       const bar = document.getElementById('lessonFilterBar');
@@ -3127,7 +3179,7 @@
     }
 
     // ============================================================================
-    // 模式切換 (筆記總覽 / 50音表 / 情境短文 / 單字翻牌 / 隨堂測驗)
+    // 模式切換 (筆記總覽 / 50音表 / 時間數字表 / 情境短文 / 單字翻牌 / 隨堂測驗)
     // ============================================================================
     function switchMode(mode) {
       state.currentMode = mode;
@@ -3187,12 +3239,11 @@
       let html = `
         <div class="mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <h4 class="text-sm font-bold text-indigoJp">${data.title}</h4>
-          <span class="text-[11px] text-inkLight">左：平假名 ／ 右：片假名</span>
+          <span class="text-[11px] text-inkLight">左：平假名（藍色粗體） ／ 右：片假名</span>
         </div>
         <div class="grid gap-1.5 sm:gap-2" style="grid-template-columns: minmax(62px, 0.8fr) repeat(${colCount - 1}, minmax(0, 1fr));">
       `;
 
-      // 表頭
       data.headers.forEach((h, idx) => {
         html += `
           <div class="py-2 px-1 rounded-xl text-center text-[11px] sm:text-xs font-bold ${
@@ -3203,7 +3254,6 @@
         `;
       });
 
-      // 資料列
       data.rows.forEach(row => {
         const rowBadgeStyle = row.isHandaku
           ? 'bg-coralJp/15 text-coralJp'
@@ -3422,7 +3472,6 @@
                       <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${rule.badgeBg}">${rule.num} ${rule.dan}</span>
                       <span class="text-sm font-jp font-extrabold ${rule.accentText}">${rule.add}</span>
                     </div>
-                    <!-- 明確標示該段所有假名成員 -->
                     <div class="bg-white/75 rounded-lg px-2 py-1 text-[11px] font-jp font-bold text-indigoJp/90 leading-snug border border-black/5">
                       ${rule.members}
                     </div>
@@ -3559,7 +3608,7 @@
           <p class="text-xs text-inkLight mt-1">${story.subtitle}</p>
         </div>
         <div class="space-y-5">
-          ${story.paragraphs.map((p, idx) => `
+          ${story.paragraphs.map((p) => `
             <div class="group rounded-2xl p-3 -mx-3 hover:bg-paper/70 transition">
               <div class="flex items-start justify-between gap-3">
                 <p class="story-reader-text text-lg sm:text-xl font-jp font-bold flex-1">
@@ -3941,7 +3990,8 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadFromStorage();
       if ('speechSynthesis' in window) {
-        window.speechSynthesis.getVoices();
+        populateVoiceDropdown();
+        window.speechSynthesis.onvoiceschanged = populateVoiceDropdown;
       }
       renderLessonFilterBar();
       renderNotesView();
