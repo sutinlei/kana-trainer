@@ -3009,11 +3009,19 @@
       document.querySelectorAll('.speaking-active').forEach(el => el.classList.remove('speaking-active'));
 
       const cleanText = (text || '')
-        .replace(/（.*?）/g, '')
-        .replace(/\(.*?\)/g, '')
+        .replace(/[（）()]/g, '')
         .replace(/＿＿/g, 'なになに')
         .replace(/〜/g, '')
         .replace(/雷/g, 'らい')
+        .replace(/私は/g, 'わたしわ')
+        .replace(/わたしは/g, 'わたしわ')
+        .replace(/今日は/g, 'きょうわ')
+        .replace(/きょうは/g, 'きょうわ')
+        .replace(/昨日は/g, 'きのうわ')
+        .replace(/きのうは/g, 'きのうわ')
+        .replace(/部屋番号は/g, 'へやばんごうわ')
+        .replace(/一撃は/g, 'いちげきわ')
+        .replace(/こんにちは/g, 'こんにちわ')
         .trim();
 
       const utterance = new SpeechSynthesisUtterance(cleanText);
