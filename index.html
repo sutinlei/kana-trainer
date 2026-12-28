@@ -77,7 +77,7 @@
 </head>
 <body class="min-h-screen flex items-center justify-center p-3 sm:p-4 text-gray-800">
 
-    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[740px] max-h-[96vh] relative">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[755px] max-h-[96vh] relative">
         
         <!-- Header / Stats -->
         <header class="bg-indigo-600 text-white p-4 sm:p-5 rounded-b-3xl shadow-md z-10 relative">
@@ -128,27 +128,41 @@
                 <button id="mode-mixed" class="flex-1 py-1.5 rounded-lg transition-all text-gray-600 hover:text-indigo-600" onclick="setMode('mixed')">混合 (あ/ア)</button>
             </div>
 
-            <!-- 範圍選擇 & 語音開關 -->
-            <div class="flex justify-between items-center text-xs font-semibold text-gray-600 pt-1 px-1">
-                <div id="range-checkboxes" class="flex gap-3">
+            <!-- 範圍選擇 & 自選篩選 & 語音開關 -->
+            <div class="flex justify-between items-center text-xs font-semibold text-gray-600 pt-0.5 px-0.5 gap-1">
+                <div id="range-checkboxes" class="flex items-center gap-2 flex-wrap">
                     <label class="flex items-center gap-1 cursor-pointer hover:text-indigo-600">
                         <input type="checkbox" id="range-basic" checked onchange="toggleRange()" class="rounded text-indigo-600 focus:ring-indigo-500"> 清音
                     </label>
                     <label class="flex items-center gap-1 cursor-pointer hover:text-indigo-600">
-                        <input type="checkbox" id="range-dakuon" onchange="toggleRange()" class="rounded text-indigo-600 focus:ring-indigo-500"> 濁音/半濁
+                        <input type="checkbox" id="range-dakuon" onchange="toggleRange()" class="rounded text-indigo-600 focus:ring-indigo-500"> 濁音
                     </label>
                     <label class="flex items-center gap-1 cursor-pointer hover:text-indigo-600">
                         <input type="checkbox" id="range-youon" onchange="toggleRange()" class="rounded text-indigo-600 focus:ring-indigo-500"> 拗音
                     </label>
+                    <button type="button" id="custom-filter-btn" onclick="openCustomFilterModal()" class="px-2 py-0.5 bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300 rounded-lg font-extrabold text-[11px] shadow-sm transition active:scale-95 flex items-center gap-1">
+                        <span>🎛️</span>
+                        <span id="custom-filter-label">自選範圍</span>
+                    </button>
                 </div>
                 <!-- 語音開關與人聲選擇按鈕 -->
-                <div class="flex items-center gap-1 ml-auto">
-                    <select id="voice-select" onchange="onVoiceSelectChange()" title="選擇日文語音" class="max-w-[125px] truncate bg-white border border-indigo-200 text-indigo-700 font-bold rounded-lg px-1.5 py-1 text-[10px] focus:outline-none focus:ring-1 focus:ring-indigo-500">
-                        <option value="natural-audio">✨ 真人自然音檔</option>
+                <div class="flex items-center gap-1 ml-auto shrink-0">
+                    <select id="voice-select" onchange="onVoiceSelectChange()" title="選擇日文語音" class="max-w-[95px] truncate bg-white border border-indigo-200 text-indigo-700 font-bold rounded-lg px-1 py-1 text-[10px] focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                        <option value="default-jp">🎙️ 系統語音</option>
                     </select>
-                    <button id="sound-toggle-btn" onclick="toggleSound()" class="px-2.5 py-1 bg-indigo-100 text-indigo-700 font-bold rounded-lg hover:bg-indigo-200 transition active:scale-95 flex items-center gap-1 text-[11px] shrink-0">
-                        <span id="sound-icon">🔊</span> 語音: 開
+                    <button id="sound-toggle-btn" onclick="toggleSound()" class="px-2 py-1 bg-indigo-100 text-indigo-700 font-bold rounded-lg hover:bg-indigo-200 transition active:scale-95 flex items-center gap-0.5 text-[11px] shrink-0">
+                        <span id="sound-icon">🔊</span> 開
                     </button>
+                </div>
+            </div>
+
+            <!-- 自選範圍啟用提示列 -->
+            <div id="custom-active-bar" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1 flex items-center justify-between text-[11px]">
+                <span class="font-bold text-amber-900 truncate" id="custom-active-summary">🎯 自選特訓中：已選 10 個假名</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openCustomFilterModal()" class="text-indigo-700 font-black hover:underline">調整</button>
+                    <span class="text-amber-300">|</span>
+                    <button type="button" onclick="clearCustomFilter()" class="text-red-600 font-black hover:underline">解除自選</button>
                 </div>
             </div>
         </div>
@@ -268,6 +282,50 @@
                 </div>
             </div>
 
+        </div>
+
+        <!-- Custom Kana Filter Modal (自選測驗假名篩選視窗) -->
+        <div id="custom-filter-modal" class="absolute inset-0 bg-indigo-950/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-3 hidden">
+            <div class="bg-white w-full max-w-sm rounded-3xl p-4 shadow-2xl flex flex-col max-h-[90vh] animate-pop">
+                <div class="flex items-center justify-between mb-2">
+                    <div>
+                        <h2 class="text-base font-black text-indigo-900 flex items-center gap-1.5">🎛️ 自選加強練習假名</h2>
+                        <p class="text-[11px] text-gray-500">點選整「行」或個別假名，專門針對弱點特訓</p>
+                    </div>
+                    <button type="button" onclick="closeCustomFilterModal()" class="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-black text-sm flex items-center justify-center">✕</button>
+                </div>
+
+                <!-- 分類分頁與快速操作 -->
+                <div class="flex items-center justify-between gap-1 mb-2">
+                    <div class="flex gap-1 bg-gray-100 p-1 rounded-xl text-[11px] font-bold">
+                        <button type="button" id="filter-tab-basic" onclick="setFilterModalTab('basic')" class="px-2 py-1 rounded-lg bg-indigo-600 text-white shadow">清音 (46)</button>
+                        <button type="button" id="filter-tab-dakuon" onclick="setFilterModalTab('dakuon')" class="px-2 py-1 rounded-lg text-gray-600">濁音 (25)</button>
+                        <button type="button" id="filter-tab-youon" onclick="setFilterModalTab('youon')" class="px-2 py-1 rounded-lg text-gray-600">拗音 (21)</button>
+                    </div>
+                    <div class="flex gap-1 text-[10px] font-bold">
+                        <button type="button" onclick="selectAllInFilterTab()" class="px-2 py-1 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100">本頁全選</button>
+                        <button type="button" onclick="clearAllCustomSelection()" class="px-2 py-1 bg-red-50 text-red-600 rounded-lg hover:bg-red-100">清空</button>
+                    </div>
+                </div>
+
+                <!-- 可滾動的按行/單字勾選區 -->
+                <div id="custom-filter-rows" class="flex-1 overflow-y-auto space-y-2 pr-1 py-1 border-y border-gray-100 min-h-[240px]">
+                    <!-- Rows injected via JS -->
+                </div>
+
+                <!-- 底部統計與套用按鈕 -->
+                <div class="pt-3 flex items-center justify-between gap-2">
+                    <div class="text-xs font-bold text-gray-700">
+                        已選：<span id="custom-selected-count" class="text-base font-black text-indigo-600 font-mono">0</span> 字
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button type="button" onclick="clearCustomFilterAndClose()" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs">恢復預設範圍</button>
+                        <button type="button" onclick="applyCustomFilter()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-xs shadow transition active:scale-95">
+                            ✅ 開始自選特訓
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Game Over & Wrong Review Modal (完成20題結算與錯題複習卡片) -->
@@ -415,12 +473,45 @@
             ]
         };
 
+        // 按「行」分組定義，供自選篩選視窗快速勾選整行或單字
+        const KANA_ROW_GROUPS = {
+            basic: [
+                { label: 'あ行', romajis: ['a', 'i', 'u', 'e', 'o'] },
+                { label: 'か行', romajis: ['ka', 'ki', 'ku', 'ke', 'ko'] },
+                { label: 'さ行', romajis: ['sa', 'shi', 'su', 'se', 'so'] },
+                { label: 'た行', romajis: ['ta', 'chi', 'tsu', 'te', 'to'] },
+                { label: 'な行', romajis: ['na', 'ni', 'nu', 'ne', 'no'] },
+                { label: 'は行', romajis: ['ha', 'hi', 'fu', 'he', 'ho'] },
+                { label: 'ま行', romajis: ['ma', 'mi', 'mu', 'me', 'mo'] },
+                { label: 'や行', romajis: ['ya', 'yu', 'yo'] },
+                { label: 'ら行', romajis: ['ra', 'ri', 'ru', 're', 'ro'] },
+                { label: 'わ行/ん', romajis: ['wa', 'wo', 'n'] }
+            ],
+            dakuon: [
+                { label: 'が行', romajis: ['ga', 'gi', 'gu', 'ge', 'go'] },
+                { label: 'ざ行', romajis: ['za', 'ji', 'zu', 'ze', 'zo'] },
+                { label: 'だ行', romajis: ['da', 'di', 'du', 'de', 'do'] },
+                { label: 'ば行', romajis: ['ba', 'bi', 'bu', 'be', 'bo'] },
+                { label: 'ぱ行', romajis: ['pa', 'pi', 'pu', 'pe', 'po'] }
+            ],
+            youon: [
+                { label: 'きゃ行', romajis: ['kya', 'kyu', 'kyo'] },
+                { label: 'しゃ行', romajis: ['sha', 'shu', 'sho'] },
+                { label: 'ちゃ行', romajis: ['cha', 'chu', 'cho'] },
+                { label: 'にゃ行', romajis: ['nya', 'nyu', 'nyo'] },
+                { label: 'ひゃ行', romajis: ['hya', 'hyu', 'hyo'] },
+                { label: 'みゃ行', romajis: ['mya', 'myu', 'myo'] },
+                { label: 'りゃ行', romajis: ['rya', 'ryu', 'ryo'] }
+            ]
+        };
+
         const ALL_KANA_ITEMS = [
             ...kanaDatabase.basic,
             ...kanaDatabase.dakuon,
             ...kanaDatabase.youon
         ];
         const STORAGE_WRONG_POOL_KEY = 'kanaPersistentWrongPoolV1';
+        const STORAGE_CUSTOM_FILTER_KEY = 'kanaCustomSelectedRomajisV1';
 
         // State variables
         let practiceType = 'quiz'; // 'quiz', 'write', or 'chart'
@@ -428,8 +519,15 @@
         let selectedChartItem = kanaDatabase.basic[0];
         let currentMode = 'hiragana'; // 'hiragana', 'katakana', 'mixed'
         let activeKanaList = [];
+        let shuffledDeck = []; // Fisher-Yates 洗牌不重複牌組，確保一整輪字庫考完前絕不重複
+        let roundShownRomaji = new Set(); // 本輪 20 題已出過的假名紀錄，防止錯題池在同輪反覆插隊
         let currentQuestion = null;
         let currentDisplayType = 'hira'; // 'hira' or 'kata'
+
+        // 自選測驗範圍狀態
+        let customSelectedRomajis = new Set(); // 已套用的自選假名 romaji 集合（空集合代表未啟用自選）
+        let tempCustomSelection = new Set();   // 篩選視窗內的暫存勾選狀態
+        let filterModalTab = 'basic';
 
         let score = 0;
         let highScore = parseInt(localStorage.getItem('kanaHighScore') || '0', 10);
@@ -437,11 +535,11 @@
         let questionIndex = 0;
         const TOTAL_QUESTIONS = 20;
 
-        let wrongList = [];
-        let persistentWrongPool = []; // 累積待複習錯題池（隔輪或複習專區答對才移除）
-        let immediateRetryQueue = []; // 當下立刻重考佇列
-        let isImmediateRetry = false; // 標記目前題目是否為「答錯當下立刻重考」
-        let isReviewOnlyMode = false; // 專屬錯題複習模式開關
+        let wrongList = [];           // 本輪答錯清單（供結算翻牌卡片顯示）
+        let persistentWrongPool = []; // 累積待複習錯題池（二次驗證答對才移除）
+        let immediateRetryQueue = []; // 當下立刻重考佇列（答錯下一題立刻重考）
+        let isImmediateRetry = false; // 標記目前題目是否為「答錯當下的立刻重考」
+        let isReviewOnlyMode = false; // 是否開啟「專屬錯題複習模式」
         let isAnswering = false;
         let countdownTimer = null;
         let soundEnabled = true;
@@ -458,11 +556,22 @@
         let jpVoice = null;
         let availableJpVoices = [];
         let speechQueueTimers = [];
-        let useNaturalAudio = true; // 預設優先使用線上自然真人感日文音檔
+        let speakStartTimer = null;
+        let useNaturalAudio = false; // 預設直接走瀏覽器日文語音，避免外部 TTS 失敗延遲或吞音
         let currentAudioPlayer = null;
         const audioCache = new Map();
 
-        // 載入與儲存累積待複習錯題池 (localStorage)
+        // 針對單音節容易被語音引擎吞音的假名提供穩定發音映射
+        const KANA_PRONUNCIATION_MAP = {
+            'を': 'お',
+            'ヲ': 'オ',
+            'ぢ': 'じ',
+            'ヂ': 'ジ',
+            'づ': 'ず',
+            'ヅ': 'ズ',
+            'ん': 'んー'
+        };
+
         function findKanaItemByRomaji(romaji) {
             return ALL_KANA_ITEMS.find(k => k.romaji === romaji) || null;
         }
@@ -494,6 +603,31 @@
             try {
                 const romajis = persistentWrongPool.map(item => item.romaji);
                 localStorage.setItem(STORAGE_WRONG_POOL_KEY, JSON.stringify(romajis));
+            } catch (e) {}
+        }
+
+        function loadSavedCustomFilter() {
+            try {
+                const raw = localStorage.getItem(STORAGE_CUSTOM_FILTER_KEY);
+                if (!raw) {
+                    customSelectedRomajis = new Set();
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) {
+                    customSelectedRomajis = new Set();
+                    return;
+                }
+                const valid = parsed.filter(r => Boolean(findKanaItemByRomaji(r)));
+                customSelectedRomajis = new Set(valid);
+            } catch (e) {
+                customSelectedRomajis = new Set();
+            }
+        }
+
+        function saveCustomFilter() {
+            try {
+                localStorage.setItem(STORAGE_CUSTOM_FILTER_KEY, JSON.stringify([...customSelectedRomajis]));
             } catch (e) {}
         }
 
@@ -538,26 +672,32 @@
             if (voiceSelect) {
                 voiceSelect.innerHTML = '';
 
-                // 第一選項固定為「✨ 真人自然音檔」
+                if (availableJpVoices.length === 0) {
+                    const defaultOpt = document.createElement('option');
+                    defaultOpt.value = 'default-jp';
+                    defaultOpt.textContent = '🎙️ 系統語音';
+                    voiceSelect.appendChild(defaultOpt);
+                } else {
+                    availableJpVoices.forEach((v, idx) => {
+                        const opt = document.createElement('option');
+                        opt.value = idx.toString();
+                        const shortName = v.name
+                            .replace('Microsoft ', '')
+                            .replace(' Online (Natural)', ' (自然)')
+                            .replace(' - Japanese (Japan)', '');
+                        opt.textContent = `🎙️ ${shortName}`;
+                        if (!useNaturalAudio && jpVoice && v.name === jpVoice.name) {
+                            opt.selected = true;
+                        }
+                        voiceSelect.appendChild(opt);
+                    });
+                }
+
                 const naturalOpt = document.createElement('option');
                 naturalOpt.value = 'natural-audio';
-                naturalOpt.textContent = '✨ 真人自然音檔';
+                naturalOpt.textContent = '✨ 線上自然音檔';
                 if (useNaturalAudio) naturalOpt.selected = true;
                 voiceSelect.appendChild(naturalOpt);
-
-                availableJpVoices.forEach((v, idx) => {
-                    const opt = document.createElement('option');
-                    opt.value = idx.toString();
-                    const shortName = v.name
-                        .replace('Microsoft ', '')
-                        .replace(' Online (Natural)', ' (自然)')
-                        .replace(' - Japanese (Japan)', '');
-                    opt.textContent = `🎙️ ${shortName}`;
-                    if (!useNaturalAudio && jpVoice && v.name === jpVoice.name) {
-                        opt.selected = true;
-                    }
-                    voiceSelect.appendChild(opt);
-                });
             }
         }
 
@@ -573,8 +713,8 @@
             const idx = parseInt(voiceSelect.value, 10);
             if (!isNaN(idx) && availableJpVoices[idx]) {
                 jpVoice = availableJpVoices[idx];
-                speakText('こんにちは', 0.9);
             }
+            speakText('こんにちは', 0.9);
         }
 
         if ('speechSynthesis' in window) {
@@ -583,6 +723,10 @@
         }
 
         function stopAllAudio() {
+            if (speakStartTimer) {
+                clearTimeout(speakStartTimer);
+                speakStartTimer = null;
+            }
             if (currentAudioPlayer) {
                 try {
                     currentAudioPlayer.pause();
@@ -601,11 +745,21 @@
             speechQueueTimers = [];
         }
 
-        // 瀏覽器內建語音備援函式 (支援語速 0.9 與標點停頓)
         function speakWithWebSpeech(targetText, rate = 0.9) {
             if (!('speechSynthesis' in window) || !targetText) return;
             try {
-                const tokens = targetText.split(/([、，。．！？!?]+)/).filter(s => s.trim().length > 0);
+                if (!jpVoice) {
+                    const voices = window.speechSynthesis.getVoices();
+                    jpVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ja')) || null;
+                }
+
+                if (window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                }
+
+                const mappedText = KANA_PRONUNCIATION_MAP[targetText] || targetText;
+
+                const tokens = mappedText.split(/([、，。．！？!?]+)/).filter(s => s.trim().length > 0);
                 const segments = [];
                 for (let i = 0; i < tokens.length; i++) {
                     const part = tokens[i].trim();
@@ -628,6 +782,7 @@
                     if (jpVoice) utterance.voice = jpVoice;
                     utterance.rate = rate;
                     utterance.pitch = 1.02;
+                    utterance.volume = 1.0;
 
                     utterance.onend = () => {
                         if (index + 1 < segments.length) {
@@ -641,18 +796,18 @@
                     window.speechSynthesis.speak(utterance);
                 };
 
-                speakSegment(0);
+                speakStartTimer = setTimeout(() => {
+                    speakSegment(0);
+                }, 45);
             } catch (e) {
                 console.warn('WebSpeech error:', e);
             }
         }
 
-        // 優先播放自然真人日文音檔，載入失敗或離線時自動無縫退回 Web Speech
         function speakText(text, rate = 0.9) {
             if (!soundEnabled || !text) return;
             stopAllAudio();
 
-            // 清除括號標注（例如 "雨 (あめ)" -> "雨"）
             const cleanText = text.replace(/\s*\(.*?\)\s*/g, '').trim();
             const targetText = cleanText || text;
 
@@ -661,15 +816,15 @@
                 return;
             }
 
-            // 建立自然日文語音音檔 URL 並快取
-            const encoded = encodeURIComponent(targetText);
+            const mappedText = KANA_PRONUNCIATION_MAP[targetText] || targetText;
+            const encoded = encodeURIComponent(mappedText);
             const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q=${encoded}`;
 
-            let audio = audioCache.get(targetText);
+            let audio = audioCache.get(mappedText);
             if (!audio) {
                 audio = new Audio(audioUrl);
                 audio.preload = 'auto';
-                audioCache.set(targetText, audio);
+                audioCache.set(mappedText, audio);
             }
 
             audio.playbackRate = rate;
@@ -699,8 +854,8 @@
             const btn = document.getElementById('sound-toggle-btn');
             if (btn) {
                 btn.innerHTML = soundEnabled
-                    ? '<span id="sound-icon">🔊</span> 語音: 開'
-                    : '<span id="sound-icon">🔇</span> 語音: 關';
+                    ? '<span id="sound-icon">🔊</span> 開'
+                    : '<span id="sound-icon">🔇</span> 關';
             }
         }
 
@@ -716,6 +871,7 @@
 
         function init() {
             loadSavedWrongPool();
+            loadSavedCustomFilter();
             updateHighscoreUI();
             initCanvas();
             updateKanaList();
@@ -728,37 +884,74 @@
             if (el) el.textContent = highScore;
         }
 
+        function updateFilterIndicatorUI() {
+            const btn = document.getElementById('custom-filter-btn');
+            const label = document.getElementById('custom-filter-label');
+            const bar = document.getElementById('custom-active-bar');
+            const summary = document.getElementById('custom-active-summary');
+            const isCustom = customSelectedRomajis.size > 0;
+
+            if (btn && label) {
+                if (isCustom) {
+                    btn.className = 'px-2 py-0.5 bg-amber-400 hover:bg-amber-300 text-indigo-950 border border-amber-500 rounded-lg font-black text-[11px] shadow-sm transition active:scale-95 flex items-center gap-1';
+                    label.textContent = `自選(${customSelectedRomajis.size}字)`;
+                } else {
+                    btn.className = 'px-2 py-0.5 bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300 rounded-lg font-extrabold text-[11px] shadow-sm transition active:scale-95 flex items-center gap-1';
+                    label.textContent = '自選範圍';
+                }
+            }
+
+            if (bar && summary) {
+                const shouldShowBar = isCustom && practiceType !== 'chart';
+                bar.classList.toggle('hidden', !shouldShowBar);
+                if (isCustom) {
+                    const previewChars = [...customSelectedRomajis]
+                        .slice(0, 10)
+                        .map(r => findKanaItemByRomaji(r)?.hira || '')
+                        .join('');
+                    const suffix = customSelectedRomajis.size > 10 ? ` 等${customSelectedRomajis.size}字` : ` (${customSelectedRomajis.size}字)`;
+                    summary.textContent = `🎯 自選特訓：${previewChars}${suffix}`;
+                }
+            }
+        }
+
         function updateStatsUI() {
             const scoreEl = document.getElementById('score-display');
             const streakEl = document.getElementById('streak-display');
             const countEl = document.getElementById('question-count-display');
             const progressEl = document.getElementById('progress-bar');
             const poolEl = document.getElementById('review-pool-count');
+            const poolLabelEl = document.getElementById('review-pool-label');
             const reviewBtn = document.getElementById('review-mode-btn');
-            const reviewLabel = document.getElementById('review-pool-label');
 
             if (scoreEl) scoreEl.textContent = score;
             if (streakEl) streakEl.textContent = `${streak} 🔥`;
-            if (countEl) countEl.textContent = `${Math.min(questionIndex + 1, TOTAL_QUESTIONS)} / ${TOTAL_QUESTIONS}`;
-            if (progressEl) {
-                const pct = Math.min(100, Math.round(((questionIndex + 1) / TOTAL_QUESTIONS) * 100));
-                progressEl.style.width = `${pct}%`;
-            }
-            if (poolEl) poolEl.textContent = persistentWrongPool.length;
 
-            // 更新右上角「待複習錯題 / 複習中」按鈕視覺狀態
-            if (reviewBtn && reviewLabel) {
+            if (isReviewOnlyMode) {
+                if (countEl) countEl.textContent = `複習剩餘 ${persistentWrongPool.length} 題`;
+                if (progressEl) progressEl.style.width = '100%';
+            } else {
+                if (countEl) countEl.textContent = `${Math.min(questionIndex + 1, TOTAL_QUESTIONS)} / ${TOTAL_QUESTIONS}`;
+                if (progressEl) {
+                    const pct = Math.min(100, Math.round(((questionIndex + 1) / TOTAL_QUESTIONS) * 100));
+                    progressEl.style.width = `${pct}%`;
+                }
+            }
+
+            if (poolEl) poolEl.textContent = persistentWrongPool.length;
+            if (reviewBtn && poolLabelEl) {
                 if (isReviewOnlyMode) {
-                    reviewLabel.textContent = '🔥 複習中:';
-                    reviewBtn.className = 'flex items-center gap-1.5 bg-amber-300 hover:bg-amber-200 px-3 py-1.5 rounded-full border-2 border-red-500 text-xs font-black text-red-900 transition active:scale-95 shadow-md cursor-pointer animate-pulse';
+                    poolLabelEl.textContent = '🔥 複習中:';
+                    reviewBtn.className = 'flex items-center gap-1.5 bg-yellow-300 hover:bg-yellow-200 px-3.5 py-2 rounded-full border-2 border-red-500 text-xs font-black text-red-900 transition active:scale-95 shadow-lg cursor-pointer select-none animate-pulse';
+                    if (poolEl) poolEl.className = 'font-black text-sm text-white bg-red-600 px-1.5 py-0.5 rounded-full';
                 } else {
-                    reviewLabel.textContent = '🧠 待複習錯題:';
-                    reviewBtn.className = 'flex items-center gap-1.5 bg-indigo-700/70 hover:bg-indigo-800 px-3 py-1.5 rounded-full border border-indigo-400/40 text-xs font-bold text-yellow-300 transition active:scale-95 shadow-sm cursor-pointer';
+                    poolLabelEl.textContent = '🧠 待複習錯題:';
+                    reviewBtn.className = 'flex items-center gap-1.5 bg-indigo-500/80 hover:bg-indigo-400 active:bg-indigo-800 px-3.5 py-2 rounded-full border-2 border-yellow-300/80 text-xs font-black text-yellow-200 transition active:scale-95 shadow-md cursor-pointer select-none';
+                    if (poolEl) poolEl.className = 'font-black text-sm text-white bg-indigo-800/70 px-1.5 py-0.5 rounded-full';
                 }
             }
         }
 
-        // 切換專屬錯題複習模式
         function toggleReviewOnlyMode() {
             if (!isReviewOnlyMode && persistentWrongPool.length === 0) {
                 showFeedback(true, '✨ 目前沒有待複習錯題，繼續保持全對紀錄！');
@@ -766,21 +959,17 @@
                 return;
             }
             isReviewOnlyMode = !isReviewOnlyMode;
+            immediateRetryQueue = [];
+            isImmediateRetry = false;
+            updateStatsUI();
+
             if (practiceType === 'chart') {
                 setPracticeType('quiz');
-            }
-            updateStatsUI();
-            loadNextQuestion();
-            if (isReviewOnlyMode) {
-                showFeedback(false, `🔥 已進入「專屬錯題複習模式」（共 ${persistentWrongPool.length} 題，答對即移除！）`);
-                setTimeout(hideFeedback, 1800);
             } else {
-                showFeedback(true, '🎯 已返回一般特訓模式');
-                setTimeout(hideFeedback, 1200);
+                loadNextQuestion();
             }
         }
 
-        // 切換練習類型: 選擇題 (quiz) vs 手寫 (write) vs 對照表 (chart)
         function setPracticeType(type) {
             practiceType = type;
             clearCountdown();
@@ -820,6 +1009,7 @@
 
             if (kanaModeBar) kanaModeBar.classList.toggle('hidden', type === 'chart');
             if (rangeCheckboxes) rangeCheckboxes.classList.toggle('invisible', type === 'chart');
+            updateFilterIndicatorUI();
 
             hideFeedback();
 
@@ -833,7 +1023,6 @@
             }
         }
 
-        // 對照表分類切換
         function setChartCategory(cat) {
             chartCategory = cat;
             ['basic', 'dakuon', 'youon'].forEach(c => {
@@ -867,7 +1056,6 @@
             const list = kanaDatabase[chartCategory] || [];
 
             if (chartCategory === 'basic') {
-                // 依照標準五十音表排列（や行與わ行保留空白位置）
                 const layout = [
                     'a','i','u','e','o',
                     'ka','ki','ku','ke','ko',
@@ -900,6 +1088,7 @@
 
         function createChartCell(item) {
             const btn = document.createElement('button');
+            btn.type = 'button';
             btn.className = 'bg-white hover:bg-indigo-50 border border-indigo-100 rounded-xl p-1.5 flex flex-col items-center justify-center shadow-sm transition active:scale-95 h-16';
             btn.innerHTML = `
                 <div class="flex items-baseline gap-1">
@@ -951,6 +1140,142 @@
             }
         }
 
+        // ================= 自選篩選 Modal 邏輯 =================
+        function openCustomFilterModal() {
+            tempCustomSelection = new Set(customSelectedRomajis);
+            const modal = document.getElementById('custom-filter-modal');
+            if (modal) modal.classList.remove('hidden');
+            setFilterModalTab(filterModalTab);
+        }
+
+        function closeCustomFilterModal() {
+            const modal = document.getElementById('custom-filter-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function setFilterModalTab(tab) {
+            filterModalTab = tab;
+            ['basic', 'dakuon', 'youon'].forEach(t => {
+                const btn = document.getElementById(`filter-tab-${t}`);
+                if (!btn) return;
+                if (t === tab) {
+                    btn.classList.add('bg-indigo-600', 'text-white', 'shadow');
+                    btn.classList.remove('text-gray-600');
+                } else {
+                    btn.classList.remove('bg-indigo-600', 'text-white', 'shadow');
+                    btn.classList.add('text-gray-600');
+                }
+            });
+            renderCustomFilterRows();
+        }
+
+        function renderCustomFilterRows() {
+            const container = document.getElementById('custom-filter-rows');
+            const countEl = document.getElementById('custom-selected-count');
+            if (countEl) countEl.textContent = tempCustomSelection.size;
+            if (!container) return;
+
+            container.innerHTML = '';
+            const rows = KANA_ROW_GROUPS[filterModalTab] || [];
+
+            rows.forEach(group => {
+                const allSelected = group.romajis.every(r => tempCustomSelection.has(r));
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'bg-gray-50 border border-gray-200/80 rounded-2xl p-2 flex items-center gap-2';
+
+                // 左側：整行全選/取消按鈕
+                const rowBtn = document.createElement('button');
+                rowBtn.type = 'button';
+                rowBtn.className = allSelected
+                    ? 'w-16 shrink-0 py-1.5 px-1 rounded-xl bg-indigo-600 text-white font-black text-[11px] shadow-sm transition active:scale-95 text-center'
+                    : 'w-16 shrink-0 py-1.5 px-1 rounded-xl bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-200 font-extrabold text-[11px] transition active:scale-95 text-center';
+                rowBtn.textContent = allSelected ? `✓ ${group.label}` : group.label;
+                rowBtn.onclick = () => {
+                    if (allSelected) {
+                        group.romajis.forEach(r => tempCustomSelection.delete(r));
+                    } else {
+                        group.romajis.forEach(r => tempCustomSelection.add(r));
+                    }
+                    renderCustomFilterRows();
+                };
+                rowDiv.appendChild(rowBtn);
+
+                // 右側：該行個別假名切換按鈕
+                const charsWrap = document.createElement('div');
+                charsWrap.className = 'flex-1 grid grid-cols-5 gap-1';
+                group.romajis.forEach(rom => {
+                    const item = findKanaItemByRomaji(rom);
+                    if (!item) return;
+                    const isChecked = tempCustomSelection.has(rom);
+                    const cBtn = document.createElement('button');
+                    cBtn.type = 'button';
+                    cBtn.className = isChecked
+                        ? 'py-1 rounded-xl bg-indigo-100 border-2 border-indigo-600 text-indigo-950 flex flex-col items-center justify-center transition active:scale-95 shadow-xs'
+                        : 'py-1 rounded-xl bg-white border border-gray-200 text-gray-500 hover:border-indigo-300 flex flex-col items-center justify-center transition active:scale-95';
+                    cBtn.innerHTML = `
+                        <span class="jp-char text-sm font-black leading-tight">${item.hira}</span>
+                        <span class="text-[9px] font-mono leading-none">${item.romaji}</span>
+                    `;
+                    cBtn.onclick = () => {
+                        if (tempCustomSelection.has(rom)) {
+                            tempCustomSelection.delete(rom);
+                        } else {
+                            tempCustomSelection.add(rom);
+                        }
+                        renderCustomFilterRows();
+                    };
+                    charsWrap.appendChild(cBtn);
+                });
+
+                rowDiv.appendChild(charsWrap);
+                container.appendChild(rowDiv);
+            });
+        }
+
+        function selectAllInFilterTab() {
+            const list = kanaDatabase[filterModalTab] || [];
+            list.forEach(item => tempCustomSelection.add(item.romaji));
+            renderCustomFilterRows();
+        }
+
+        function clearAllCustomSelection() {
+            tempCustomSelection.clear();
+            renderCustomFilterRows();
+        }
+
+        function applyCustomFilter() {
+            if (tempCustomSelection.size === 0) {
+                showFeedback(false, '⚠️ 請至少勾選 1 個假名，或按「恢復預設範圍」');
+                setTimeout(hideFeedback, 1600);
+                return;
+            }
+            customSelectedRomajis = new Set(tempCustomSelection);
+            saveCustomFilter();
+            closeCustomFilterModal();
+
+            if (isReviewOnlyMode) {
+                isReviewOnlyMode = false;
+            }
+            updateKanaList();
+            restartGame();
+            showFeedback(true, `🎯 已套用自選範圍（共 ${customSelectedRomajis.size} 個假名），開始加強練習！`);
+            setTimeout(hideFeedback, 1700);
+        }
+
+        function clearCustomFilter() {
+            customSelectedRomajis.clear();
+            saveCustomFilter();
+            updateKanaList();
+            restartGame();
+            showFeedback(true, '✅ 已解除自選，恢復勾選分類練習');
+            setTimeout(hideFeedback, 1400);
+        }
+
+        function clearCustomFilterAndClose() {
+            closeCustomFilterModal();
+            clearCustomFilter();
+        }
+
         function toggleRange() {
             const basic = document.getElementById('range-basic');
             const dakuon = document.getElementById('range-dakuon');
@@ -959,11 +1284,26 @@
             if (!basic.checked && !dakuon.checked && !youon.checked) {
                 basic.checked = true;
             }
+            // 使用者切換上方清音/濁音/拗音勾選時，自動切回分類模式
+            if (customSelectedRomajis.size > 0) {
+                customSelectedRomajis.clear();
+                saveCustomFilter();
+            }
             updateKanaList();
             restartGame();
         }
 
         function updateKanaList() {
+            if (customSelectedRomajis.size > 0) {
+                const customList = ALL_KANA_ITEMS.filter(item => customSelectedRomajis.has(item.romaji));
+                if (customList.length > 0) {
+                    activeKanaList = customList;
+                    updateFilterIndicatorUI();
+                    refillShuffledDeck();
+                    return;
+                }
+            }
+
             const basic = document.getElementById('range-basic')?.checked;
             const dakuon = document.getElementById('range-dakuon')?.checked;
             const youon = document.getElementById('range-youon')?.checked;
@@ -975,6 +1315,30 @@
 
             if (list.length === 0) list = [...kanaDatabase.basic];
             activeKanaList = list;
+            updateFilterIndicatorUI();
+            refillShuffledDeck();
+        }
+
+        // Fisher-Yates 洗牌演算法建立不重複題庫牌組，並避開上一輪最後一題
+        function refillShuffledDeck() {
+            const deck = [...activeKanaList];
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            if (deck.length > 1 && currentQuestion && deck[0].romaji === currentQuestion.romaji) {
+                const swapIdx = 1 + Math.floor(Math.random() * (deck.length - 1));
+                [deck[0], deck[swapIdx]] = [deck[swapIdx], deck[0]];
+            }
+            shuffledDeck = deck;
+        }
+
+        // 從洗牌牌組依序抽出一題（抽完一整輪字庫才會重新洗牌）
+        function drawFromShuffledDeck() {
+            if (shuffledDeck.length === 0) {
+                refillShuffledDeck();
+            }
+            return shuffledDeck.shift() || activeKanaList[0];
         }
 
         function restartGame() {
@@ -988,8 +1352,13 @@
             questionIndex = 0;
             wrongList = [];
             immediateRetryQueue = [];
+            roundShownRomaji = new Set();
             isImmediateRetry = false;
             isAnswering = false;
+
+            if (shuffledDeck.length < TOTAL_QUESTIONS) {
+                refillShuffledDeck();
+            }
 
             updateStatsUI();
             loadNextQuestion();
@@ -1005,18 +1374,30 @@
             }
         }
 
-        // 從累積錯題池輪替抽題（不提前刪除，答對才真正移除）
-        function pickFromPersistentWrongPool(preferActiveRange = false) {
+        // 從累積錯題池輪替抽題（一般模式下優先挑本輪尚未出現過的錯題，避免同輪洗版）
+        function pickFromPersistentWrongPool(preferActiveRange = false, avoidShownInRound = false) {
             if (persistentWrongPool.length === 0) return null;
-            let idx = 0;
-            if (preferActiveRange) {
-                const inRangeIdx = persistentWrongPool.findIndex(item =>
-                    activeKanaList.some(a => a.romaji === item.romaji)
-                );
-                idx = inRangeIdx >= 0 ? inRangeIdx : 0;
+
+            const isInActiveRange = (item) => activeKanaList.some(a => a.romaji === item.romaji);
+            const notShownYet = (item) => !roundShownRomaji.has(item.romaji);
+
+            let idx = -1;
+            if (preferActiveRange && avoidShownInRound) {
+                idx = persistentWrongPool.findIndex(item => isInActiveRange(item) && notShownYet(item));
             }
+            if (idx < 0 && avoidShownInRound) {
+                idx = persistentWrongPool.findIndex(item => notShownYet(item));
+            }
+            if (idx < 0 && preferActiveRange) {
+                if (avoidShownInRound) return null;
+                idx = persistentWrongPool.findIndex(item => isInActiveRange(item));
+            }
+            if (idx < 0) {
+                if (avoidShownInRound) return null;
+                idx = 0;
+            }
+
             const picked = persistentWrongPool[idx];
-            // 移到池尾輪替，避免連續抽到同一題
             persistentWrongPool.splice(idx, 1);
             persistentWrongPool.push(picked);
             saveWrongPool();
@@ -1051,16 +1432,31 @@
                     }, 1600);
                     return;
                 }
-                currentQuestion = pickFromPersistentWrongPool(false);
-                isImmediateRetry = false;
-            } else if (persistentWrongPool.length > 0 && Math.random() < 0.4) {
-                // 3. 一般模式後續題目：40% 機率穿插抽考累積錯題（隔題驗證，答對即移除）
-                currentQuestion = pickFromPersistentWrongPool(true);
+                currentQuestion = pickFromPersistentWrongPool(false, false);
                 isImmediateRetry = false;
             } else {
-                const randIdx = Math.floor(Math.random() * activeKanaList.length);
-                currentQuestion = activeKanaList[randIdx];
+                // 3. 一般模式（或自選範圍模式）：若為自選範圍則 100% 專注抽自選範圍；否則 20% 穿插累積錯題 + 80% 洗牌牌組
+                let chosen = null;
+                const isCustomRange = customSelectedRomajis.size > 0;
+                if (!isCustomRange && persistentWrongPool.length > 0 && Math.random() < 0.2) {
+                    chosen = pickFromPersistentWrongPool(true, true);
+                }
+                if (!chosen) {
+                    chosen = drawFromShuffledDeck();
+                    while (
+                        roundShownRomaji.has(chosen.romaji) &&
+                        shuffledDeck.length > 0 &&
+                        roundShownRomaji.size < activeKanaList.length
+                    ) {
+                        chosen = drawFromShuffledDeck();
+                    }
+                }
+                currentQuestion = chosen;
                 isImmediateRetry = false;
+            }
+
+            if (currentQuestion && !isImmediateRetry) {
+                roundShownRomaji.add(currentQuestion.romaji);
             }
 
             updateStatsUI();
@@ -1107,7 +1503,7 @@
                 if (vocabZh) vocabZh.textContent = currentQuestion.word.zh;
             }
 
-            // 產生 4 個不重複選項
+            // 產生 4 個不重複選項（即使只自選 1～3 個字也能自動從同類題庫補齊干擾選項）
             const options = [currentQuestion];
             const pool = activeKanaList.length >= 4 ? activeKanaList : kanaDatabase.basic;
             while (options.length < 4) {
@@ -1514,7 +1910,6 @@
             }, 1000);
         }
 
-        // 收緊比對門檻 + 邊界框檢查的字形覆蓋比對演算法
         const kanaStrokeMap = {
             'あ':[2,4],'い':[2,2],'う':[2,2],'え':[2,3],'お':[3,3],
             'か':[3,3],'き':[3,4],'く':[1,1],'け':[3,3],'こ':[2,2],
@@ -1554,7 +1949,6 @@
             return { minX, maxX, minY, maxY, count, width: maxX - minX + 1, height: maxY - minY + 1 };
         }
 
-        // 建立並快取標準字形的 5x5 特徵向量與擴張遮罩，供全體假名競品比對使用
         function getRefCharFeatures(char, w, h) {
             if (refFeatureCache.has(char)) return refFeatureCache.get(char);
 
@@ -1600,19 +1994,16 @@
             return feat;
         }
 
-        // 計算使用者筆跡與任一候選假名的綜合相似度分數 (0 ~ 1)
         function scoreAgainstCandidate(userImg, userBox, userGrid, candidateChar, w, h) {
             const ref = getRefCharFeatures(candidateChar, w, h);
             if (ref.box.count === 0) return { totalScore: 0, precision: 0, recall: 0, gridSim: 0 };
 
-            // 1. 寬高比懲罰
             const userRatio = userBox.width / Math.max(1, userBox.height);
             const refRatio = ref.box.width / Math.max(1, ref.box.height);
             const ratioDiff = Math.max(userRatio / refRatio, refRatio / userRatio);
             if (ratioDiff > 2.3) return { totalScore: 0, precision: 0, recall: 0, gridSim: 0 };
             const ratioScore = Math.max(0, 1 - (ratioDiff - 1) * 0.45);
 
-            // 2. 5x5 空間網格餘弦相似度
             let dot = 0, normU = 0, normR = 0;
             for (let i = 0; i < 25; i++) {
                 dot += userGrid[i] * ref.grid[i];
@@ -1621,7 +2012,6 @@
             }
             const gridSim = dot / (Math.sqrt(normU) * Math.sqrt(normR) || 1);
 
-            // 3. 正規化縮放疊合後的雙向覆蓋率 (Precision & Recall)
             const normCanvas = document.createElement('canvas');
             normCanvas.width = w;
             normCanvas.height = h;
@@ -1660,7 +2050,6 @@
             const precision = matchedPixels / normPixels;
             const recall = coveredRefPixels / ref.box.count;
 
-            // 4. 筆畫數吻合度加權
             let strokeFactor = 1.0;
             if (candidateChar.length === 1) {
                 const baseChar = candidateChar.normalize('NFD')[0];
@@ -1689,14 +2078,12 @@
             if (userBox.count < 240 || strokeCount < 1) return false;
             if (userBox.width < 32 || userBox.height < 32) return false;
 
-            // 依目前難度模式設定筆畫容許與最低及格線（優化日常手寫體容錯率）
             const strokeTol = writeStrictMode === 'relaxed' ? 1 : (writeStrictMode === 'normal' ? 1 : 0);
             const minScoreThreshold = writeStrictMode === 'relaxed' ? 0.42 : (writeStrictMode === 'normal' ? 0.48 : 0.58);
             const topRankLimit = writeStrictMode === 'relaxed' ? 6 : (writeStrictMode === 'normal' ? 4 : 2);
             const maxTopGap = writeStrictMode === 'relaxed' ? 0.14 : (writeStrictMode === 'normal' ? 0.09 : 0.04);
             const minGridSim = writeStrictMode === 'relaxed' ? 0.50 : (writeStrictMode === 'normal' ? 0.55 : 0.64);
 
-            // 1. 筆畫數硬性防呆（擋掉只畫 1 筆亂塗或筆畫差太多的情況）
             if (targetChar.length === 1) {
                 const baseChar = targetChar.normalize('NFD')[0];
                 const diacriticStrokes = targetChar !== baseChar ? (targetChar.normalize('NFD').charCodeAt(1) === 0x3099 ? 2 : 1) : 0;
@@ -1712,7 +2099,6 @@
                 }
             }
 
-            // 2. 計算使用者筆跡的 5x5 特徵
             const GRID_SIZE = 5;
             const userGrid = new Array(GRID_SIZE * GRID_SIZE).fill(0);
             for (let y = userBox.minY; y <= userBox.maxY; y++) {
@@ -1726,7 +2112,6 @@
             }
             for (let i = 0; i < userGrid.length; i++) userGrid[i] /= userBox.count;
 
-            // 3. 計算目標假名分數，並與同字種（平假名或片假名）所有清音做競品對決！
             const targetResult = scoreAgainstCandidate(userImg, userBox, userGrid, targetChar, w, h);
             if (
                 targetResult.totalScore < minScoreThreshold ||
@@ -1737,7 +2122,6 @@
                 return false;
             }
 
-            // 若為單字假名，比對全套 46 個同類假名，確保你的字確實像「目標字」而不是更像其他字
             if (targetChar.length === 1) {
                 const candidateList = kanaDatabase.basic.map(k =>
                     currentDisplayType === 'hira' ? k.hira : k.kata
@@ -1756,7 +2140,6 @@
                 scores.sort((a, b) => b.score - a.score);
                 const rank = scores.findIndex(s => s.char === targetChar) + 1;
 
-                // 必須排進最像的前幾名，且不能輸給第一名太多（防止把「わ」寫成「れ」）
                 if (rank > topRankLimit) return false;
                 if (scores[0].char !== targetChar && (scores[0].score - targetResult.totalScore) > maxTopGap) {
                     return false;
@@ -1774,6 +2157,14 @@
         window.playChartSelectedWord = playChartSelectedWord;
         window.setMode = setMode;
         window.toggleRange = toggleRange;
+        window.openCustomFilterModal = openCustomFilterModal;
+        window.closeCustomFilterModal = closeCustomFilterModal;
+        window.setFilterModalTab = setFilterModalTab;
+        window.selectAllInFilterTab = selectAllInFilterTab;
+        window.clearAllCustomSelection = clearAllCustomSelection;
+        window.applyCustomFilter = applyCustomFilter;
+        window.clearCustomFilter = clearCustomFilter;
+        window.clearCustomFilterAndClose = clearCustomFilterAndClose;
         window.restartGame = restartGame;
         window.checkAnswer = checkAnswer;
         window.skipErrorCountdown = skipErrorCountdown;
