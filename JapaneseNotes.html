@@ -687,9 +687,9 @@
                 class="px-3 py-1.5 rounded-xl text-xs font-bold bg-paper border border-linePaper text-indigoJp hover:border-coralJp transition">
                 👁️ 隱藏中文翻譯
               </button>
-              <button onclick="speakCurrentStory(this)"
+              <button onclick="toggleStoryWordByWordPlay(this)" id="storyPlayAllBtn"
                 class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-coralJp text-white hover:bg-coralJp/90 transition flex items-center gap-1 shadow-xs">
-                <span>🔊 朗讀本篇</span>
+                <span>🔊 逐字帶念本篇</span>
               </button>
             </div>
           </div>
@@ -1190,2443 +1190,477 @@
 
     /**
      * ============================================================================
-     * 內建課堂筆記資料庫 (BUILTIN_LESSONS) - 持續累加各堂課內容
+     * 課堂累積資料庫 (BUILTIN_LESSONS) - 涵蓋第 1 堂 ～ 第 6 堂 (12/31)
      * ============================================================================
      */
     const BUILTIN_LESSONS = [
       {
         lessonId: 'lesson_1',
         lessonLabel: '第 1 堂 (12/14)',
-        lessonTitle: '基礎自我介紹・美食単字・百千萬音變',
+        lessonTitle: '自我介紹、數字音變、拉麵美食與生活必備短句',
         items: [
-          {
-            id: 'l1_p1',
-            category: 'phrase',
-            japaneseHtml: '（<ruby>私<rt>わたし</rt></ruby>は）<ruby>雷<rt>らい</rt></ruby>です。',
-            plainJapanese: '（私は）雷です',
-            reading: 'わたしはらいです',
-            meaning: '我是雷。（日常自然自我介紹）',
-            note: '日常介紹自己名字時，常省略「私は」直接說「雷です」'
-          },
-          {
-            id: 'l1_p2',
-            category: 'phrase',
-            japaneseHtml: '（<ruby>私<rt>わたし</rt></ruby>は）<ruby>雷<rt>らい</rt></ruby>と<ruby>申<rt>もう</rt></ruby>します。',
-            plainJapanese: '（私は）雷と申します',
-            reading: 'わたしはらいともうします',
-            meaning: '我姓雷／鄙姓雷。（正式禮貌自稱）',
-            note: '商業場合、初次見面或自我介紹時使用的謙讓語，非常有禮貌'
-          },
-          {
-            id: 'l1_p3',
-            category: 'phrase',
-            japaneseHtml: 'よろしくお<ruby>願<rt>ねが</rt></ruby>いします。',
-            plainJapanese: 'よろしくお願いします',
-            reading: 'よろしくおねがいします',
-            meaning: '請多多指教／拜託您了。',
-            note: '自我介紹結尾必備金句，工作拜託別人時也常用'
-          },
-          {
-            id: 'l1_p4',
-            category: 'phrase',
-            japaneseHtml: '<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です。',
-            plainJapanese: '大丈夫です',
-            reading: 'だいじょうぶです',
-            meaning: '沒關係／不要緊／我很好（婉拒時也可用）。',
-            note: '日本超萬用句！在超商被問「要袋子嗎？」說「大丈夫です」就是「不用了，謝謝」的意思'
-          },
-          {
-            id: 'l1_v1',
-            category: 'vocab',
-            japaneseHtml: 'いちご（<ruby>苺<rt>いちご</rt></ruby>）',
-            plainJapanese: 'いちご',
-            reading: 'いちご',
-            meaning: '草莓',
-            note: '水果類單字'
-          },
-          {
-            id: 'l1_v2',
-            category: 'vocab',
-            japaneseHtml: '<ruby>肉<rt>にく</rt></ruby>',
-            plainJapanese: '肉',
-            reading: 'にく',
-            meaning: '肉',
-            note: '食材單字（例：牛肉 ぎゅうにく、豚肉 ぶたにく）'
-          },
-          {
-            id: 'l1_v3',
-            category: 'vocab',
-            japaneseHtml: '<ruby>牛乳<rt>ぎゅうにゅう</rt></ruby>',
-            plainJapanese: '牛乳',
-            reading: 'ぎゅうにゅう',
-            meaning: '牛奶（鮮奶）',
-            note: '注意有兩個長音「ぎゅう」與「にゅう」'
-          },
-          {
-            id: 'l1_v4',
-            category: 'vocab',
-            japaneseHtml: '<ruby>餃子<rt>ぎょうざ</rt></ruby>',
-            plainJapanese: '餃子',
-            reading: 'ぎょうざ',
-            meaning: '餃子（日本拉麵店常配煎餃）',
-            note: '注意是濁音「ぎょ」＋長音「う」'
-          },
-          {
-            id: 'l1_v5',
-            category: 'vocab',
-            japaneseHtml: 'コーヒー',
-            plainJapanese: 'コーヒー',
-            reading: 'こーひー',
-            meaning: '咖啡（外來語）',
-            note: '片假名長音符號「ー」要拉長一拍'
-          },
-          {
-            id: 'l1_v6',
-            category: 'vocab',
-            japaneseHtml: 'ラテ',
-            plainJapanese: 'ラテ',
-            reading: 'らて',
-            meaning: '拿鐵（外來語）',
-            note: '例：カフェラテ（咖啡拿鐵）'
-          },
-          {
-            id: 'l1_v7',
-            category: 'vocab',
-            japaneseHtml: '<ruby>地下鉄<rt>ちかてつ</rt></ruby>',
-            plainJapanese: '地下鉄',
-            reading: 'ちかてつ',
-            meaning: '地下鐵、捷運',
-            note: '交通工具單字'
-          },
-          {
-            id: 'l1_v8',
-            category: 'vocab',
-            japaneseHtml: '<ruby>味噌<rt>みそ</rt></ruby>',
-            plainJapanese: '味噌',
-            reading: 'みそ',
-            meaning: '味噌（例：味噌拉麵 味噌ラーメン）',
-            note: '拉麵常見湯底之一'
-          },
-          {
-            id: 'l1_v9',
-            category: 'vocab',
-            japaneseHtml: '<ruby>豚骨<rt>とんこつ</rt></ruby>',
-            plainJapanese: '豚骨',
-            reading: 'とんこつ',
-            meaning: '豚骨（例：豚骨拉麵 豚骨ラーメン）',
-            note: '拉麵常見湯底之一'
-          },
-          {
-            id: 'l1_v10',
-            category: 'vocab',
-            japaneseHtml: '<ruby>醤油<rt>しょうゆ</rt></ruby>',
-            plainJapanese: '醤油',
-            reading: 'しょうゆ',
-            meaning: '醬油（例：醬油拉麵 醤油ラーメン）',
-            note: '注意長音「しょう」'
-          },
-          {
-            id: 'l1_v11',
-            category: 'vocab',
-            japaneseHtml: '<ruby>会社<rt>かいしゃ</rt></ruby>',
-            plainJapanese: '会社',
-            reading: 'かいしゃ',
-            meaning: '公司（名詞）',
-            note: '上班族說「会社員（かいしゃいん）」'
-          },
-          {
-            id: 'l1_r1',
-            category: 'rule',
-            japaneseHtml: '<ruby>百<rt>ひゃく</rt></ruby>（100）',
-            plainJapanese: '百',
-            reading: 'ひゃく',
-            meaning: '100（基本形）',
-            note: '一般百位數的基本讀音'
-          },
-          {
-            id: 'l1_r2',
-            category: 'rule',
-            japaneseHtml: '<ruby>三百<rt>さんびゃく</rt></ruby>（300）',
-            plainJapanese: '三百',
-            reading: 'さんびゃく',
-            meaning: '300（⭐ 特殊音變：ひゃく → びゃく）',
-            note: '必背音變！受前面撥音「ん」影響，清音變濁音「びゃく」'
-          },
-          {
-            id: 'l1_r3',
-            category: 'rule',
-            japaneseHtml: '<ruby>六百<rt>ろっぴゃく</rt></ruby>（600）',
-            plainJapanese: '六百',
-            reading: 'ろっぴゃく',
-            meaning: '600（⭐ 特殊音變：ろく＋ひゃく → ろっぴゃく）',
-            note: '必背音變！發生促音化＋半濁音化，變成「ろっぴゃく」'
-          },
-          {
-            id: 'l1_r4',
-            category: 'rule',
-            japaneseHtml: '<ruby>千<rt>せん</rt></ruby>（1,000） ／ <ruby>万<rt>まん</rt></ruby>（10,000）',
-            plainJapanese: '千、万',
-            reading: 'せん、まん',
-            meaning: '千（せん） ／ 萬（まん）',
-            note: '日文萬位數要說「一万（いちまん）」，不能只說「まん」喔！'
-          }
+          { id: 'l1_p1', category: 'phrase', japaneseHtml: '（<ruby>私<rt>わたし</rt></ruby>は）<ruby>雷<rt>らい</rt></ruby>と<ruby>申<rt>もう</rt></ruby>します', plainJapanese: '（私は）雷と申します', reading: 'わたしはらいともうします', meaning: '我姓雷（鄙姓雷）', note: '自我介紹禮貌謙讓語；助詞「は」唸作 wa。' },
+          { id: 'l1_p2', category: 'phrase', japaneseHtml: '<ruby>台湾人<rt>たいわんじん</rt></ruby>です', plainJapanese: '台湾人です', reading: 'たいわんじんです', meaning: '我是台灣人', note: '「人」接在國名後面讀作濁音「じん」。' },
+          { id: 'l1_p3', category: 'phrase', japaneseHtml: 'お<ruby>元気<rt>げんき</rt></ruby>ですか', plainJapanese: 'お元気ですか', reading: 'おげんきですか', meaning: '你好嗎？', note: '對久未見面的朋友或長輩的親切問候。' },
+          { id: 'l1_p4', category: 'phrase', japaneseHtml: 'いただきます', plainJapanese: 'いただきます', reading: 'いただきます', meaning: '我開動了（感謝賜食）', note: '用餐前雙手合十說的禮貌用語。' },
+          { id: 'l1_p5', category: 'phrase', japaneseHtml: 'ただいま ／ お<ruby>帰<rt>かえ</rt></ruby>り', plainJapanese: 'ただいま', reading: 'ただいま', meaning: '我回來了 ／ 歡迎回來', note: '回家時說「ただいま」，家人回應「お帰り（なさい）」。' },
+          { id: 'l1_p6', category: 'phrase', japaneseHtml: 'どうぞ', plainJapanese: 'どうぞ', reading: 'どうぞ', meaning: '請（請用／請進）', note: '遞東西或請人先請時使用。' },
+          { id: 'l1_p7', category: 'phrase', japaneseHtml: '<ruby>心配<rt>しんぱい</rt></ruby>しないで', plainJapanese: '心配しないで', reading: 'しんぱいしないで', meaning: '別擔心', note: '安慰對方放寬心時使用。' },
+          { id: 'l1_p8', category: 'phrase', japaneseHtml: 'どうしよう', plainJapanese: 'どうしよう', reading: 'どうしよう', meaning: '怎麼辦才好', note: '遇到突發狀況猶豫不決時的口頭禪。' },
+          { id: 'l1_p9', category: 'phrase', japaneseHtml: '<ruby>早<rt>はや</rt></ruby>く ／ <ruby>急<rt>いそ</rt></ruby>いで', plainJapanese: '早く', reading: 'はやく', meaning: '快點 ／ 趕快', note: '催促動作快一點時使用。' },
+          { id: 'l1_p10', category: 'phrase', japaneseHtml: 'なるほど', plainJapanese: 'なるほど', reading: 'なるほど', meaning: '原來如此', note: '聽懂對方說明表示認同時使用（對長輩建議改用「そうですね」）。' },
+          { id: 'l1_p11', category: 'phrase', japaneseHtml: 'また<ruby>明日<rt>あした</rt></ruby>', plainJapanese: 'また明日', reading: 'またあした', meaning: '明天見', note: '道別常用語。' },
+          { id: 'l1_p12', category: 'phrase', japaneseHtml: 'びっくりした', plainJapanese: 'びっくりした', reading: 'びっくりした', meaning: '嚇了一跳', note: '受驚嚇時的口語表現。' },
+          { id: 'l1_p13', category: 'phrase', japaneseHtml: '<ruby>助<rt>たす</rt></ruby>けて', plainJapanese: '助けて', reading: 'たすけて', meaning: '救命 ／ 幫幫我', note: '緊急求助用語。' },
+          { id: 'l1_p14', category: 'phrase', japaneseHtml: 'やばい', plainJapanese: 'やばい', reading: 'やばい', meaning: '糟糕 ／ 太厲害了（超讚）', note: '現代日語正反兩面都能用，依語氣判斷。' },
+          { id: 'l1_v1', category: 'vocab', japaneseHtml: 'いちご', plainJapanese: 'いちご', reading: 'いちご', meaning: '草莓', note: '漢字寫作「苺」。' },
+          { id: 'l1_v2', category: 'vocab', japaneseHtml: '<ruby>肉<rt>にく</rt></ruby>', plainJapanese: '肉', reading: 'にく', meaning: '肉', note: '牛肉＝牛肉（ぎゅうにく）、豚肉＝豬肉（ぶたにく）。' },
+          { id: 'l1_v3', category: 'vocab', japaneseHtml: '<ruby>牛乳<rt>ぎゅうにゅう</rt></ruby>', plainJapanese: '牛乳', reading: 'ぎゅうにゅう', meaning: '鮮奶（牛奶）', note: '「ぎゅう」與「にゅう」皆為拗長音。' },
+          { id: 'l1_v4', category: 'vocab', japaneseHtml: '<ruby>餃子<rt>ぎょうざ</rt></ruby>', plainJapanese: '餃子', reading: 'ぎょうざ', meaning: '煎餃（餃子）', note: '日本拉麵店必點配菜，注意濁音「ぎょ」。' },
+          { id: 'l1_v5', category: 'vocab', japaneseHtml: 'コーヒー ／ ラテ', plainJapanese: 'コーヒー', reading: 'こーひー', meaning: '咖啡 ／ 拿鐵', note: '外來語片假名，長音用「ー」表示。' },
+          { id: 'l1_v6', category: 'vocab', japaneseHtml: '<ruby>地下鉄<rt>ちかてつ</rt></ruby>', plainJapanese: '地下鉄', reading: 'ちかてつ', meaning: '地下鐵（捷運）', note: '東京メトロ、大阪メトロ等。' },
+          { id: 'l1_v7', category: 'vocab', japaneseHtml: '<ruby>味噌<rt>みそ</rt></ruby> ／ <ruby>豚骨<rt>とんこつ</rt></ruby> ／ <ruby>醤油<rt>しょうゆ</rt></ruby>', plainJapanese: '味噌', reading: 'みそ', meaning: '味噌 ／ 豚骨 ／ 醬油', note: '日本拉麵三大經典湯底口味。' },
+          { id: 'l1_v8', category: 'vocab', japaneseHtml: '<ruby>会社<rt>かいしゃ</rt></ruby>', plainJapanese: '会社', reading: 'かいしゃ', meaning: '公司', note: '上班族＝会社員（かいしゃいん）。' },
+          { id: 'l1_r1', category: 'rule', japaneseHtml: '<ruby>三百<rt>さんびゃく</rt></ruby> ／ <ruby>六百<rt>ろっぴゃく</rt></ruby>', plainJapanese: '三百', reading: 'さんびゃく', meaning: '300（濁音變）／ 600（半濁音變）', note: '百（ひゃく）遇到 3 變「さんびゃく」，遇到 6 變「ろっぴゃく」，800 為「はっぴゃく」。' }
         ]
       },
       {
         lessonId: 'lesson_2',
         lessonLabel: '第 2 堂 (12/17)',
-        lessonTitle: '平假名 あ行～か行・い形容詞・生活會話',
+        lessonTitle: '天氣寒暄、形容詞、地點與清濁音對比',
         items: [
-          {
-            id: 'l2_p1',
-            category: 'phrase',
-            japaneseHtml: 'いただきます',
-            plainJapanese: 'いただきます',
-            reading: 'いただきます',
-            meaning: '我開動囉（也有「收到、拿到、領受」的意思）',
-            note: '用餐前必說的感謝語，在商業或日常中也表示謙虛地「收下、領受」'
-          },
-          {
-            id: 'l2_p2',
-            category: 'phrase',
-            japaneseHtml: 'ただいま',
-            plainJapanese: 'ただいま',
-            reading: 'ただいま',
-            meaning: '我回來了',
-            note: '回到家時對家人說的問候語（對應回應為 お帰り）'
-          },
-          {
-            id: 'l2_p3',
-            category: 'phrase',
-            japaneseHtml: 'お<ruby>帰<rt>かえ</rt></ruby>り',
-            plainJapanese: 'お帰り',
-            reading: 'おかえり',
-            meaning: '回來啦～',
-            note: '對回家的人說的歡迎語（更禮貌完整說法為 お帰りなさい）'
-          },
-          {
-            id: 'l2_p4',
-            category: 'phrase',
-            japaneseHtml: 'お<ruby>元気<rt>げんき</rt></ruby>ですか',
-            plainJapanese: 'お元気ですか',
-            reading: 'おげんきですか',
-            meaning: '你好嗎？',
-            note: '見面或寫信時常用的關心問候語'
-          },
-          {
-            id: 'l2_p5',
-            category: 'phrase',
-            japaneseHtml: 'どうぞ',
-            plainJapanese: 'どうぞ',
-            reading: 'どうぞ',
-            meaning: '請（請用、請進、請便）',
-            note: '禮貌邀請對方或遞東西給對方時使用（注意第一個音是濁音 ど）'
-          },
-          {
-            id: 'l2_p6',
-            category: 'phrase',
-            japaneseHtml: '<ruby>心配<rt>しんぱい</rt></ruby>しないで',
-            plainJapanese: '心配しないで',
-            reading: 'しんぱいしないで',
-            meaning: '別擔心',
-            note: '安慰別人不要擔心的實用口語表達'
-          },
-          {
-            id: 'l2_p7',
-            category: 'phrase',
-            japaneseHtml: 'どうしよう',
-            plainJapanese: 'どうしよう',
-            reading: 'どうしよう',
-            meaning: '怎麼辦才好？',
-            note: '「どう」＝如何，遇到突發狀況不知所措時的自言自語或詢問'
-          },
-          {
-            id: 'l2_p8',
-            category: 'phrase',
-            japaneseHtml: '<ruby>早<rt>はや</rt></ruby>く',
-            plainJapanese: '早く',
-            reading: 'はやく',
-            meaning: '快點',
-            note: '催促動作加快（い形容詞「早い」去掉い加く變成副詞用法）'
-          },
-          {
-            id: 'l2_p9',
-            category: 'phrase',
-            japaneseHtml: '<ruby>急<rt>いそ</rt></ruby>いで',
-            plainJapanese: '急いで',
-            reading: 'いそいで',
-            meaning: '趕快、更急迫的快點',
-            note: '語氣比「早く」更急迫，趕時間時常用'
-          },
-          {
-            id: 'l2_p10',
-            category: 'phrase',
-            japaneseHtml: 'なるほど',
-            plainJapanese: 'なるほど',
-            reading: 'なるほど',
-            meaning: '原來如此',
-            note: '聽懂對方的解釋或恍然大悟時的附和語'
-          },
-          {
-            id: 'l2_p11',
-            category: 'phrase',
-            japaneseHtml: 'また<ruby>明日<rt>あした</rt></ruby>',
-            plainJapanese: 'また明日',
-            reading: 'またあした',
-            meaning: '明天見',
-            note: '「また」＝再、又；下課或下班道別時常用'
-          },
-          {
-            id: 'l2_p12',
-            category: 'phrase',
-            japaneseHtml: 'いいえ',
-            plainJapanese: 'いいえ',
-            reading: 'いいえ',
-            meaning: '不、不是（No）',
-            note: '否定回答，或別人誇獎時謙虛地說「沒有沒有」'
-          },
-          {
-            id: 'l2_p13a',
-            category: 'phrase',
-            japaneseHtml: 'ええ！',
-            plainJapanese: 'ええ！',
-            reading: 'ええ',
-            meaning: '咦！／哎呀！（驚訝感嘆）',
-            note: '拉長音表示驚訝或恍然大悟的感嘆'
-          },
-          {
-            id: 'l2_p13b',
-            category: 'phrase',
-            japaneseHtml: 'えっ？',
-            plainJapanese: 'えっ？',
-            reading: 'えっ',
-            meaning: '咦？／蛤？（驚訝反問）',
-            note: '加上促音「っ」，表示聽不清楚或不敢置信的反問'
-          },
-          {
-            id: 'l2_p14',
-            category: 'phrase',
-            japaneseHtml: 'びっくりした',
-            plainJapanese: 'びっくりした',
-            reading: 'びっくりした',
-            meaning: '嚇我一跳',
-            note: '中間有促音「っ」，被突然嚇到時的直覺反應'
-          },
-          {
-            id: 'l2_p15',
-            category: 'phrase',
-            japaneseHtml: '<ruby>助<rt>たす</rt></ruby>けて',
-            plainJapanese: '助けて',
-            reading: 'たすけて',
-            meaning: '救救我、幫幫我',
-            note: '⚠️ 老師提醒：中間的「け」唸清音 ke，不要誤唸成濁音'
-          },
-          {
-            id: 'l2_p16',
-            category: 'phrase',
-            japaneseHtml: 'やばい',
-            plainJapanese: 'やばい',
-            reading: 'やばい',
-            meaning: '糟糕／超讚（萬用情緒詞）',
-            note: '年輕人超常用的情緒詞，遇到壞事（糟糕完蛋）或好事（超好吃、超厲害）都能用'
-          },
-          {
-            id: 'l2_p17',
-            category: 'phrase',
-            japaneseHtml: 'こんにちは',
-            plainJapanese: 'こんにちは',
-            reading: 'こんにちわ',
-            meaning: '午安／你好',
-            note: '⭐ 重要發音規則：字尾寫的是平假名「は（ha）」，但作為問候語助詞時固定唸作「わ（wa）」。'
-          },
-          {
-            id: 'l2_v1',
-            category: 'vocab',
-            japaneseHtml: '<ruby>秋<rt>あき</rt></ruby>',
-            plainJapanese: '秋',
-            reading: 'あき',
-            meaning: '秋天',
-            note: '季節名詞'
-          },
-          {
-            id: 'l2_v2',
-            category: 'vocab',
-            japaneseHtml: '<ruby>明日<rt>あした</rt></ruby>',
-            plainJapanese: '明日',
-            reading: 'あした',
-            meaning: '明天',
-            note: '時間名詞（口語最常用 あした）'
-          },
-          {
-            id: 'l2_v3',
-            category: 'vocab',
-            japaneseHtml: '<ruby>来週<rt>らいしゅう</rt></ruby>',
-            plainJapanese: '来週',
-            reading: 'らいしゅう',
-            meaning: '下週',
-            note: '時間名詞，注意「週」有長音 しゅう'
-          },
-          {
-            id: 'l2_v4a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>今日<rt>きょう</rt></ruby>',
-            plainJapanese: '今日',
-            reading: 'きょう',
-            meaning: '今天',
-            note: '時間名詞（拗音 きょ＋う）'
-          },
-          {
-            id: 'l2_v4b',
-            category: 'vocab',
-            japaneseHtml: 'いい<ruby>天気<rt>てんき</rt></ruby>',
-            plainJapanese: 'いい天気',
-            reading: 'いいてんき',
-            meaning: '天氣好',
-            note: '天氣會話常用：今日はいい天気ですね（今天天氣真好呢）'
-          },
-          {
-            id: 'l2_v4c',
-            category: 'vocab',
-            japaneseHtml: '<ruby>雨<rt>あめ</rt></ruby>',
-            plainJapanese: '雨',
-            reading: 'あめ',
-            meaning: '雨',
-            note: '天氣名詞（下雨叫 雨が降る）'
-          },
-          {
-            id: 'l2_v5',
-            category: 'vocab',
-            japaneseHtml: '<ruby>愛子<rt>あいこ</rt></ruby>',
-            plainJapanese: '愛子',
-            reading: 'あいこ',
-            meaning: '愛子（女生名字唸法）',
-            note: '日本常見女性名字'
-          },
-          {
-            id: 'l2_v6',
-            category: 'vocab',
-            japaneseHtml: '<ruby>台湾人<rt>たいわんじん</rt></ruby>',
-            plainJapanese: '台湾人',
-            reading: 'たいわんじん',
-            meaning: '台灣人',
-            note: '國籍表示法：國名＋人（じん）'
-          },
-          {
-            id: 'l2_v7',
-            category: 'vocab',
-            japaneseHtml: '<ruby>赤<rt>あか</rt></ruby>ちゃん',
-            plainJapanese: '赤ちゃん',
-            reading: 'あかちゃん',
-            meaning: '小寶寶、嬰兒',
-            note: '剛出生的小朋友皮膚紅紅的（赤 あか），加上親暱稱謂「ちゃん」'
-          },
-          {
-            id: 'l2_v8',
-            category: 'vocab',
-            japaneseHtml: 'お<ruby>母<rt>かあ</rt></ruby>さん',
-            plainJapanese: 'お母さん',
-            reading: 'おかあさん',
-            meaning: '媽媽',
-            note: '美化語「お」＋母（かあ）＋さん，注意中間有長音「あ」'
-          },
-          {
-            id: 'l2_v9a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>顔<rt>かお</rt></ruby>',
-            plainJapanese: '顔',
-            reading: 'かお',
-            meaning: '臉',
-            note: '身體部位單字'
-          },
-          {
-            id: 'l2_v9b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>鼾<rt>いびき</rt></ruby>',
-            plainJapanese: '鼾',
-            reading: 'いびき',
-            meaning: '打呼、鼾聲',
-            note: '通常寫作平假名「いびき」'
-          },
-          {
-            id: 'l2_v9c',
-            category: 'vocab',
-            japaneseHtml: '<ruby>風邪<rt>かぜ</rt></ruby>',
-            plainJapanese: '風邪',
-            reading: 'かぜ',
-            meaning: '感冒',
-            note: '讀音跟台語的「寒風邪」很像！感冒了叫 風邪を引く'
-          },
-          {
-            id: 'l2_v10a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>梅飴<rt>うめあめ</rt></ruby>',
-            plainJapanese: '梅飴',
-            reading: 'うめあめ',
-            meaning: '梅子糖',
-            note: 'う段發音練習單字'
-          },
-          {
-            id: 'l2_v10b',
-            category: 'vocab',
-            japaneseHtml: 'うどん',
-            plainJapanese: 'うどん',
-            reading: 'うどん',
-            meaning: '烏龍麵',
-            note: '日本國民麵食（注意最後是撥音 ん）'
-          },
-          {
-            id: 'l2_v10c',
-            category: 'vocab',
-            japaneseHtml: 'ウーロン<ruby>茶<rt>ちゃ</rt></ruby>',
-            plainJapanese: 'ウーロン茶',
-            reading: 'うーろんちゃ',
-            meaning: '烏龍茶',
-            note: '外來語片假名＋茶（ちゃ）'
-          },
-          {
-            id: 'l2_v11a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>御田<rt>おでん</rt></ruby>',
-            plainJapanese: '御田',
-            reading: 'おでん',
-            meaning: '關東煮',
-            note: '日文通常寫作「おでん」'
-          },
-          {
-            id: 'l2_v11b',
-            category: 'vocab',
-            japaneseHtml: 'いか',
-            plainJapanese: 'いか',
-            reading: 'いか',
-            meaning: '花枝、烏賊',
-            note: '海鮮單字'
-          },
-          {
-            id: 'l2_v11c',
-            category: 'vocab',
-            japaneseHtml: '<ruby>柿<rt>かき</rt></ruby>',
-            plainJapanese: '柿',
-            reading: 'かき',
-            meaning: '柿子',
-            note: '秋季水果單字'
-          },
-          {
-            id: 'l2_v11d',
-            category: 'vocab',
-            japaneseHtml: '<ruby>柿種<rt>かきたね</rt></ruby>',
-            plainJapanese: '柿種',
-            reading: 'かきたね',
-            meaning: '柿種米果（日本零食）',
-            note: '日本超經典的醬油味米果小零食（柿の種）'
-          },
-          {
-            id: 'l2_v12a',
-            category: 'vocab',
-            japaneseHtml: 'お<ruby>酒<rt>さけ</rt></ruby>',
-            plainJapanese: 'お酒',
-            reading: 'おさけ',
-            meaning: '酒（清酒為 さけ）',
-            note: '前面加「お」作為美化語，日文中爸爸、媽媽、哥哥、姊姊等詞前也常加「お」'
-          },
-          {
-            id: 'l2_v12b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>石鹸<rt>せっけん</rt></ruby>',
-            plainJapanese: '石鹸',
-            reading: 'せっけん',
-            meaning: '肥皂',
-            note: '注意中間有促音「っ」（se-kke-n）'
-          },
-          {
-            id: 'l2_v13a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>家<rt>いえ</rt></ruby>',
-            plainJapanese: '家',
-            reading: 'いえ',
-            meaning: '家、房子',
-            note: '建築物或自己家的意思'
-          },
-          {
-            id: 'l2_v13b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>上<rt>うえ</rt></ruby>',
-            plainJapanese: '上',
-            reading: 'うえ',
-            meaning: '上面',
-            note: '方位名詞（相反詞為 下 した）'
-          },
-          {
-            id: 'l2_v13c',
-            category: 'vocab',
-            japaneseHtml: '<ruby>上野<rt>うえの</rt></ruby>',
-            plainJapanese: '上野',
-            reading: 'うえの',
-            meaning: '上野（東京地名）',
-            note: '東京知名交通樞紐與觀光景點（上野公園、阿美橫丁）'
-          },
-          {
-            id: 'l2_v13d',
-            category: 'vocab',
-            japaneseHtml: '<ruby>大阪<rt>おおさか</rt></ruby>',
-            plainJapanese: '大阪',
-            reading: 'おおさか',
-            meaning: '大阪',
-            note: '日本關西第一大城（注意開頭是長音 おお）'
-          },
-          {
-            id: 'l2_v14a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>駅<rt>えき</rt></ruby>',
-            plainJapanese: '駅',
-            reading: 'えき',
-            meaning: '車站',
-            note: '電車、地鐵站皆稱為「駅（えき）」'
-          },
-          {
-            id: 'l2_v14b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>郵便局<rt>ゆうびんきょく</rt></ruby>',
-            plainJapanese: '郵便局',
-            reading: 'ゆうびんきょく',
-            meaning: '郵局',
-            note: '包含長音「ゆう」與拗音「きょ」'
-          },
-          {
-            id: 'l2_v15',
-            category: 'vocab',
-            japaneseHtml: 'くま（<ruby>熊<rt>くま</rt></ruby>・黒眼圈）',
-            plainJapanese: 'くま',
-            reading: 'くま',
-            meaning: '熊 ／ 黑眼圈',
-            note: '熬夜長出的「黑眼圈」日文也叫 くま；熊本熊叫 くまモン'
-          },
-          {
-            id: 'l2_v16a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>日本円<rt>にほんえん</rt></ruby>',
-            plainJapanese: '日本円',
-            reading: 'にほんえん',
-            meaning: '日圓',
-            note: '日本貨幣單位為「円（えん）」'
-          },
-          {
-            id: 'l2_v16b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>台湾元<rt>たいわんげん</rt></ruby>',
-            plainJapanese: '台湾元',
-            reading: 'たいわんげん',
-            meaning: '台幣',
-            note: '台灣貨幣單位日文稱為「元（げん）」'
-          },
-          {
-            id: 'l2_v16c',
-            category: 'vocab',
-            japaneseHtml: '100<ruby>円<rt>えん</rt></ruby>',
-            plainJapanese: '100円',
-            reading: 'ひゃくえん',
-            meaning: '100日圓',
-            note: '唸作 ひゃくえん（hya-ku-en）'
-          },
-          {
-            id: 'l2_v17a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>十<rt>じゅう</rt></ruby>',
-            plainJapanese: '十',
-            reading: 'じゅう',
-            meaning: '10（數字十）',
-            note: '注意有長音「う」（ju-u）'
-          },
-          {
-            id: 'l2_v17b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>九<rt>きゅう</rt></ruby>',
-            plainJapanese: '九',
-            reading: 'きゅう',
-            meaning: '9（數字九）',
-            note: '數字 9 有「きゅう」與「く」兩種讀音'
-          },
-          {
-            id: 'l2_v18a',
-            category: 'vocab',
-            japaneseHtml: 'ここ',
-            plainJapanese: 'ここ',
-            reading: 'ここ',
-            meaning: '這裡',
-            note: '指示代名詞：指說話者所在的位置'
-          },
-          {
-            id: 'l2_v18b',
-            category: 'vocab',
-            japaneseHtml: 'そこ',
-            plainJapanese: 'そこ',
-            reading: 'そこ',
-            meaning: '那裡',
-            note: '指示代名詞：指聽話者所在的位置或稍遠處'
-          },
-          {
-            id: 'l2_v19',
-            category: 'vocab',
-            japaneseHtml: '<ruby>声<rt>こえ</rt></ruby>',
-            plainJapanese: '声',
-            reading: 'こえ',
-            meaning: '聲音（人聲、動物叫聲）',
-            note: '指人說話、唱歌或動物發出的聲音（與物體發出的「音 おと」區分）。'
-          },
-          {
-            id: 'l2_v20',
-            category: 'vocab',
-            japaneseHtml: '<ruby>音<rt>おと</rt></ruby>',
-            plainJapanese: '音',
-            reading: 'おと',
-            meaning: '聲音（物體聲響）',
-            note: '指樂器、門鈴、下雨等物體發出的聲響。'
-          },
-          {
-            id: 'l2_v21',
-            category: 'vocab',
-            japaneseHtml: '<ruby>五<rt>ご</rt></ruby>',
-            plainJapanese: '五',
-            reading: 'ご',
-            meaning: '5（數字五）',
-            note: '注意是濁音「ご」。老師補充時間說法：五時（ごじ）＝ 5 點。'
-          },
-          {
-            id: 'l2_v22',
-            category: 'vocab',
-            japaneseHtml: '<ruby>学校<rt>がっこう</rt></ruby>',
-            plainJapanese: '学校',
-            reading: 'がっこう',
-            meaning: '學校',
-            note: '注意中間有促音「っ」以及長音「う」（ga-kko-u）。'
-          },
-          {
-            id: 'l2_r1a',
-            category: 'rule',
-            japaneseHtml: '<ruby>暑<rt>あつ</rt></ruby>い',
-            plainJapanese: '暑い',
-            reading: 'あつい',
-            meaning: '熱的（天氣熱）',
-            note: '⭐ い形容詞：字尾為「い」，指氣溫很熱'
-          },
-          {
-            id: 'l2_r1b',
-            category: 'rule',
-            japaneseHtml: 'かわいい',
-            plainJapanese: 'かわいい',
-            reading: 'かわいい',
-            meaning: '可愛的',
-            note: '⭐ い形容詞：字尾為「い」'
-          },
-          {
-            id: 'l2_r1c',
-            category: 'rule',
-            japaneseHtml: '<ruby>大<rt>おお</rt></ruby>きい',
-            plainJapanese: '大きい',
-            reading: 'おおきい',
-            meaning: '大的',
-            note: '⭐ い形容詞：字尾為「い」（例：大きい犬＝大狗）'
-          },
-          {
-            id: 'l2_r1d',
-            category: 'rule',
-            japaneseHtml: '<ruby>小<rt>ちい</rt></ruby>さい',
-            plainJapanese: '小さい',
-            reading: 'ちいさい',
-            meaning: '小的',
-            note: '⭐ い形容詞：字尾為「い」'
-          },
-          {
-            id: 'l2_r2a',
-            category: 'rule',
-            japaneseHtml: '<ruby>危<rt>あぶ</rt></ruby>ない',
-            plainJapanese: '危ない',
-            reading: 'あぶない',
-            meaning: '危險的',
-            note: '⭐ い形容詞：提醒別人小心時也常單喊「危ない！」'
-          },
-          {
-            id: 'l2_r2b',
-            category: 'rule',
-            japaneseHtml: '<ruby>可笑<rt>おか</rt></ruby>しい',
-            plainJapanese: '可笑しい',
-            reading: 'おかしい',
-            meaning: '奇怪的、好笑的',
-            note: '⭐ い形容詞：既可以指「滑稽好笑」，也可以指「不對勁、奇怪」'
-          },
-          {
-            id: 'l2_r2c',
-            category: 'rule',
-            japaneseHtml: '<ruby>旨<rt>うま</rt></ruby>い',
-            plainJapanese: '旨い',
-            reading: 'うまい',
-            meaning: '好吃（口語豪爽說法）',
-            note: '⭐ い形容詞：比較口語豪爽的「好吃」（偏男性或熟人間常用）'
-          },
-          {
-            id: 'l2_r3a',
-            category: 'color',
-            japaneseHtml: '<ruby>青<rt>あお</rt></ruby>い（<ruby>青<rt>あお</rt></ruby>）',
-            plainJapanese: '青い',
-            reading: 'あおい',
-            meaning: '藍色的（名詞：青＝藍色）',
-            note: '🎨 顏色變化：去掉字尾「い」變成名詞「青（あお）」'
-          },
-          {
-            id: 'l2_r3b',
-            category: 'color',
-            japaneseHtml: '<ruby>赤<rt>あか</rt></ruby>い（<ruby>赤<rt>あか</rt></ruby>）',
-            plainJapanese: '赤い',
-            reading: 'あかい',
-            meaning: '紅色的（名詞：赤＝紅色）',
-            note: '🎨 顏色變化：去掉字尾「い」變成名詞「赤（あか）」'
-          },
-          {
-            id: 'l2_r4',
-            category: 'rule',
-            japaneseHtml: 'すごい',
-            plainJapanese: 'すごい',
-            reading: 'すごい',
-            meaning: '好厲害、好驚人',
-            note: 'い形容詞，口語常用來表達讚嘆「太厲害了！」。'
-          },
-          {
-            id: 'l2_r5',
-            category: 'rule',
-            japaneseHtml: '<ruby>行<rt>い</rt></ruby>く（<ruby>日本<rt>にほん</rt></ruby>に<ruby>行<rt>い</rt></ruby>く）',
-            plainJapanese: '行く',
-            reading: 'いく',
-            meaning: '去（例：日本に行く＝去日本）',
-            note: '助詞「に」接在場所後面，表示移動的目的地（去～地方）'
-          },
-          {
-            id: 'l2_r6a',
-            category: 'rule',
-            japaneseHtml: 'しくしく',
-            plainJapanese: 'しくしく',
-            reading: 'しくしく',
-            meaning: '（肚子或牙齒）隱隱抽痛',
-            note: '日文擬態詞（也可以形容小聲啜泣）'
-          },
-          {
-            id: 'l2_r6b',
-            category: 'rule',
-            japaneseHtml: 'ぴかぴか',
-            plainJapanese: 'ぴかぴか',
-            reading: 'ぴかぴか',
-            meaning: '閃亮亮地、亮晶晶',
-            note: '日文擬態詞，也是寶可夢「皮卡丘（ピカチュウ）」的名字由來'
-          },
-          {
-            id: 'l2_r7',
-            category: 'rule',
-            japaneseHtml: '<ruby>音柱<rt>おとばしら</rt></ruby>',
-            plainJapanese: '音柱',
-            reading: 'おとばしら',
-            meaning: '音柱（《鬼滅之刃》角色稱號）',
-            note: '⚔️ 老師補充的動漫記憶法！「音」讀作 おと，「柱」在複合詞中連濁讀作 ばしら（單獨讀 はしら）。'
-          },
-          {
-            id: 'l2_r8a',
-            category: 'rule',
-            japaneseHtml: '<ruby>馬鹿馬鹿<rt>ばかばか</rt></ruby>しい',
-            plainJapanese: '馬鹿馬鹿しい',
-            reading: 'ばかばかしい',
-            meaning: '愚蠢的、荒謬的',
-            note: '「馬鹿」源自中國「指鹿為馬」典故'
-          },
-          {
-            id: 'l2_r8b',
-            category: 'rule',
-            japaneseHtml: '<ruby>馬鹿野郎<rt>ばかやろう</rt></ruby> ／ <ruby>死<rt>し</rt></ruby>ね',
-            plainJapanese: '馬鹿野郎、死ね',
-            reading: 'ばかやろう、しね',
-            meaning: '混蛋野蠻人 ／ 去死（禁止使用）',
-            note: '⚠️ 文化提醒：這兩句在日文裡是非常嚴重的罵人髒話，認識即可，絕對不可亂說！'
-          }
+          { id: 'l2_p1', category: 'phrase', japaneseHtml: 'こんにちは', plainJapanese: 'こんにちは', reading: 'こんにちわ', meaning: '你好（白天問候語）', note: '字尾的「は」當助詞唸作 wa。' },
+          { id: 'l2_p2', category: 'phrase', japaneseHtml: '<ruby>今日<rt>きょう</rt></ruby>はいい<ruby>天気<rt>てんき</rt></ruby>ですね', plainJapanese: '今日はいい天気ですね', reading: 'きょうはいいでんきですね', meaning: '今天天氣真好呢', note: '日本人最常使用的破冰寒暄句。' },
+          { id: 'l2_v1', category: 'vocab', japaneseHtml: '<ruby>秋<rt>あき</rt></ruby>', plainJapanese: '秋', reading: 'あき', meaning: '秋天', note: '春夏秋冬＝はる・なつ・あき・ふゆ。' },
+          { id: 'l2_v2', category: 'vocab', japaneseHtml: '<ruby>明日<rt>あした</rt></ruby> ／ <ruby>来週<rt>らいしゅう</rt></ruby> ／ <ruby>今日<rt>きょう</rt></ruby>', plainJapanese: '明日', reading: 'あした', meaning: '明天 ／ 下週 ／ 今天', note: '時間軸基礎單字。' },
+          { id: 'l2_v3', category: 'vocab', japaneseHtml: '<ruby>雨<rt>あめ</rt></ruby>', plainJapanese: '雨', reading: 'あめ', meaning: '雨（下雨）', note: '重音在第一個音「あ」。' },
+          { id: 'l2_v4', category: 'vocab', japaneseHtml: '<ruby>大阪<rt>おおさか</rt></ruby> ／ <ruby>上野<rt>うえの</rt></ruby>', plainJapanese: '大阪', reading: 'おおさか', meaning: '大阪 ／ 上野', note: '「大阪」開頭是「お段＋お」長音例外。' },
+          { id: 'l2_v5', category: 'vocab', japaneseHtml: '<ruby>駅<rt>えき</rt></ruby> ／ <ruby>郵便局<rt>ゆうびんきょく</rt></ruby> ／ <ruby>学校<rt>がっこう</rt></ruby>', plainJapanese: '駅', reading: 'えき', meaning: '車站 ／ 郵局 ／ 學校', note: '問路必備三大地標。' },
+          { id: 'l2_v6', category: 'vocab', japaneseHtml: 'うどん ／ ウーロン<ruby>茶<rt>ちゃ</rt></ruby> ／ <ruby>御田<rt>おでん</rt></ruby>', plainJapanese: 'うどん', reading: 'うどん', meaning: '烏龍麵 ／ 烏龍茶 ／ 關東煮', note: '注意「うどん」是烏龍麵，不是烏龍茶！' },
+          { id: 'l2_v7', category: 'vocab', japaneseHtml: 'いか ／ <ruby>柿<rt>かき</rt></ruby> ／ お<ruby>酒<rt>さけ</rt></ruby> ／ <ruby>石鹸<rt>せっけん</rt></ruby>', plainJapanese: '柿', reading: 'かき', meaning: '花枝（烏賊）／ 柿子 ／ 酒 ／ 肥皂', note: '「石鹸」中間有促音「っ」。' },
+          { id: 'l2_v8', category: 'vocab', japaneseHtml: 'くま ／ <ruby>赤ちゃん<rt>あかちゃん</rt></ruby> ／ お<ruby>母<rt>かあ</rt></ruby>さん', plainJapanese: 'くま', reading: 'くま', meaning: '熊 ／ 小寶寶 ／ 媽媽', note: '「お母さん」是「あ段＋あ」長音。' },
+          { id: 'l2_v9', category: 'vocab', japaneseHtml: '<ruby>大きい<rt>おおきい</rt></ruby> ／ <ruby>小さい<rt>ちいさい</rt></ruby> ／ かわいい', plainJapanese: '大きい', reading: 'おおきい', meaning: '大的 ／ 小的 ／ 可愛的', note: '皆為「い形容詞」，可直接接名詞。' },
+          { id: 'l2_v10', category: 'vocab', japaneseHtml: '<ruby>暑い<rt>あつい</rt></ruby> ／ <ruby>危ない<rt>あぶない</rt></ruby> ／ <ruby>旨い<rt>うまい</rt></ruby>', plainJapanese: '暑い', reading: 'あつい', meaning: '炎熱的 ／ 危險的 ／ 美味的', note: '天氣熱用「暑い」，東西燙用「熱い」。' },
+          { id: 'l2_c1', category: 'color', japaneseHtml: '<ruby>青い<rt>あおい</rt></ruby>', plainJapanese: '青い', reading: 'あおい', meaning: '藍色的（い形容詞）', note: '名詞為「青（あお）」，加「い」可直接修飾名詞（如：青い空）。' },
+          { id: 'l2_c2', category: 'color', japaneseHtml: '<ruby>赤い<rt>あかい</rt></ruby>', plainJapanese: '赤い', reading: 'あかい', meaning: '紅色的（い形容詞）', note: '名詞為「赤（あか）」，加「い」可直接修飾名詞（如：赤いりんご）。' },
+          { id: 'l2_r1', category: 'rule', japaneseHtml: '<ruby>韓国<rt>かんこく</rt></ruby> vs <ruby>監獄<rt>かんごく</rt></ruby>', plainJapanese: '韓国', reading: 'かんこく', meaning: '韓國（清音 こ）vs 監獄（濁音 ご）', note: '清濁音一字之差意思完全不同，發音務必分清楚！' },
+          { id: 'l2_r2', category: 'rule', japaneseHtml: 'ぴかぴか ／ <ruby>音柱<rt>おとばしら</rt></ruby>', plainJapanese: '音柱', reading: 'おとばしら', meaning: '閃亮亮（擬態詞）／ 音柱（連濁音）', note: '「柱（はしら）」接在「音」後面發生連濁變「ばしら」。' }
         ]
       },
       {
         lessonId: 'lesson_3',
         lessonLabel: '第 3 堂 (12/21)',
-        lessonTitle: '〜は〜が好きです・日本美食・點餐與房號',
+        lessonTitle: '喜好句型「〜が好きです」、居酒屋燒烤海鮮與房號',
         items: [
-          {
-            id: 'l3_p1',
-            category: 'phrase',
-            japaneseHtml: '＿＿さんは＿＿が<ruby>好<rt>す</rt></ruby>きです。',
-            plainJapanese: '〜さんは〜が好きです',
-            reading: 'さんはがすきです',
-            meaning: '＿＿喜歡＿＿。',
-            note: '⭐ 核心句型：「は（wa）」標示大主語（人），「が（ga）」標示小主語（喜歡的對象）；「好き」是な形容詞。'
-          },
-          {
-            id: 'l3_p2',
-            category: 'phrase',
-            japaneseHtml: 'わたしは<ruby>蟹<rt>かに</rt></ruby>が<ruby>好<rt>す</rt></ruby>きです。',
-            plainJapanese: 'わたしは蟹が好きです',
-            reading: 'わたしはかにがすきです',
-            meaning: '我喜歡螃蟹。',
-            note: '老師圖卡例句（可以把「蟹」替換成今天學的任何美食單字來造句！）'
-          },
-          {
-            id: 'l3_p3',
-            category: 'phrase',
-            japaneseHtml: '<ruby>何<rt>なに</rt></ruby>が<ruby>好<rt>す</rt></ruby>きですか？',
-            plainJapanese: '何が好きですか？',
-            reading: 'なにがすきですか',
-            meaning: '喜歡什麼呢？',
-            note: '疑問詞「何（なに）」＋「が」＋「好きですか」，用來詢問對方的喜好。'
-          },
-          {
-            id: 'l3_p4',
-            category: 'phrase',
-            japaneseHtml: 'お<ruby>願<rt>ねが</rt></ruby>いします',
-            plainJapanese: 'お願いします',
-            reading: 'おねがいします',
-            meaning: '拜託、麻煩您了（點餐時：我要點這個）',
-            note: '🇯🇵 老師補充：去日本旅遊超級常用！餐廳點餐指著菜單說「これ、お願いします」就對了。'
-          },
-          {
-            id: 'l3_p5',
-            category: 'phrase',
-            japaneseHtml: '<ruby>駄目<rt>だめ</rt></ruby>です',
-            plainJapanese: '駄目です',
-            reading: 'だめです',
-            meaning: '不行、不可以、不要',
-            note: '明確拒絕或禁止時使用（口語常直接寫片假名「ダメです」）。'
-          },
-          {
-            id: 'l3_v1',
-            category: 'vocab',
-            japaneseHtml: '<ruby>刺身<rt>さしみ</rt></ruby>',
-            plainJapanese: '刺身',
-            reading: 'さしみ',
-            meaning: '生魚片',
-            note: '🍣 料理單字（2號）'
-          },
-          {
-            id: 'l3_v2',
-            category: 'vocab',
-            japaneseHtml: 'しゃぶしゃぶ',
-            plainJapanese: 'しゃぶしゃぶ',
-            reading: 'しゃぶしゃぶ',
-            meaning: '涮涮鍋',
-            note: '🍲 料理單字（3號），源自肉片在湯裡涮來涮去的擬態聲。'
-          },
-          {
-            id: 'l3_v3',
-            category: 'vocab',
-            japaneseHtml: '<ruby>焼肉<rt>やきにく</rt></ruby>',
-            plainJapanese: '焼肉',
-            reading: 'やきにく',
-            meaning: '燒肉',
-            note: '🥩 料理單字（4號），「焼く（烤）」＋「肉（にく）」。'
-          },
-          {
-            id: 'l3_v4',
-            category: 'vocab',
-            japaneseHtml: '<ruby>章魚焼<rt>たこや</rt></ruby>き',
-            plainJapanese: '章魚焼き',
-            reading: 'たこやき',
-            meaning: '章魚燒',
-            note: '🐙 料理單字（5號），日文常寫作「たこ焼き」，たこ＝章魚。'
-          },
-          {
-            id: 'l3_v5',
-            category: 'vocab',
-            japaneseHtml: '<ruby>鯛焼<rt>たいや</rt></ruby>き',
-            plainJapanese: '鯛焼き',
-            reading: 'たいやき',
-            meaning: '鯛魚燒',
-            note: '🐟 甜點單字（6號），日文常寫作「たい焼き」，たい＝鯛魚。'
-          },
-          {
-            id: 'l3_v6',
-            category: 'vocab',
-            japaneseHtml: '<ruby>焼蕎麦<rt>やきそば</rt></ruby>',
-            plainJapanese: '焼蕎麦',
-            reading: 'やきそば',
-            meaning: '日式炒麵',
-            note: '🍜 料理單字（7號），日文常寫作「焼きそば」。'
-          },
-          {
-            id: 'l3_v7',
-            category: 'vocab',
-            japaneseHtml: 'お<ruby>好<rt>この</rt></ruby>み<ruby>焼<rt>や</rt></ruby>き',
-            plainJapanese: 'お好み焼き',
-            reading: 'おこのみやき',
-            meaning: '大阪燒（什錦煎餅）',
-            note: '🥞 料理單字（8號），字面意思是「照自己喜歡的料去煎」。'
-          },
-          {
-            id: 'l3_v8',
-            category: 'vocab',
-            japaneseHtml: '<ruby>抹茶<rt>まっちゃ</rt></ruby>ラテ',
-            plainJapanese: '抹茶ラテ',
-            reading: 'まっちゃらて',
-            meaning: '抹茶拿鐵',
-            note: '🍵 飲品單字（9號），注意「抹茶」中間有促音 まっ＋ちゃ。'
-          },
-          {
-            id: 'l3_v9a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>紅茶<rt>こうちゃ</rt></ruby>',
-            plainJapanese: '紅茶',
-            reading: 'こうちゃ',
-            meaning: '紅茶',
-            note: '飲品單字（10號）'
-          },
-          {
-            id: 'l3_v9b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>緑茶<rt>りょくちゃ</rt></ruby>',
-            plainJapanese: '緑茶',
-            reading: 'りょくちゃ',
-            meaning: '綠茶',
-            note: '💡 老師補充（11號）：日本人點綠茶時常直接講外來語「グリーンティー（green tea）」。'
-          },
-          {
-            id: 'l3_v10a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>海老<rt>えび</rt></ruby>',
-            plainJapanese: '海老',
-            reading: 'えび',
-            meaning: '蝦子',
-            note: '🍤 海鮮單字（12號）'
-          },
-          {
-            id: 'l3_v10b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>海老<rt>えび</rt></ruby>フライ',
-            plainJapanese: '海老フライ',
-            reading: 'えびふらい',
-            meaning: '炸蝦（天婦羅炸蝦）',
-            note: '🍤 海鮮炸物（13號），フライ（fry）指西式裹麵包粉油炸。'
-          },
-          {
-            id: 'l3_v11',
-            category: 'vocab',
-            japaneseHtml: '<ruby>豚<rt>とん</rt></ruby>カツ',
-            plainJapanese: '豚カツ',
-            reading: 'とんかつ',
-            meaning: '日式炸豬排',
-            note: '🐖 料理單字（14號），「豚（とん）」＝豬，「カツ」源自 cutlet（炸肉排）。'
-          },
-          {
-            id: 'l3_v12a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>苺大福<rt>いちごだいふく</rt></ruby>',
-            plainJapanese: '苺大福',
-            reading: 'いちごだいふく',
-            meaning: '草莓大福',
-            note: '🍓 甜點單字（17號）'
-          },
-          {
-            id: 'l3_v12b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>苺練乳<rt>いちごれんにゅう</rt></ruby>',
-            plainJapanese: '苺練乳',
-            reading: 'いちごれんにゅう',
-            meaning: '草莓煉乳',
-            note: '🍓 甜點單字（18號），注意「練乳（れんにゅう）」是撥音 ん＋拗音 にゅ。'
-          },
-          {
-            id: 'l3_v13',
-            category: 'vocab',
-            japaneseHtml: 'ミルク',
-            plainJapanese: 'ミルク',
-            reading: 'みるく',
-            meaning: '牛奶（加工牛乳、奶精球）',
-            note: '🥛 飲品對比（20號）：新鮮生乳常講「牛乳（ぎゅうにゅう）」，加工乳或咖啡奶精常講「ミルク（milk）」。'
-          },
-          {
-            id: 'l3_v14',
-            category: 'vocab',
-            japaneseHtml: 'ご<ruby>飯<rt>はん</rt></ruby>',
-            plainJapanese: 'ご飯',
-            reading: 'ごはん',
-            meaning: '白飯（也泛指餐點）',
-            note: '🍚 主食單字（22號），美化語「ご」＋「飯（はん）」。'
-          },
-          {
-            id: 'l3_v15a',
-            category: 'vocab',
-            japaneseHtml: 'ベジタリアン',
-            plainJapanese: 'ベジタリアン',
-            reading: 'べじたりあん',
-            meaning: '素食者（蛋奶素等）',
-            note: '🥗 飲食習慣單字（23號）：源自英文 Vegetarian。'
-          },
-          {
-            id: 'l3_v15b',
-            category: 'vocab',
-            japaneseHtml: 'ビーガン',
-            plainJapanese: 'ビーガン',
-            reading: 'びーがん',
-            meaning: '純素食者（全素 Vegan）',
-            note: '🥗 飲食習慣單字（24號）：不吃任何動物性製品（含蛋奶蜂蜜）。'
-          },
-          {
-            id: 'l3_v16a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>海<rt>うみ</rt></ruby>の<ruby>幸<rt>さち</rt></ruby>',
-            plainJapanese: '海の幸',
-            reading: 'うみのさち',
-            meaning: '海鮮（大海的恩惠）',
-            note: '🦀 料理單字（25號）：非常道地的日文，指各種新鮮海產。'
-          },
-          {
-            id: 'l3_v16b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>蟹<rt>かに</rt></ruby>',
-            plainJapanese: '蟹',
-            reading: 'かに',
-            meaning: '螃蟹',
-            note: '🦀 海鮮單字（26號）'
-          },
-          {
-            id: 'l3_v16c',
-            category: 'vocab',
-            japaneseHtml: 'カキフライ',
-            plainJapanese: 'カキフライ',
-            reading: 'かきふらい',
-            meaning: '炸牡蠣（炸生蠔）',
-            note: '🦪 海鮮炸物（27號）：「カキ」在海鮮裡指牡蠣。'
-          },
-          {
-            id: 'l3_r1a',
-            category: 'rule',
-            japaneseHtml: '<ruby>定番<rt>ていばん</rt></ruby>',
-            plainJapanese: '定番',
-            reading: 'ていばん',
-            meaning: '招牌、經典不敗款',
-            note: '📌 實用單字（15號）：日本餐廳或商品寫「定番」就是必點招牌的意思！'
-          },
-          {
-            id: 'l3_r1b',
-            category: 'rule',
-            japaneseHtml: '<ruby>次<rt>つぎ</rt></ruby>',
-            plainJapanese: '次',
-            reading: 'つぎ',
-            meaning: '下一個（Next）',
-            note: '📌 實用單字（16號）'
-          },
-          {
-            id: 'l3_r2',
-            category: 'rule',
-            japaneseHtml: '<ruby>中華一番<rt>ちゅうかいちばん</rt></ruby>',
-            plainJapanese: '中華一番',
-            reading: 'ちゅうかいちばん',
-            meaning: '中華第一名（小當家！）',
-            note: '👨‍🍳 單字補充（29號）：「一番（いちばん）」＝第一、最棒。'
-          },
-          {
-            id: 'l3_r3a',
-            category: 'rule',
-            japaneseHtml: '<ruby>番号<rt>ばんごう</rt></ruby>',
-            plainJapanese: '番号',
-            reading: 'ばんごう',
-            meaning: '號碼（和語漢字）',
-            note: '🔢 號碼說法（30號）'
-          },
-          {
-            id: 'l3_r3b',
-            category: 'rule',
-            japaneseHtml: 'ナンバー',
-            plainJapanese: 'ナンバー',
-            reading: 'なんばー',
-            meaning: '號碼（外來語 Number）',
-            note: '🔢 號碼說法（32號）'
-          },
-          {
-            id: 'l3_r4a',
-            category: 'rule',
-            japaneseHtml: 'ルーム',
-            plainJapanese: 'ルーム',
-            reading: 'るーむ',
-            meaning: '房間（外來語 Room）',
-            note: '🏨 住宿單字（31號）'
-          },
-          {
-            id: 'l3_r4b',
-            category: 'rule',
-            japaneseHtml: '<ruby>部屋番号<rt>へやばんごう</rt></ruby>（ルーム<ruby>番号<rt>ばんごう</rt></ruby>）',
-            plainJapanese: '部屋番号',
-            reading: 'へやばんごう',
-            meaning: '房號',
-            note: '🏨 住宿實用（31號）：「部屋（へや）」是日文漢字的房間，加上「番号」就是房號。'
-          }
+          { id: 'l3_p1', category: 'phrase', japaneseHtml: '<ruby>何<rt>なに</rt></ruby><span class="text-coralJp">が</span><ruby>好<rt>す</rt></ruby>きですか', plainJapanese: '何が好きですか', reading: 'なにがすきですか', meaning: '你喜歡什麼呢？', note: '詢問對方喜好的核心句型。' },
+          { id: 'l3_p2', category: 'phrase', japaneseHtml: '<ruby>私<rt>わたし</rt></ruby><span class="text-coralJp">は</span><ruby>蟹<rt>かに</rt></ruby><span class="text-coralJp">が</span><ruby>好<rt>す</rt></ruby>きです', plainJapanese: '私は蟹が好きです', reading: 'わたしはかにがすきです', meaning: '我喜歡螃蟹', note: '「は」標示主語，「が」標示喜歡的對象；「好き」是な形容詞。' },
+          { id: 'l3_p3', category: 'phrase', japaneseHtml: '<ruby>一生懸命営業中<rt>いっしょうけんめいえいぎょうちゅう</rt></ruby>', plainJapanese: '一生懸命営業中', reading: 'いっしょうけんめいえいぎょうちゅう', meaning: '拼命努力營業中！', note: '日本拉麵店、居酒屋門口常見的熱血木牌標語。' },
+          { id: 'l3_v1', category: 'vocab', japaneseHtml: '<ruby>刺身<rt>さしみ</rt></ruby> ／ しゃぶしゃぶ ／ <ruby>焼肉<rt>やきにく</rt></ruby>', plainJapanese: '刺身', reading: 'さしみ', meaning: '生魚片 ／ 涮涮鍋 ／ 燒肉', note: '日本旅遊必吃三大料理。' },
+          { id: 'l3_v2', category: 'vocab', japaneseHtml: '<ruby>章魚焼き<rt>たこやき</rt></ruby> ／ <ruby>鯛焼き<rt>たいやき</rt></ruby> ／ <ruby>焼蕎麦<rt>やきそば</rt></ruby>', plainJapanese: '章魚焼き', reading: 'たこやき', meaning: '章魚燒 ／ 鯛魚燒 ／ 日式炒麵', note: '祭典屋台三大經典小吃。' },
+          { id: 'l3_v3', category: 'vocab', japaneseHtml: 'お<ruby>好<rt>この</rt></ruby>み<ruby>焼<rt>や</rt></ruby>き', plainJapanese: 'お好み焼き', reading: 'おこのみやき', meaning: '大阪燒（什錦煎餅）', note: '字面意思是「照你喜歡的食材去煎」。' },
+          { id: 'l3_v4', category: 'vocab', japaneseHtml: '<ruby>海老<rt>えび</rt></ruby> ／ <ruby>海老<rt>えび</rt></ruby>フライ ／ <ruby>豚<rt>とん</rt></ruby>カツ', plainJapanese: '豚カツ', reading: 'とんかつ', meaning: '蝦子 ／ 炸蝦 ／ 日式炸豬排', note: '「フライ」是西式炸物；「カツ」來自 Cutlet（炸肉排）。' },
+          { id: 'l3_v5', category: 'vocab', japaneseHtml: '<ruby>蟹<rt>かに</rt></ruby> ／ カキフライ ／ <ruby>海<rt>うみ</rt></ruby>の<ruby>幸<rt>さち</rt></ruby>', plainJapanese: '蟹', reading: 'かに', meaning: '螃蟹 ／ 炸牡蠣 ／ 海鮮山珍', note: '「海の幸」指大海恩賜的新鮮海產。' },
+          { id: 'l3_v6', category: 'vocab', japaneseHtml: '<ruby>苺大福<rt>いちごだいふく</rt></ruby> ／ <ruby>苺練乳<rt>いちごれんにゅう</rt></ruby>', plainJapanese: '苺大福', reading: 'いちごだいふく', meaning: '草莓大福 ／ 草莓煉乳', note: '春季和菓子人氣王。' },
+          { id: 'l3_v7', category: 'vocab', japaneseHtml: '<ruby>抹茶<rt>まっちゃ</rt></ruby>ラテ ／ <ruby>紅茶<rt>こうちゃ</rt></ruby> ／ <ruby>緑茶<rt>りょくちゃ</rt></ruby>', plainJapanese: '紅茶', reading: 'こうちゃ', meaning: '抹茶拿鐵 ／ 紅茶 ／ 綠茶', note: '「抹茶」中間有促音停頓。' },
+          { id: 'l3_v8', category: 'vocab', japaneseHtml: 'ご<ruby>飯<rt>はん</rt></ruby> ／ <ruby>定番<rt>ていばん</rt></ruby> ／ <ruby>中華一番<rt>ちゅうかいちばん</rt></ruby>', plainJapanese: 'ご飯', reading: 'ごはん', meaning: '白飯（或餐點）／ 經典招牌 ／ 中華一番', note: '「定番（ていばん）」表示店家最受歡迎的招牌基本款。' },
+          { id: 'l3_v9', category: 'vocab', japaneseHtml: '<ruby>部屋番号<rt>へやばんごう</rt></ruby>', plainJapanese: '部屋番号', reading: 'へやばんごう', meaning: '房間號碼', note: '飯店 Check-in 時櫃台常說的單字。' }
         ]
       },
       {
         lessonId: 'lesson_4',
         lessonLabel: '第 4 堂 (12/24)',
-        lessonTitle: '長音規則・平假名 さ行～ち・星期與生活單字',
+        lessonTitle: '長音五大規則、星期曜日、な形容詞「綺麗」與日常用品',
         items: [
-          {
-            id: 'l4_p1',
-            category: 'phrase',
-            japaneseHtml: '<ruby>一生懸命<rt>いっしょうけんめい</rt></ruby><ruby>営業中<rt>えいぎょうちゅう</rt></ruby>',
-            plainJapanese: '一生懸命営業中',
-            reading: 'いっしょうけんめいえいぎょうちゅう',
-            meaning: '拼命努力營業中！',
-            note: '🏮 日本拉麵店、居酒屋門口常見的熱血木牌標語（「一生懸命」＝拼盡全力、非常努力）。'
-          },
-          {
-            id: 'l4_p2a',
-            category: 'phrase',
-            japaneseHtml: 'ああ',
-            plainJapanese: 'ああ',
-            reading: 'ああ',
-            meaning: '啊（了解、原來如此）',
-            note: '長音對話例字：拉長音表恍然大悟或了解。'
-          },
-          {
-            id: 'l4_p2b',
-            category: 'phrase',
-            japaneseHtml: 'いいですね',
-            plainJapanese: 'いいですね',
-            reading: 'いいですね',
-            meaning: '真好耶！不錯耶！',
-            note: '長音對話例字：表示讚同「好棒喔、不錯耶」。'
-          },
-          {
-            id: 'l4_p3',
-            category: 'phrase',
-            japaneseHtml: 'すみません',
-            plainJapanese: 'すみません',
-            reading: 'すみません',
-            meaning: '對不起、不好意思、借過／點餐呼叫店員',
-            note: '🇯🇵 日本旅遊最萬用的一句話！道歉、問路、在餐廳叫店員都靠它。'
-          },
-          {
-            id: 'l4_p4',
-            category: 'phrase',
-            japaneseHtml: 'この<ruby>一撃<rt>いちげき</rt></ruby>は<ruby>最高<rt>さいこう</rt></ruby>の<ruby>喜<rt>よろこ</rt></ruby>びです',
-            plainJapanese: 'この一撃は最高の喜びです',
-            reading: 'このいちげきはさいこうのよろこびです',
-            meaning: '這一擊是至高無上的喜悅',
-            note: '⚔️ 動漫熱血台詞練習（《鬼滅之刃》善逸名言，筆記上寫「一滴」為同音字筆誤，正確漢字為「一撃 いちげき」）。'
-          },
-          {
-            id: 'l4_p5',
-            category: 'phrase',
-            japaneseHtml: 'そうですね',
-            plainJapanese: 'そうですね',
-            reading: 'そうですね',
-            meaning: '是啊、沒錯呢（附和對方）',
-            note: '「そう」有「那樣、是那樣」的意思，聊天時用來表示贊同對方的看法。'
-          },
-          {
-            id: 'l4_p6',
-            category: 'phrase',
-            japaneseHtml: '<ruby>今日<rt>きょう</rt></ruby>は<ruby>木曜日<rt>もくようび</rt></ruby>です',
-            plainJapanese: '今日は木曜日です',
-            reading: 'きょうはもくようびです',
-            meaning: '今天是星期四',
-            note: '📅 星期造句練習（12/24 剛好是木曜日！）。'
-          },
-          {
-            id: 'l4_p7a',
-            category: 'phrase',
-            japaneseHtml: '<ruby>逃<rt>に</rt></ruby>げて',
-            plainJapanese: '逃げて',
-            reading: 'にげて',
-            meaning: '快逃！',
-            note: '🚨 緊急命令短句'
-          },
-          {
-            id: 'l4_p7b',
-            category: 'phrase',
-            japaneseHtml: '<ruby>止<rt>と</rt></ruby>まれ',
-            plainJapanese: '止まれ',
-            reading: 'とまれ',
-            meaning: '停下來！',
-            note: '🚨 日本馬路地面與藍色倒三角形標誌最常見的「停車再開」標示。'
-          },
-          {
-            id: 'l4_v1a',
-            category: 'vocab',
-            japaneseHtml: 'お<ruby>兄<rt>にい</rt></ruby>さん',
-            plainJapanese: 'お兄さん',
-            reading: 'おにいさん',
-            meaning: '哥哥',
-            note: '長音例字：い段＋い（おにいさん）'
-          },
-          {
-            id: 'l4_v1b',
-            category: 'vocab',
-            japaneseHtml: 'お<ruby>姉<rt>ねえ</rt></ruby>さん',
-            plainJapanese: 'お姉さん',
-            reading: 'おねえさん',
-            meaning: '姊姊',
-            note: '長音例字：え段＋い（おねえさん，注意漢字是「姉」，不是「妹」喔！）。'
-          },
-          {
-            id: 'l4_v2a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>空気<rt>くうき</rt></ruby>',
-            plainJapanese: '空気',
-            reading: 'くうき',
-            meaning: '空氣',
-            note: '長音例字：う段＋う（くう）'
-          },
-          {
-            id: 'l4_v2b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>空港<rt>くうこう</rt></ruby>',
-            plainJapanese: '空港',
-            reading: 'くうこう',
-            meaning: '機場',
-            note: '長音例字：う段＋う（くう）＋ お段＋う（こう）'
-          },
-          {
-            id: 'l4_v3',
-            category: 'vocab',
-            japaneseHtml: '<ruby>桃太郎<rt>ももたろう</rt></ruby>',
-            plainJapanese: '桃太郎',
-            reading: 'ももたろう',
-            meaning: '桃太郎',
-            note: '長音例字：お段＋う（ろう），日本經典民間故事主角。'
-          },
-          {
-            id: 'l4_v4',
-            category: 'vocab',
-            japaneseHtml: '<ruby>写真<rt>しゃしん</rt></ruby>',
-            plainJapanese: '写真',
-            reading: 'しゃしん',
-            meaning: '照片',
-            note: '📷 日文「写真」就是照片的意思（不是寫真集喔！拍照叫「写真を撮る」）。'
-          },
-          {
-            id: 'l4_v5',
-            category: 'vocab',
-            japaneseHtml: 'すし（<ruby>寿司<rt>すし</rt></ruby>）',
-            plainJapanese: 'すし',
-            reading: 'すし',
-            meaning: '壽司',
-            note: '🍣 老師發音提醒：「すし」唸作「死西 (su-shi)」，不要誤唸成「蘇西 (so-shi)」！'
-          },
-          {
-            id: 'l4_v6a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>韓国<rt>かんこく</rt></ruby>',
-            plainJapanese: '韓国',
-            reading: 'かんこく',
-            meaning: '韓國',
-            note: '💡 老師冷知識：與「監獄（かんごく）」只差一個濁音點！「韓国」是清音 こ。'
-          },
-          {
-            id: 'l4_v6b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>監獄<rt>かんごく</rt></ruby>',
-            plainJapanese: '監獄',
-            reading: 'かんごく',
-            meaning: '監獄',
-            note: '💡 老師冷知識：與「韓国（かんこく）」只差兩點，「監獄」是濁音 ご。'
-          },
-          {
-            id: 'l4_v7a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>蓮華<rt>れんげ</rt></ruby>',
-            plainJapanese: '蓮華',
-            reading: 'れんげ',
-            meaning: '湯匙（拉麵大湯匙）',
-            note: '🥄 拉麵店、中華料理店附的陶瓷大湯匙就叫「蓮華（れんげ）」。'
-          },
-          {
-            id: 'l4_v7b',
-            category: 'vocab',
-            japaneseHtml: 'スプーン',
-            plainJapanese: 'スプーン',
-            reading: 'すぷーん',
-            meaning: '湯匙（一般金屬／甜點小湯匙）',
-            note: '🥄 源自英文 Spoon，喝咖啡、吃布丁或咖哩飯用的湯匙。'
-          },
-          {
-            id: 'l4_v8a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>三<rt>さん</rt></ruby>',
-            plainJapanese: '三',
-            reading: 'さん',
-            meaning: '3（數字三）',
-            note: '數字單字'
-          },
-          {
-            id: 'l4_v8b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>散歩<rt>さんぽ</rt></ruby>',
-            plainJapanese: '散歩',
-            reading: 'さんぽ',
-            meaning: '散步',
-            note: '注意中間是半濁音「ぽ」（sa-n-po）。'
-          },
-          {
-            id: 'l4_v8c',
-            category: 'vocab',
-            japaneseHtml: '<ruby>傘<rt>かさ</rt></ruby>',
-            plainJapanese: '傘',
-            reading: 'かさ',
-            meaning: '雨傘',
-            note: '生活用品單字'
-          },
-          {
-            id: 'l4_v9a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>西<rt>にし</rt></ruby>',
-            plainJapanese: '西',
-            reading: 'にし',
-            meaning: '西方',
-            note: '方位單字'
-          },
-          {
-            id: 'l4_v9b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>以心伝心<rt>いしんでんしん</rt></ruby>',
-            plainJapanese: '以心伝心',
-            reading: 'いしんでんしん',
-            meaning: '心電感應、心有靈犀',
-            note: '四字熟語，讀音與中文非常相近。'
-          },
-          {
-            id: 'l4_v10a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>世界<rt>せかい</rt></ruby>',
-            plainJapanese: '世界',
-            reading: 'せかい',
-            meaning: '世界',
-            note: 'せ行練習單字'
-          },
-          {
-            id: 'l4_v10b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>先生<rt>せんせい</rt></ruby>',
-            plainJapanese: '先生',
-            reading: 'せんせい',
-            meaning: '老師（也尊稱醫師、律師）',
-            note: '注意「せい」是え段長音（唸 se-e）。'
-          },
-          {
-            id: 'l4_v10c',
-            category: 'vocab',
-            japaneseHtml: '<ruby>学生<rt>がくせい</rt></ruby>',
-            plainJapanese: '学生',
-            reading: 'がくせい',
-            meaning: '學生',
-            note: '注意「せい」是え段長音（唸 se-e）。'
-          },
-          {
-            id: 'l4_v10d',
-            category: 'vocab',
-            japaneseHtml: '<ruby>賛成<rt>さんせい</rt></ruby>',
-            plainJapanese: '賛成',
-            reading: 'さんせい',
-            meaning: '贊成',
-            note: '注意「せい」是え段長音（唸 se-e）。'
-          },
-          {
-            id: 'l4_v11a',
-            category: 'vocab',
-            japaneseHtml: 'くせ<ruby>毛<rt>げ</rt></ruby>（<ruby>天然<rt>てんねん</rt></ruby>パーマ）',
-            plainJapanese: 'くせ毛',
-            reading: 'くせげ',
-            meaning: '自然捲',
-            note: '💇 天生自然捲叫「くせ毛」或「天然パーマ（簡稱 天パ）」。'
-          },
-          {
-            id: 'l4_v11b',
-            category: 'vocab',
-            japaneseHtml: 'パーマ',
-            plainJapanese: 'パーマ',
-            reading: 'ぱーま',
-            meaning: '燙髮、捲髮',
-            note: '💇 源自英文 Perm（燙頭髮叫 パーマをかける）。'
-          },
-          {
-            id: 'l4_v12a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>嘘<rt>うそ</rt></ruby>',
-            plainJapanese: '嘘',
-            reading: 'うそ',
-            meaning: '謊話、唬爛',
-            note: '口語驚訝時也常說「うそ！（騙人！不會吧！）」。'
-          },
-          {
-            id: 'l4_v12b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>味噌汁<rt>みそしる</rt></ruby>',
-            plainJapanese: '味噌汁',
-            reading: 'みそしる',
-            meaning: '味噌湯',
-            note: '🍜 日本定食必附的湯品。'
-          },
-          {
-            id: 'l4_v13a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>屋台<rt>やたい</rt></ruby>',
-            plainJapanese: '屋台',
-            reading: 'やたい',
-            meaning: '路邊攤、攤販',
-            note: '🏮 日本祭典或福岡博多常見的路邊攤就叫「屋台（やたい）」。'
-          },
-          {
-            id: 'l4_v13b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>北<rt>きた</rt></ruby>',
-            plainJapanese: '北',
-            reading: 'きた',
-            meaning: '北方',
-            note: '方位單字'
-          },
-          {
-            id: 'l4_v14a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>太郎<rt>たろう</rt></ruby> ／ <ruby>一郎<rt>いちろう</rt></ruby> ／ <ruby>二郎<rt>じろう</rt></ruby>',
-            plainJapanese: '太郎、一郎、二郎',
-            reading: 'たろう、いちろう、じろう',
-            meaning: '太郎 ／ 一郎 ／ 二郎（日本男生排行名字）',
-            note: '👦 長男多用「一」或「太」，次男多用「二」或「次（じろう）」。'
-          },
-          {
-            id: 'l4_v14b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>野郎<rt>やろう</rt></ruby>',
-            plainJapanese: '野郎',
-            reading: 'やろう',
-            meaning: '傢伙、小子（粗俗稱呼）',
-            note: '較粗魯的稱呼（如 馬鹿野郎），對長輩或陌生人不可使用。'
-          },
-          {
-            id: 'l4_v15a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>一<rt>いち</rt></ruby>',
-            plainJapanese: '一',
-            reading: 'いち',
-            meaning: '數字 1',
-            note: '🔢 數字單字'
-          },
-          {
-            id: 'l4_v15e',
-            category: 'vocab',
-            japaneseHtml: '<ruby>七<rt>しち</rt></ruby>',
-            plainJapanese: '七',
-            reading: 'しち',
-            meaning: '數字 7',
-            note: '🔢 數字 7 除了「しち」之外，口語與報時也常唸作「なな」。'
-          },
-          {
-            id: 'l4_v15b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>愛知<rt>あいち</rt></ruby>',
-            plainJapanese: '愛知',
-            reading: 'あいち',
-            meaning: '愛知縣（日本地名）',
-            note: '📍 地理單字：日本中部地方的縣市，名古屋市與吉卜力公園都在愛知縣。'
-          },
-          {
-            id: 'l4_v15c',
-            category: 'vocab',
-            japaneseHtml: '<ruby>知識<rt>ちしき</rt></ruby>',
-            plainJapanese: '知識',
-            reading: 'ちしき',
-            meaning: '知識',
-            note: '📚 抽象名詞：發音與中文「知識」很相似（chi-shi-ki）。'
-          },
-          {
-            id: 'l4_v15d',
-            category: 'vocab',
-            japaneseHtml: '<ruby>痴漢<rt>ちかん</rt></ruby>',
-            plainJapanese: '痴漢',
-            reading: 'ちかん',
-            meaning: '色狼、性騷擾犯',
-            note: '🚨 警示名詞：日本電車或車站海報常見的防範標語（痴漢は犯罪です＝色狼是犯罪）。'
-          },
-          {
-            id: 'l4_v16a',
-            category: 'vocab',
-            japaneseHtml: 'おやつ',
-            plainJapanese: 'おやつ',
-            reading: 'おやつ',
-            meaning: '點心、下午茶零食',
-            note: '🍪 下午三點左右吃的點心時間就叫「おやつ」。'
-          },
-          {
-            id: 'l4_v16b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>自転車<rt>じてんしゃ</rt></ruby>',
-            plainJapanese: '自転車',
-            reading: 'じてんしゃ',
-            meaning: '腳踏車',
-            note: '🚲 在日文是指腳踏車（不是機車喔！機車叫 バイク）。'
-          },
-          {
-            id: 'l4_v17a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>切手<rt>きって</rt></ruby>',
-            plainJapanese: '切手',
-            reading: 'きって',
-            meaning: '郵票',
-            note: '✉️ 注意中間有促音「っ」（ki-tte）。'
-          },
-          {
-            id: 'l4_v17b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>手紙<rt>てがみ</rt></ruby>',
-            plainJapanese: '手紙',
-            reading: 'てがみ',
-            meaning: '書信（信件）',
-            note: '✉️ 日文「手紙」是信件的意思，不是衛生紙喔！'
-          },
-          {
-            id: 'l4_v18a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>一昨日<rt>おととい</rt></ruby>',
-            plainJapanese: '一昨日',
-            reading: 'おととい',
-            meaning: '前天',
-            note: '⏳ 時間名詞（特殊讀音，需整體記憶 おととい）。'
-          },
-          {
-            id: 'l4_v18b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>昨日<rt>きのう</rt></ruby>',
-            plainJapanese: '昨日',
-            reading: 'きのう',
-            meaning: '昨天',
-            note: '⏳ 時間名詞（口語最常用 きのう）。'
-          },
-          {
-            id: 'l4_v18c',
-            category: 'vocab',
-            japaneseHtml: 'あと',
-            plainJapanese: 'あと',
-            reading: 'あと',
-            meaning: '後方、之後',
-            note: '⏳ 方位與時間名詞（例：あとで＝等一下、之後）。'
-          },
-          {
-            id: 'l4_r1',
-            category: 'rule',
-            japaneseHtml: '<ruby>長音<rt>ちょうおん</rt></ruby>のルール（5大規則）',
-            plainJapanese: '長音規則',
-            reading: 'ちょうおんのるーる',
-            meaning: '日文長音（音便）拉長一拍的五大拼寫規則',
-            note: '⭐ 核心發音規則：\n① あ段＋あ（例：お母さん おかあさん）\n② い段＋い（例：お兄さん おにいさん）\n③ う段＋う（例：空気 くうき、空港 くうこう）\n④ え段＋い・え（例：お姉さん おねえさん、先生 せんせい）\n⑤ お段＋う・お（例：桃太郎 ももたろう、大阪 おおさか）'
-          },
-          {
-            id: 'l4_r2',
-            category: 'rule',
-            japaneseHtml: '<ruby>綺麗<rt>きれい</rt></ruby>',
-            plainJapanese: '綺麗',
-            reading: 'きれい',
-            meaning: '漂亮的、乾淨的',
-            note: '⚠️ 發音＋文法重點：「れ（え段）＋ い」屬於長音，字尾的「い」不單獨發音（唸 ki-re-e），並非い形容詞詞尾！因此文法上屬於「な形容詞」，修飾名詞要加「な」：綺麗な写真（漂亮的照片）。'
-          },
-          {
-            id: 'l4_r3a',
-            category: 'rule',
-            japaneseHtml: '<ruby>最低<rt>さいてい</rt></ruby>',
-            plainJapanese: '最低',
-            reading: 'さいてい',
-            meaning: '超差勁、最糟',
-            note: '常單獨用來罵人「太差勁了！最低！（さいてい！）」'
-          },
-          {
-            id: 'l4_r3b',
-            category: 'rule',
-            japaneseHtml: 'おいしい',
-            plainJapanese: 'おいしい',
-            reading: 'おいしい',
-            meaning: '好吃的',
-            note: '⭐ い形容詞：最標準禮貌的「好吃」（比 旨い 溫和）'
-          },
-          {
-            id: 'l4_r3c',
-            category: 'rule',
-            japaneseHtml: '<ruby>寂<rt>さび</rt></ruby>しい',
-            plainJapanese: '寂しい',
-            reading: 'さびしい',
-            meaning: '寂寞的、孤單的',
-            note: '⭐ い形容詞'
-          },
-          {
-            id: 'l4_r4a',
-            category: 'rule',
-            japaneseHtml: '<ruby>安<rt>やす</rt></ruby>い（<ruby>激安<rt>げきやす</rt></ruby>）',
-            plainJapanese: '安い',
-            reading: 'やすい',
-            meaning: '便宜的（激安＝超便宜）',
-            note: '🛒 購物形容詞：唐吉訶德招牌「激安（げきやす）」就是超便宜的意思！'
-          },
-          {
-            id: 'l4_r4b',
-            category: 'rule',
-            japaneseHtml: '<ruby>酸<rt>す</rt></ruby>っぱい',
-            plainJapanese: '酸っぱい',
-            reading: 'すっぱい',
-            meaning: '酸的',
-            note: '🍋 味覺い形容詞（中間有促音 っ）'
-          },
-          {
-            id: 'l4_r4c',
-            category: 'rule',
-            japaneseHtml: 'しょっぱい',
-            plainJapanese: 'しょっぱい',
-            reading: 'しょっぱい',
-            meaning: '鹹的',
-            note: '🧂 味覺い形容詞（拗音 しょ＋促音 っ）'
-          },
-          {
-            id: 'l4_r5',
-            category: 'rule',
-            japaneseHtml: '<ruby>月<rt>げつ</rt></ruby>・<ruby>火<rt>か</rt></ruby>・<ruby>水<rt>すい</rt></ruby>・<ruby>木<rt>もく</rt></ruby>・<ruby>金<rt>きん</rt></ruby>・<ruby>土<rt>ど</rt></ruby>・<ruby>日<rt>にち</rt></ruby><ruby>曜日<rt>ようび</rt></ruby>',
-            plainJapanese: '月曜日、火曜日、水曜日、木曜日、金曜日、土曜日、日曜日',
-            reading: 'げつようび、かようび、すいようび、もくようび、きんようび、どようび、にちようび',
-            meaning: '星期一 ～ 星期日（一週七天完整唸法）',
-            note: '📅 星期口訣：月(一)、火(二)、水(三)、木(四)、金(五)、土(六)、日(日) ＋ 曜日（ようび）。'
-          },
-          {
-            id: 'l4_r6a',
-            category: 'rule',
-            japaneseHtml: '<ruby>遠<rt>とお</rt></ruby>い',
-            plainJapanese: '遠い',
-            reading: 'とおい',
-            meaning: '很遠的',
-            note: '📏 距離い形容詞：特別注意「遠い（とおい）」是長音例外（お段＋お，不是とお＋う）。'
-          },
-          {
-            id: 'l4_r6b',
-            category: 'rule',
-            japaneseHtml: '<ruby>近<rt>ちか</rt></ruby>い',
-            plainJapanese: '近い',
-            reading: 'ちかい',
-            meaning: '很近的',
-            note: '📏 距離い形容詞（遠い 的相反詞）。'
-          }
+          { id: 'l4_r1', category: 'rule', japaneseHtml: '<ruby>長音<rt>ちょうおん</rt></ruby>のルール（5大規則）', plainJapanese: '長音のルール', reading: 'ちょうおんのるーる', meaning: 'あ・い・う段加本身；え段加い；お段加う', note: '點擊上方「📐 文法・顏色表」可查看五色完整公式圖卡與發音！' },
+          { id: 'l4_p1', category: 'phrase', japaneseHtml: '<ruby>今日<rt>きょう</rt></ruby>は<ruby>何曜日<rt>なんようび</rt></ruby>ですか → <ruby>木曜日<rt>もくようび</rt></ruby>です', plainJapanese: '今日は木曜日です', reading: 'きょうはもくようびです', meaning: '今天星期幾？→ 今天是星期四', note: '星期一～日順序：月・火・水・木・金・土・日曜日。' },
+          { id: 'l4_p2', category: 'phrase', japaneseHtml: 'いいですね ／ すみません ／ そうですね', plainJapanese: 'いいですね', reading: 'いいですね', meaning: '真不錯呢 ／ 不好意思 ／ 是啊（附和）', note: '日文對話中最常用的三大潤滑劑短句。' },
+          { id: 'l4_p3', category: 'phrase', japaneseHtml: '<ruby>逃<rt>に</rt></ruby>げて！ ／ <ruby>止<rt>と</rt></ruby>まれ！', plainJapanese: '逃げて', reading: 'にげて', meaning: '快逃！ ／ 停下來！', note: '緊急警告標語或動漫常見台詞。' },
+          { id: 'l4_v1', category: 'vocab', japaneseHtml: '<ruby>先生<rt>せんせい</rt></ruby> ／ <ruby>学生<rt>がくせい</rt></ruby>', plainJapanese: '先生', reading: 'せんせい', meaning: '老師（醫生、律師）／ 學生', note: '「先生」的「せい」是え段長音，い不單獨發音。' },
+          { id: 'l4_v2', category: 'vocab', japaneseHtml: 'お<ruby>兄<rt>にい</rt></ruby>さん ／ お<ruby>姉<rt>ねえ</rt></ruby>さん', plainJapanese: 'お姉さん', reading: 'おねえさん', meaning: '哥哥 ／ 姊姊', note: '「お姉さん」是え段＋え的少數例外。' },
+          { id: 'l4_v3', category: 'vocab', japaneseHtml: '<ruby>空気<rt>くうき</rt></ruby> ／ <ruby>空港<rt>くうこう</rt></ruby> ／ <ruby>桃太郎<rt>ももたろう</rt></ruby>', plainJapanese: '空港', reading: 'くうこう', meaning: '空氣 ／ 機場 ／ 桃太郎', note: '標準う段長音與お段長音範例。' },
+          { id: 'l4_v4', category: 'vocab', japaneseHtml: 'すし ／ <ruby>味噌汁<rt>みそしる</rt></ruby> ／ <ruby>屋台<rt>やたい</rt></ruby> ／ おやつ', plainJapanese: 'すし', reading: 'すし', meaning: '壽司 ／ 味噌湯 ／ 路邊攤 ／ 下午茶點心', note: '「すし」唸 su-shi，不可唸成「蘇西」。' },
+          { id: 'l4_v5', category: 'vocab', japaneseHtml: '<ruby>蓮華<rt>れんげ</rt></ruby> ／ スプーン', plainJapanese: '蓮華', reading: 'れんげ', meaning: '陶瓷中式大湯匙（拉麵湯匙）／ 西式金屬湯匙', note: '吃拉麵喝湯用「蓮華」，喝咖啡吃甜點用「スプーン」。' },
+          { id: 'l4_v6', category: 'vocab', japaneseHtml: '<ruby>散歩<rt>さんぽ</rt></ruby> ／ <ruby>自転車<rt>じてんしゃ</rt></ruby> ／ <ruby>傘<rt>かさ</rt></ruby>', plainJapanese: '自転車', reading: 'じてんしゃ', meaning: '散步 ／ 腳踏車 ／ 雨傘', note: '「散歩」中間為半濁音「ぽ」。' },
+          { id: 'l4_v7', category: 'vocab', japaneseHtml: '<ruby>切手<rt>きって</rt></ruby> ／ <ruby>手紙<rt>てがみ</rt></ruby> ／ <ruby>写真<rt>しゃしん</rt></ruby>', plainJapanese: '切手', reading: 'きって', meaning: '郵票 ／ 信件 ／ 照片', note: '⚠️ 日文的「手紙」是信件，不是衛生紙！' },
+          { id: 'l4_r2', category: 'rule', japaneseHtml: '<ruby>綺麗<rt>きれい</rt></ruby>な<ruby>写真<rt>しゃしん</rt></ruby>（な形容詞陷阱）', plainJapanese: '写真', reading: 'しゃしん', meaning: '漂亮的照片（「綺麗」是な形容詞！）', note: '「れ（え段）＋い」屬於長音規則，字尾「い」不單獨發音（唸 ki-re-e），並非い形容詞詞尾！修飾名詞必須加「な」。' }
         ]
       },
       {
         lessonId: 'lesson_5',
         lessonLabel: '第 5 堂 (12/28)',
-        lessonTitle: '平假名 な行～は・人稱代名詞・餐廳冷熱飲與「はい？」禮儀',
+        lessonTitle: '人稱代名詞、居酒屋生啤、冷熱飲與「はい？」文化禮儀',
         items: [
-          {
-            id: 'l5_p1',
-            category: 'phrase',
-            japaneseHtml: 'はい？（※<ruby>絶対<rt>ぜったい</rt></ruby>に「蛤？」はダメ！）',
-            plainJapanese: 'はい？',
-            reading: 'はい',
-            meaning: '是的？（沒聽清楚請對方再說一次時使用）',
-            note: '🚨 文化禁忌提醒：在日文裡「は？（ha?）」聽起來像挑釁罵人（「是三小？！」），千萬不能對日本人說「蛤？」！沒聽清楚時一定要有禮貌地把尾音上揚說「はい？」。'
-          },
-          {
-            id: 'l5_p2',
-            category: 'phrase',
-            japaneseHtml: 'なんて<ruby>言<rt>い</rt></ruby>うか',
-            plainJapanese: 'なんて言うか',
-            reading: 'なんていうか',
-            meaning: '該怎麼說呢……',
-            note: '思考措辭、一時想不到怎麼表達時的常用口頭禪（類似 えっと、あのね）。'
-          },
-          {
-            id: 'l5_p3',
-            category: 'phrase',
-            japaneseHtml: '<ruby>猫派<rt>ねこは</rt></ruby>ですか、<ruby>犬派<rt>いぬは</rt></ruby>ですか',
-            plainJapanese: '猫派ですか、犬派ですか',
-            reading: 'ねこはですか、いぬはですか',
-            meaning: '你是貓派還是狗派？',
-            note: '🐱🐶 聊天破冰超好用句型：「〜派（は）」表示喜好陣營。'
-          },
-          {
-            id: 'l5_p4',
-            category: 'phrase',
-            japaneseHtml: 'お<ruby>湯<rt>ゆ</rt></ruby>をください',
-            plainJapanese: 'お湯をください',
-            reading: 'おゆをください',
-            meaning: '請給我熱水（白開水）',
-            note: '☕ 日本餐廳預設多半給冰水，想喝熱水時就說「お湯（おゆ）をください」（助詞「を」唸作 o）。'
-          },
-          {
-            id: 'l5_p5',
-            category: 'phrase',
-            japaneseHtml: '<ruby>昨日<rt>きのう</rt></ruby>は<ruby>何曜日<rt>なんようび</rt></ruby>ですか',
-            plainJapanese: '昨日は何曜日ですか',
-            reading: 'きのうはなんようびですか',
-            meaning: '昨天是星期幾？',
-            note: '📅 時間問句練習（把「今日」換成「昨日」詢問昨天的星期）。'
-          },
-          {
-            id: 'l5_p6',
-            category: 'phrase',
-            japaneseHtml: 'これはおいしい',
-            plainJapanese: 'これはおいしい',
-            reading: 'これはおいしい',
-            meaning: '這個很好吃',
-            note: '助詞「は」練習：指著眼前的食物說「これ（這個）＋ は（wa）＋ おいしい」。'
-          },
-          {
-            id: 'l5_p7',
-            category: 'phrase',
-            japaneseHtml: '<ruby>今日<rt>きょう</rt></ruby>は<ruby>寒<rt>さむ</rt></ruby>い',
-            plainJapanese: '今日は寒い',
-            reading: 'きょうはさむい',
-            meaning: '今天好冷',
-            note: '❄️ 天氣い形容詞：「寒い（さむい）」指氣溫寒冷（與 暑い 相反）。'
-          },
-          {
-            id: 'l5_p8',
-            category: 'phrase',
-            japaneseHtml: '<ruby>今日<rt>きょう</rt></ruby>はいい<ruby>一日<rt>いちにち</rt></ruby>を<ruby>過<rt>す</rt></ruby>ごせる<ruby>様<rt>よう</rt></ruby>に<ruby>祈<rt>いの</rt></ruby>ります',
-            plainJapanese: '今日はいい一日を過ごせる様に祈ります',
-            reading: 'きょうはいいいちにちをすごせるようにいのります',
-            meaning: '祝你今天能度過美好的一天！',
-            note: '✨ 溫暖祝福語：「過ごす（すごす）」＝度過，「祈る（いのる）」＝祈禱、祝願。'
-          },
-          {
-            id: 'l5_p9',
-            category: 'phrase',
-            japaneseHtml: '<ruby>放<rt>はな</rt></ruby>して！',
-            plainJapanese: '放して！',
-            reading: 'はなして',
-            meaning: '放開我！',
-            note: '動詞「放す（はなす，放開）」的て形祈使句（注意與「話す 說話」同音不同漢字）。'
-          },
-          {
-            id: 'l5_v1',
-            category: 'vocab',
-            japaneseHtml: '<ruby>奈良<rt>なら</rt></ruby>',
-            plainJapanese: '奈良',
-            reading: 'なら',
-            meaning: '奈良（日本古都地名）',
-            note: '🦌 關西著名古都，以東大寺與可愛的奈良鹿聞名。'
-          },
-          {
-            id: 'l5_v2',
-            category: 'vocab',
-            japaneseHtml: '<ruby>隣<rt>となり</rt></ruby>のトトロ',
-            plainJapanese: '隣のトトロ',
-            reading: 'となりのととろ',
-            meaning: '龍貓（宮崎駿經典動畫）',
-            note: '🌿 「隣（となり）」＝隔壁、旁邊，助詞「の」連接兩個名詞（隔壁的龍貓）。'
-          },
-          {
-            id: 'l5_v3',
-            category: 'vocab',
-            japaneseHtml: '<ruby>生放送<rt>なまほうそう</rt></ruby>',
-            plainJapanese: '生放送',
-            reading: 'なまほうそう',
-            meaning: '直播、現場轉播',
-            note: '📺 「生（なま）」有新鮮、現場即時的意思，YouTube 或電視直播都叫「生放送」。'
-          },
-          {
-            id: 'l5_v4',
-            category: 'vocab',
-            japaneseHtml: '<ruby>生<rt>なま</rt></ruby>（<ruby>生<rt>なま</rt></ruby>ビール）',
-            plainJapanese: '生ビール',
-            reading: 'なまびーる',
-            meaning: '生啤酒（居酒屋點酒直接喊「生！」）',
-            note: '🍺 日本居酒屋文化：點生啤酒常直接簡稱「生（なま）一つ（來一杯生啤）！」。'
-          },
-          {
-            id: 'l5_v5',
-            category: 'vocab',
-            japaneseHtml: '<ruby>皆<rt>みな</rt></ruby>さん',
-            plainJapanese: '皆さん',
-            reading: 'みなさん',
-            meaning: '各位、大家',
-            note: '對現場所有人禮貌的統稱（開場白常用：皆さん、こんにちは）。'
-          },
-          {
-            id: 'l5_v6a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>主<rt>ぬし</rt></ruby>',
-            plainJapanese: '主',
-            reading: 'ぬし',
-            meaning: '主人、頭目',
-            note: '單字練習（ぬし）'
-          },
-          {
-            id: 'l5_v6b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>温<rt>ぬく</rt></ruby>もり',
-            plainJapanese: '温もり',
-            reading: 'ぬくもり',
-            meaning: '溫暖、暖意（體溫或人情味）',
-            note: '名詞，形容讓人心裡或身體覺得暖洋洋的感覺。'
-          },
-          {
-            id: 'l5_v6c',
-            category: 'vocab',
-            japaneseHtml: '<ruby>暖<rt>あたた</rt></ruby>かい<ruby>水<rt>みず</rt></ruby>',
-            plainJapanese: '暖かい水',
-            reading: 'あたたかいみず',
-            meaning: '溫水',
-            note: '形容水溫微暖（若要燙的熱開水則說「お湯 おゆ」）。'
-          },
-          {
-            id: 'l5_v7a',
-            category: 'vocab',
-            japaneseHtml: 'ホット',
-            plainJapanese: 'ホット',
-            reading: 'ほっと',
-            meaning: '熱飲（Hot）',
-            note: '☕ 咖啡廳點餐必備：熱咖啡說「ホットコーヒー」（注意有促音 っ）。'
-          },
-          {
-            id: 'l5_v7b',
-            category: 'vocab',
-            japaneseHtml: 'アイス',
-            plainJapanese: 'アイス',
-            reading: 'あいす',
-            meaning: '冰飲／冰淇淋（Ice）',
-            note: '🧊 咖啡廳點餐必備：冰咖啡說「アイスコーヒー」。'
-          },
-          {
-            id: 'l5_v7c',
-            category: 'vocab',
-            japaneseHtml: '<ruby>常温<rt>じょうおん</rt></ruby>',
-            plainJapanese: '常温',
-            reading: 'じょうおん',
-            meaning: '常溫（去冰／室溫）',
-            note: '日本超商或餐廳想喝不冰的飲料時可詢問「常温（じょうおん）」。'
-          },
-          {
-            id: 'l5_v8',
-            category: 'vocab',
-            japaneseHtml: '<ruby>箸<rt>はし</rt></ruby>',
-            plainJapanese: '箸',
-            reading: 'はし',
-            meaning: '筷子',
-            note: '🥢 用餐單字（加美化語常說 お箸 おはし）。'
-          },
-          {
-            id: 'l5_v9a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>眼鏡<rt>めがね</rt></ruby>',
-            plainJapanese: '眼鏡',
-            reading: 'めがね',
-            meaning: '眼鏡',
-            note: '👓 日本日常寫作「眼鏡（めがね）」或片假名「メガネ」（不寫「目鏡」喔！）。'
-          },
-          {
-            id: 'l5_v9b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>猫背<rt>ねこぜ</rt></ruby>',
-            plainJapanese: '猫背',
-            reading: 'ねこぜ',
-            meaning: '駝背',
-            note: '姿勢像貓咪拱起背一樣，注意「背」連濁唸作「ぜ」。'
-          },
-          {
-            id: 'l5_v9c',
-            category: 'vocab',
-            japaneseHtml: '<ruby>禰豆子<rt>ねずこ</rt></ruby>',
-            plainJapanese: '禰豆子',
-            reading: 'ねずこ',
-            meaning: '禰豆子（《鬼滅之刃》女主角）',
-            note: '🎋 ね行與濁音 ず 的動漫記憶法！'
-          },
-          {
-            id: 'l5_v10a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>古着<rt>ふるぎ</rt></ruby>',
-            plainJapanese: '古着',
-            reading: 'ふるぎ',
-            meaning: '二手衣、古著',
-            note: '👕 日本對二手服飾店的通稱（下北澤、高圓寺有很多古着店！）。'
-          },
-          {
-            id: 'l5_v10b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>蚤<rt>のみ</rt></ruby>の<ruby>市<rt>いち</rt></ruby>',
-            plainJapanese: '蚤の市',
-            reading: 'のみのいち',
-            meaning: '跳蚤市場（二手市集）',
-            note: '🎪 日本周末常見的創意與二手市集，中間用「の」連接。'
-          },
-          {
-            id: 'l5_v10c',
-            category: 'vocab',
-            japaneseHtml: '<ruby>暖簾<rt>のれん</rt></ruby>',
-            plainJapanese: '暖簾',
-            reading: 'のれん',
-            meaning: '門簾（日式店鋪布簾）',
-            note: '🏮 掛在拉麵店、居酒屋或錢湯門口的布簾，掛出來代表正在營業中。'
-          },
-          {
-            id: 'l5_v10d',
-            category: 'vocab',
-            japaneseHtml: '<ruby>飲<rt>の</rt></ruby>み<ruby>物<rt>もの</rt></ruby>',
-            plainJapanese: '飲み物',
-            reading: 'のみもの',
-            meaning: '飲料',
-            note: '🥤 「飲む（喝）」＋「物（東西）」＝飲料。'
-          },
-          {
-            id: 'l5_v11a',
-            category: 'vocab',
-            japaneseHtml: '<ruby>先輩<rt>せんぱい</rt></ruby>',
-            plainJapanese: '先輩',
-            reading: 'せんぱい',
-            meaning: '前輩、學長／學姊',
-            note: '🎓 學校或職場中比自己資深的人（注意是半濁音 ぱい）。'
-          },
-          {
-            id: 'l5_v11b',
-            category: 'vocab',
-            japaneseHtml: '<ruby>八<rt>はち</rt></ruby>',
-            plainJapanese: '八',
-            reading: 'はち',
-            meaning: '數字 8',
-            note: '🔢 數字單字（はち）。'
-          },
-          {
-            id: 'l5_r1',
-            category: 'rule',
-            japaneseHtml: '<ruby>私<rt>わたし</rt></ruby> ／ <ruby>僕<rt>ぼく</rt></ruby> ／ <ruby>俺<rt>おれ</rt></ruby>（第一人稱「我」）',
-            plainJapanese: '私、僕、俺',
-            reading: 'わたし、ぼく、おれ',
-            meaning: '第一人稱「我」的三種性別與場合區分',
-            note: '👤 ① 私（わたし）：女生日常通用；男生在正式、商務場合使用。\n② 僕（ぼく）：男生用，對長輩、長官或溫和禮貌場合使用。\n③ 俺（おれ）：男生用，僅限對熟人、好朋友或家人（較豪邁隨性）。'
-          },
-          {
-            id: 'l5_r2',
-            category: 'rule',
-            japaneseHtml: '<ruby>君<rt>きみ</rt></ruby> ／ あなた（第二人稱「你」）',
-            plainJapanese: '君、あなた',
-            reading: 'きみ、あなた',
-            meaning: '第二人稱「你」（日文實際對話中盡量少用）',
-            note: '⚠️ 文化提醒：「君（きみ）」多為長輩對晚輩或同儕使用；「あなた」在不知道對方名字時才用（或妻子稱呼老公「親愛的」）。平常直接叫「〇〇さん」最禮貌！'
-          },
-          {
-            id: 'l5_r3',
-            category: 'rule',
-            japaneseHtml: 'そうだ ／ そうですね ／ そうなんだ',
-            plainJapanese: 'そうだ、そうですね、そうなんだ',
-            reading: 'そうだ、そうですね、そうなんだ',
-            meaning: '是這樣 ／ 是啊（禮貌） ／ 原來是醬啊（口語恍然大悟）',
-            note: '💬 語尾變化：「です」是禮貌體，「だ」是常體（普通體，意思一樣但較口語）；加上「なんだ」變成「そうなんだ（原來是這樣啊！）」。'
-          },
-          {
-            id: 'l5_r4',
-            category: 'rule',
-            japaneseHtml: '<ruby>名詞<rt>めいし</rt></ruby> ＋ の ＋ <ruby>名詞<rt>めいし</rt></ruby>（助詞「の」）',
-            plainJapanese: '名詞の形容用法',
-            reading: 'めいしのめいし',
-            meaning: '助詞「の」連接兩個名詞（表示「……的……」）',
-            note: '🔗 文法公式：兩個名詞相連中間必加「の」（例：隣のトトロ＝隔壁的龍貓、蚤の市＝跳蚤市場、私の眼鏡＝我的眼鏡）。'
-          },
-          {
-            id: 'l5_r5a',
-            category: 'rule',
-            japaneseHtml: '<ruby>温<rt>ぬる</rt></ruby>い',
-            plainJapanese: '温い',
-            reading: 'ぬるい',
-            meaning: '微溫的、不冷不熱的（水或湯涼掉了）',
-            note: '⭐ い形容詞：通常指本來應該熱或冰的東西變溫溫的（例如熱湯變涼了）。'
-          },
-          {
-            id: 'l5_r5b',
-            category: 'rule',
-            japaneseHtml: '<ruby>残念<rt>ざんねん</rt></ruby>',
-            plainJapanese: '残念',
-            reading: 'ざんねん',
-            meaning: '可惜、遺憾',
-            note: '⭐ な形容詞（形容詞動詞）：聽到壞消息或沒趕上時常說「残念ですね（真可惜呢）」。'
-          },
-          {
-            id: 'l5_r5c',
-            category: 'rule',
-            japaneseHtml: '<ruby>恥<rt>は</rt></ruby>ずかしい',
-            plainJapanese: '恥ずかしい',
-            reading: 'はずかしい',
-            meaning: '害羞的、丟臉的、好糗',
-            note: '⭐ い形容詞：出糗或被誇獎感到害羞時使用。'
-          }
+          { id: 'l5_r1', category: 'rule', japaneseHtml: '不可對日本人說「は？（蛤？）」→ 要說「はい？」', plainJapanese: 'はい？', reading: 'はい', meaning: '沒聽清楚時禮貌反問「はい？（是的？）」', note: '🚨 文化禁忌：在台灣說「蛤？」，日文單喊「は？（ha?）」聽起來像挑釁罵人「是三小？！」，一定要尾音上揚說「はい？」。' },
+          { id: 'l5_p1', category: 'phrase', japaneseHtml: 'なんて<ruby>言<rt>い</rt></ruby>うか', plainJapanese: 'なんて言うか', reading: 'なんていうか', meaning: '該怎麼說呢……', note: '思考措辭時的常用口語緩衝詞。' },
+          { id: 'l5_p2', category: 'phrase', japaneseHtml: '<ruby>猫派<rt>ねこは</rt></ruby>ですか、<ruby>犬派<rt>いぬは</rt></ruby>ですか', plainJapanese: '猫派ですか、犬派ですか', reading: 'ねこはですか、いぬはですか', meaning: '你是貓派還是狗派？', note: '日本超常見的聊天破冰話題。' },
+          { id: 'l5_p3', category: 'phrase', japaneseHtml: 'お<ruby>湯<rt>ゆ</rt></ruby>をください', plainJapanese: 'お湯をください', reading: 'おゆをください', meaning: '請給我熱水（熱開水）', note: '日本餐廳預設給冰水，要熱開水要說「お湯（おゆ）」，助詞「を」唸 o。' },
+          { id: 'l5_p4', category: 'phrase', japaneseHtml: '<ruby>今日<rt>きょう</rt></ruby>は<ruby>寒<rt>さむ</rt></ruby>い ／ これはおいしい', plainJapanese: '今日は寒い', reading: 'きょうはさむい', meaning: '今天好冷 ／ 這個好好吃', note: '助詞「は」皆唸作 wa。' },
+          { id: 'l5_p5', category: 'phrase', japaneseHtml: '<ruby>今日<rt>きょう</rt></ruby>はいい<ruby>一日<rt>いちにち</rt></ruby>を<ruby>過<rt>す</rt></ruby>ごせる<ruby>様<rt>よう</rt></ruby>に<ruby>祈<rt>いの</rt></ruby>ります', plainJapanese: '今日はいい一日を過ごせる様に祈ります', reading: 'きょうはいいいちにちをすごせるようにいのります', meaning: '祝你今天能度過美好的一天', note: '溫暖誠懇的祝福語句。' },
+          { id: 'l5_p6', category: 'phrase', japaneseHtml: '<ruby>放<rt>はな</rt></ruby>して！', plainJapanese: '放して！', reading: 'はなして', meaning: '放開我！', note: '原形為「放す（はなす）」。' },
+          { id: 'l5_r2', category: 'rule', japaneseHtml: '<ruby>私<rt>わたし</rt></ruby> ／ <ruby>僕<rt>ぼく</rt></ruby> ／ <ruby>俺<rt>おれ</rt></ruby> ／ <ruby>君<rt>きみ</rt></ruby> ／ あなた', plainJapanese: '私', reading: 'わたし', meaning: '第一與第二人稱代名詞用法區分', note: '• 私（わたし）：男女通用、正式場合\n• 僕（ぼく）：男生用（對長輩、長官謙和）\n• 俺（おれ）：男生用（僅限熟人、家人）\n• 君（きみ）／ あなた：你（關係親近或歌詞常用，對長輩不可用）。' },
+          { id: 'l5_r3', category: 'rule', japaneseHtml: 'そうだ ／ そうですね ／ そうなんだ', plainJapanese: 'そうですね', reading: 'そうですね', meaning: '是啊（自言自語）／ 是呢（附和）／ 原來是這樣啊', note: '「そうだ」＝「そうです」的常體；「そうなんだ」帶有恍然大悟、理解對方說明的語氣。' },
+          { id: 'l5_v1', category: 'vocab', japaneseHtml: '<ruby>奈良<rt>なら</rt></ruby> ／ <ruby>隣<rt>となり</rt></ruby>のトトロ', plainJapanese: '隣のトトロ', reading: 'となりのととろ', meaning: '奈良 ／ 龍貓（豆豆龍）', note: '「隣（となり）」＝隔壁、鄰居。' },
+          { id: 'l5_v2', category: 'vocab', japaneseHtml: '<ruby>生<rt>なま</rt></ruby>（<ruby>生<rt>なま</rt></ruby>ビール） ／ <ruby>生放送<rt>なまほうそう</rt></ruby>', plainJapanese: '生ビール', reading: 'なまびーる', meaning: '生啤酒（居酒屋單喊「生」即可）／ 現場直播', note: '「生（なま）」有新鮮、未加工、現場即時的意思。' },
+          { id: 'l5_v3', category: 'vocab', japaneseHtml: 'ホット ／ アイス ／ <ruby>常温<rt>じょうおん</rt></ruby>', plainJapanese: 'アイス', reading: 'あいす', meaning: '熱飲 ／ 冰飲 ／ 常溫', note: '日本咖啡廳點飲料必問溫度：「ホットですか、アイスですか」。' },
+          { id: 'l5_v4', category: 'vocab', japaneseHtml: '<ruby>箸<rt>はし</rt></ruby> ／ <ruby>眼鏡<rt>めがね</rt></ruby> ／ <ruby>猫背<rt>ねこぜ</rt></ruby>', plainJapanese: '箸', reading: 'はし', meaning: '筷子 ／ 眼鏡（日本少用漢字）／ 駝背', note: '「眼鏡（めがね）」平時多寫片假名「メガネ」。' },
+          { id: 'l5_v5', category: 'vocab', japaneseHtml: '<ruby>古着<rt>ふるぎ</rt></ruby> ／ <ruby>蚤<rt>のみ</rt></ruby>の<ruby>市<rt>いち</rt></ruby> ／ <ruby>暖簾<rt>のれん</rt></ruby>', plainJapanese: '暖簾', reading: 'のれん', meaning: '二手衣（古著）／ 跳蚤市場 ／ 門簾', note: '助詞「の」連接「名詞＋の＋名詞」。' },
+          { id: 'l5_v6', category: 'vocab', japaneseHtml: '<ruby>先輩<rt>せんぱい</rt></ruby> ／ <ruby>皆<rt>みな</rt></ruby>さん ／ <ruby>飲<rt>の</rt></ruby>み<ruby>物<rt>もの</rt></ruby>', plainJapanese: '先輩', reading: 'せんぱい', meaning: '前輩（學長姐）／ 各位 ／ 飲料', note: '「皆さん」用於稱呼大家、各位。' },
+          { id: 'l5_v7', category: 'vocab', japaneseHtml: '<ruby>温い<rt>ぬるい</rt></ruby> ／ <ruby>残念<rt>ざんねん</rt></ruby> ／ <ruby>恥<rt>は</rt></ruby>ずかしい', plainJapanese: '残念', reading: 'ざんねん', meaning: '微溫的（不夠熱）／ 可惜、遺憾 ／ 害羞、丟臉', note: '「残念（ざんねん）」是な形容詞。' }
         ]
       },
       {
         lessonId: 'lesson_6',
         lessonLabel: '第 6 堂 (12/31)',
-        lessonTitle: '名曲《涙そうそう》歌詞精讀・顏色・形容詞て形與職場禮儀',
+        lessonTitle: '《涙そうそう》歌詞精選、顏色、い形容詞て形與職場問候',
         items: [
+          { id: 'l6_c1', category: 'color', japaneseHtml: '<ruby>黄色<rt>きいろ</rt></ruby> ／ <ruby>黄色い<rt>きいろい</rt></ruby>', plainJapanese: '黄色', reading: 'きいろ', meaning: '黃色（名詞／い形容詞）', note: '修飾名詞可說「黄色い花」或「黄色の花」。' },
+          { id: 'l6_r1', category: 'rule', japaneseHtml: '<ruby>安い<rt>やすい</rt></ruby>、おいしい → <ruby>安くて<rt>やすくて</rt></ruby>、おいしい', plainJapanese: '安くて、おいしい', reading: 'やすくて、おいしい', meaning: 'い形容詞「て形」連接法：去「い」＋「くて」', note: '兩個い形容詞連用表「又便宜又好吃」；歌詞「さびしくて、恋しくて」也是同樣變化！' },
+          { id: 'l6_r2', category: 'rule', japaneseHtml: '10:00<span class="text-coralJp">から</span> 11:30<span class="text-coralJp">まで</span>', plainJapanese: 'から〜まで', reading: 'じゅうじからじゅういちじはんまで', meaning: '從 10 點到 11 點半（から＝起點、まで＝終點）', note: '10時＝じゅうじ、11時半＝じゅういちじはん。' },
+          { id: 'l6_r3', category: 'rule', japaneseHtml: '<ruby>一番星<rt>いちばんぼし</rt></ruby>（連濁音） ／ <ruby>雨<rt>あめ</rt></ruby> vs <ruby>飴<rt>あめ</rt></ruby>', plainJapanese: '一番星', reading: 'いちばんぼし', meaning: '第一顆星星（連濁音）／ 下雨 vs 糖果（高低音）', note: '「星（ほし）」接在「一番」後清音 ほ 濁化成 ぼ；「雨」音調先高後低，「飴」先低後高。' },
+          { id: 'l6_r4', category: 'rule', japaneseHtml: '🚨 在日本買衣服不可單講「L號」（音似 エロ＝色情）', plainJapanese: 'Lサイズ', reading: 'えるさいず', meaning: '買大尺碼要說「エルサイズ（L size）」', note: '日文「エロ（ero）」是色情之意（如 エロゲーム、エロサイト、エロ小説），切勿單喊「L號」！' },
+          { id: 'l6_p1', category: 'phrase', japaneseHtml: 'お<ruby>世話<rt>せわ</rt></ruby>になります ／ いつもお<ruby>世話<rt>せわ</rt></ruby>になっております', plainJapanese: 'お世話になります', reading: 'おせわになります', meaning: '請多關照（剛認識）／ 平時承蒙您一直以來的照顧', note: '日本職場與商務往來最核心的兩句寒暄語。' },
+          { id: 'l6_p2', category: 'phrase', japaneseHtml: '<ruby>私<rt>わたし</rt></ruby><span class="text-coralJp">も</span>（<ruby>台湾人<rt>たいわんじん</rt></ruby>／<ruby>学生<rt>がくせい</rt></ruby>です）', plainJapanese: '私も', reading: 'わたしも', meaning: '我也是（台灣人／學生）', note: '助詞「も」表示「也、都」，句尾「よ」則帶有告知對方的語氣。' },
+          { id: 'l6_p3', category: 'phrase', japaneseHtml: '<ruby>明日<rt>あした</rt></ruby>はきっと<ruby>晴天<rt>せいてん</rt></ruby> ／ <ruby>人<rt>ひと</rt></ruby>いっぱい', plainJapanese: 'きっと', reading: 'きっと', meaning: '明天一定會是晴天 ／ 人很多（滿滿的人）', note: '「きっと」＝一定；「いっぱい」＝多、滿。' },
+          { id: 'l6_v1', category: 'vocab', japaneseHtml: '<ruby>古い<rt>ふるい</rt></ruby> ／ アルバム ／ めくり ／ つぶやいた', plainJapanese: '古い', reading: 'ふるい', meaning: '舊的 ／ 相簿 ／ 翻閱 ／ 輕聲低語（原形：つぶやく）', note: '《涙そうそう》第一句歌詞核心單字。' },
+          { id: 'l6_v2', category: 'vocab', japaneseHtml: 'いつも ／ <ruby>胸<rt>むね</rt></ruby> ／ <ruby>中<rt>なか</rt></ruby> ／ <ruby>励<rt>はげ</rt></ruby>まして', plainJapanese: 'いつも', reading: 'いつも', meaning: '總是 ／ 胸部（內心）／ 中間 ／ 鼓勵（原形：励ます）', note: '《涙そうそう》第二句歌詞核心單字。' },
+          { id: 'l6_v3', category: 'vocab', japaneseHtml: '<ruby>晴れ渡る<rt>はれわたる</rt></ruby> ／ <ruby>曇り<rt>くもり</rt></ruby> ／ <ruby>雪<rt>ゆき</rt></ruby> ／ <ruby>日<rt>ひ</rt></ruby>', plainJapanese: '晴れ渡る', reading: 'はれわたる', meaning: '晴空萬里 ／ 陰天 ／ 雪 ／ 日子', note: '天氣與日子相關詞彙。' },
+          { id: 'l6_v4', category: 'vocab', japaneseHtml: '<ruby>客<rt>きゃく</rt></ruby> ／ <ruby>笑顔<rt>えがお</rt></ruby> ／ <ruby>場所<rt>ばしょ</rt></ruby>', plainJapanese: '笑顔', reading: 'えがお', meaning: '客人 ／ 笑容 ／ 場所（地方）', note: '「笑顔」讀作「えがお」。' },
+          { id: 'l6_v5', category: 'vocab', japaneseHtml: '<ruby>想い出<rt>おもいで</rt></ruby> ／ <ruby>褪<rt>あ</rt></ruby>せる ／ <ruby>面影<rt>おもかげ</rt></ruby> ／ <ruby>涙<rt>なみだ</rt></ruby>', plainJapanese: '想い出', reading: 'おもいで', meaning: '回憶 ／ 褪色 ／ 身影（容貌）／ 眼淚', note: '歌名《涙そうそう》中的「涙」為沖繩方言讀作「なだ」。' },
+          { id: 'l6_v6', category: 'vocab', japaneseHtml: '<ruby>遠く<rt>とおく</rt></ruby> ／ <ruby>近く<rt>ちかく</rt></ruby> ／ <ruby>探<rt>さが</rt></ruby>す ／ <ruby>蘇<rt>よみがえ</rt></ruby>る ／ <ruby>起<rt>お</rt></ruby>きる', plainJapanese: '遠く', reading: 'とおく', meaning: '遠方 ／ 附近 ／ 尋找 ／ 甦醒（記憶重現）／ 起床', note: '「蘇る」多指失去意識後醒來或記憶重現；日常起床用「起きる」。' },
+          { id: 'l6_v7', category: 'vocab', japaneseHtml: '<ruby>星<rt>ほし</rt></ruby> ／ <ruby>祈<rt>いの</rt></ruby>る ／ <ruby>癖<rt>くせ</rt></ruby>に<ruby>成<rt>な</rt></ruby>る ／ それ', plainJapanese: '星', reading: 'ほし', meaning: '星星 ／ 祈禱 ／ 養成習慣（上癮）／ 那個', note: '例：コーヒーに癖になる（喝咖啡喝上癮）。' },
+          { id: 'l6_v8', category: 'vocab', japaneseHtml: '<ruby>夕暮<rt>ゆうぐ</rt></ruby>れ ／ <ruby>見上<rt>みあ</rt></ruby>げる ／ <ruby>空<rt>そら</rt></ruby>', plainJapanese: '夕暮れ', reading: 'ゆうぐれ', meaning: '黃昏 ／ 仰望 ／ 天空', note: '傍晚仰望天空的優美詞彙。' },
+          { id: 'l6_v9', category: 'vocab', japaneseHtml: '<ruby>悲<rt>かな</rt></ruby>しみに ／ <ruby>喜<rt>よろこ</rt></ruby>びに ／ <ruby>見<rt>み</rt></ruby>える ／ <ruby>会<rt>あ</rt></ruby>える', plainJapanese: '見える', reading: 'みえる', meaning: '傷悲 ／ 喜悅 ／ 看得見 ／ 能夠相見', note: '「いつか」＝總有一天；「いつ」＝什麼時候。' },
+          { id: 'l6_v10', category: 'vocab', japaneseHtml: '<ruby>生<rt>い</rt></ruby>きてゆく ／ さびしい ／ <ruby>恋<rt>こい</rt></ruby>しい ／ <ruby>面白<rt>おもしろ</rt></ruby>い', plainJapanese: '恋しい', reading: 'こいしい', meaning: '活下去 ／ 寂寞 ／ 思念（戀慕）／ 搞笑、很有意思', note: '「さびしい」亦可唸作「さみしい」。' }
+        ]
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 繪本閱讀風情境短文資料庫 (CONTEXTUAL_STORIES) - 8 大生活與歌曲情境（含詞組跟讀與文法解析）
+     * ============================================================================
+     */
+    const CONTEXTUAL_STORIES = [
+      {
+        id: 'story_1',
+        tabLabel: '👋 1. 初次見面自我介紹',
+        titleJp: 'はじめまして、<ruby>雷<rt>らい</rt></ruby>と<ruby>申<rt>もう</rt></ruby>します',
+        subtitle: '結合第 1、2 堂自我介紹與國籍問候語',
+        usedWords: ['雷と申します', '台湾人', 'よろしくお願いします', 'お元気ですか'],
+        tip: '💡 重點提示：自我介紹時助詞「は」唸作 wa；初次見面結尾加上「よろしくお願いします」最有禮貌！',
+        sentences: [
           {
-            id: 'l6_p1',
-            category: 'phrase',
-            japaneseHtml: 'お<ruby>世話<rt>せわ</rt></ruby>になります（<ruby>初<rt>はじ</rt></ruby>めて）',
-            plainJapanese: 'お世話になります',
-            reading: 'おせわになります',
-            meaning: '今後請多關照（剛認識、初次合作、入職或開學時）',
-            note: '🤝 職場與生活禮儀：用於未來即將受到對方照顧的場合（例如剛進新公司、剛認識新客戶）。'
+            tag: '第 1 句｜問候',
+            kanjiText: 'こんにちは。私は雷と申します。',
+            chunks: ['こんにちは', 'わたしは', 'らいと', 'もうします'],
+            romaji: 'ko-n-ni-chi-wa / wa-ta-shi wa / ra-i to / mo-u-shi-ma-su',
+            zh: '你好。我姓雷（鄙姓雷）。',
+            pronounceTip: '「こんにちは」與「私は」的「は」都作為助詞使用，一律唸作 wa（わ）。',
+            grammarTip: '「〜と申します」是自我介紹時使用的謙讓語，比「〜です」更加正式有禮貌。'
           },
           {
-            id: 'l6_p2',
-            category: 'phrase',
-            japaneseHtml: 'いつもお<ruby>世話<rt>せわ</rt></ruby>になっております',
-            plainJapanese: 'いつもお世話になっております',
-            reading: 'いつもおせわになっております',
-            meaning: '平時承蒙您一直以來的關照（日常問候）',
-            note: '🤝 職場黃金開場白：已經認識的客戶、同事或商業電話／Email 開頭必用！'
+            tag: '第 2 句｜國籍',
+            kanjiText: '台湾人です。お元気ですか？',
+            chunks: ['たいわんじんです', 'おげんきですか'],
+            romaji: 'ta-i-wa-n-ji-n de-su / o-ge-n-ki de-su ka',
+            zh: '我是台灣人。你好嗎？',
+            pronounceTip: '「台湾人」的「人」接在國名後面讀作濁音「じん（jin）」。',
+            grammarTip: '名詞＋「です」為禮貌肯定句；句尾加上「か」即成為疑問句。'
           },
           {
-            id: 'l6_p3',
-            category: 'phrase',
-            japaneseHtml: '10:00から 11:30まで',
-            plainJapanese: '10:00から 11:30まで',
-            reading: 'じゅうじから じゅういちじはんまで',
-            meaning: '從 10 點到 11 點半（から＝起點、まで＝終點）',
-            note: '⏱️ 時間起訖句型：「から」表示「從……（起點）」，「まで」表示「到……（終點）」。'
+            tag: '第 3 句｜寒暄結尾',
+            kanjiText: '今日はいい天気ですね。どうぞよろしくお願いします。',
+            chunks: ['きょうは', 'いいてんきですね', 'どうぞ', 'よろしく', 'おねがいします'],
+            romaji: 'kyo-u wa / i-i te-n-ki de-su ne / do-u-zo / yo-ro-shi-ku / o-ne-ga-i-shi-ma-su',
+            zh: '今天天氣真好呢。請多多指教。',
+            pronounceTip: '「どうぞ」開頭是濁音「ど（do）」，後面有長音「う」拉長一拍。',
+            grammarTip: '句尾「ですね」用來向對方確認彼此都有同感（～呢）。'
+          }
+        ]
+      },
+      {
+        id: 'story_2',
+        tabLabel: '🍜 2. 拉麵屋台點餐',
+        titleJp: '<ruby>屋台<rt>やたい</rt></ruby><span class="pt-red">で</span>ラーメン<span class="pt-red">を</span><ruby>食<rt>た</rt></ruby>べます',
+        subtitle: '結合第 1、3、4 堂美食湯底、餃子與點餐用語',
+        usedWords: ['一生懸命営業中', '豚骨', '餃子', 'お願いします', '蓮華'],
+        tip: '💡 重點提示：點餐時說「〜をお願いします」；拉麵店附的陶瓷大湯匙叫做「蓮華（れんげ）」喔！',
+        sentences: [
+          {
+            tag: '第 1 句｜點餐',
+            kanjiText: 'すみません！豚骨ラーメンと餃子をお願いします。',
+            chunks: ['すみません', 'とんこつらーめんと', 'ぎょうざを', 'おねがいします'],
+            romaji: 'su-mi-ma-se-n / to-n-ko-tsu ra-a-me-n to / gyo-u-za o / o-ne-ga-i-shi-ma-su',
+            zh: '不好意思！我要點豚骨拉麵和餃子。',
+            pronounceTip: '「餃子（ぎょうざ）」是濁音「ぎょ」加上長音「う」，不要唸成清音。',
+            grammarTip: '名詞＋「と」＋名詞表示「和、與」；「〜をお願いします」是餐廳點餐萬用句。'
           },
           {
-            id: 'l6_p4',
-            category: 'phrase',
-            japaneseHtml: '<ruby>明日<rt>あした</rt></ruby>はきっと<ruby>晴天<rt>せいてん</rt></ruby>',
-            plainJapanese: '明日はきっと晴天',
-            reading: 'あしたはきっとせいてん',
-            meaning: '明天一定是大晴天！（きっと＝一定、必定）',
-            note: '☀️ 「きっと」表示說話者很有信心的推測「一定……」。'
+            tag: '第 2 句｜開動品嚐',
+            kanjiText: 'いただきます！うわ、おいしい！この味噌汁も旨いです。',
+            chunks: ['いただきます', 'おいしい', 'このみそしるも', 'うまいです'],
+            romaji: 'i-ta-da-ki-ma-su / o-i-shi-i / ko-no mi-so-shi-ru mo / u-ma-i de-su',
+            zh: '我開動囉！哇，好好吃！這碗味噌湯也很美味。',
+            pronounceTip: '「おいしい」比「旨い（うまい）」更溫和禮貌，男女皆通用。',
+            grammarTip: '助詞「も」表示「也、連～也」，取代原本的「は」或「が」。'
+          }
+        ]
+      },
+      {
+        id: 'story_3',
+        tabLabel: '🦀 3. 聊最愛的日本料理',
+        titleJp: '<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>蟹<rt>かに</rt></ruby><span class="pt-red">が</span><ruby>好<rt>す</rt></ruby>きです',
+        subtitle: '結合第 3 堂「〜は〜が好きです」與海鮮炸物單字',
+        usedWords: ['何が好きですか', '蟹が好きです', '海老フライ', '豚カツ', '定番'],
+        tip: '💡 重點提示：表示「喜歡某物」時，對象後面用助詞「が」連接「好きです」。',
+        sentences: [
+          {
+            tag: '第 1 句｜詢問喜好',
+            kanjiText: '日本の海の幸で、何が好きですか？',
+            chunks: ['にほんの', 'うみのさちで', 'なにが', 'すきですか'],
+            romaji: 'ni-ho-n no / u-mi no sa-chi de / na-ni ga / su-ki de-su ka',
+            zh: '在日本的海鮮當中，你喜歡什麼呢？',
+            pronounceTip: '「好き（すき）」的「す」輕輕帶過，重音落在「き」上。',
+            grammarTip: '「〜が 好きですか」用來詢問對方喜歡什麼事物。'
           },
           {
-            id: 'l6_p5',
-            category: 'phrase',
-            japaneseHtml: 'コーヒーに<ruby>癖<rt>くせ</rt></ruby>に<ruby>成<rt>な</rt></ruby>る',
-            plainJapanese: '癖になる',
-            reading: 'くせになる',
-            meaning: '喝咖啡上癮了／讓人成癮、欲罷不能',
-            note: '☕ 「癖になる（くせになる）」指養成習慣、好吃或好玩到讓人上癮！'
+            tag: '第 2 句｜回答喜好',
+            kanjiText: '私は蟹と刺身が好きです。',
+            chunks: ['わたしは', 'かにと', 'さしみが', 'すきです'],
+            romaji: 'wa-ta-shi wa / ka-ni to / sa-shi-mi ga / su-ki de-su',
+            zh: '我喜歡螃蟹和生魚片。',
+            pronounceTip: '「刺身（さしみ）」三個音節平均清晰唸出即可。',
+            grammarTip: '［人］は［對象］が好きです：「は」標示大主語，「が」標示喜歡的對象。'
           },
           {
-            id: 'l6_p6',
-            category: 'phrase',
-            japaneseHtml: '<ruby>安<rt>やす</rt></ruby>くて、おいしい',
-            plainJapanese: '安くて、おいしい',
-            reading: 'やすくて、おいしい',
-            meaning: '又便宜又好吃（い形容詞 て形連接）',
-            note: '🍜 文法重點：兩個い形容詞連接時，第一個形容詞要去「い」加「くて」（安い → 安くて）。'
+            tag: '第 3 句｜形容詞連接',
+            kanjiText: '海老フライと豚カツも定番ですね。安くて、おいしいです！',
+            chunks: ['えびふらいと', 'とんかつも', 'ていばんですね', 'やすくて', 'おいしいです'],
+            romaji: 'e-bi-fu-ra-i to / to-n-ka-tsu mo / te-i-ba-n de-su ne / ya-su-ku-te / o-i-shi-i de-su',
+            zh: '炸蝦和日式炸豬排也是經典招牌呢。又便宜又好吃！',
+            pronounceTip: '「定番（ていばん）」的「てい」是え段長音，拉長兩拍。',
+            grammarTip: 'い形容詞「安い」去「い」加「くて」變成「安くて」，連接下一個形容詞表「又便宜又好吃」。'
+          }
+        ]
+      },
+      {
+        id: 'story_4',
+        tabLabel: '🍰 4. 下午茶與甜點時光',
+        titleJp: 'おやつ<span class="pt-red">の</span><ruby>時間<rt>じかん</rt></ruby>です',
+        subtitle: '結合第 1、3、4 堂甜點飲品與味覺形容詞',
+        usedWords: ['抹茶ラテ', '苺大福', '鯛焼き', '酸っぱい', 'コーヒー'],
+        tip: '💡 重點提示：下午茶點心叫「おやつ」；抹茶拿鐵的「抹茶（まっちゃ）」中間有一個促音停頓！',
+        sentences: [
+          {
+            tag: '第 1 句｜點心介紹',
+            kanjiText: '今日のおやつは苺大福と鯛焼きです。',
+            chunks: ['きょうの', 'おやつは', 'いちごだいふくと', 'たいやきです'],
+            romaji: 'kyo-u no / o-ya-tsu wa / i-chi-go da-i-fu-ku to / ta-i-ya-ki de-su',
+            zh: '今天的下午茶點心是草莓大福和鯛魚燒。',
+            pronounceTip: '「今日（きょう）」是拗音「きょ」＋長音「う」，不要唸成三拍。',
+            grammarTip: '名詞＋「の」＋名詞：「今日のおやつ」表示「今天的點心」。'
           },
           {
-            id: 'l6_c1',
-            category: 'color',
-            japaneseHtml: '<ruby>黄色<rt>きいろ</rt></ruby>（<ruby>黄色<rt>きいろ</rt></ruby>い）',
-            plainJapanese: '黄色',
-            reading: 'きいろ',
-            meaning: '黃色（名詞為 黄色，形容詞為 黄色い）',
-            note: '🎨 顏色分類（筆記 ③）：和之前學的「赤・赤い（紅）」、「青・青い（藍）」一樣，加「い」可當形容詞（例：黄色い星＝黃色的星星）。'
+            tag: '第 2 句｜味覺感想',
+            kanjiText: 'いちごは少し酸っぱいですが、抹茶ラテと一緒に飲むと最高です！',
+            chunks: ['いちごは', 'すこし', 'すっぱいですが', 'まっちゃらてと', 'いっしょにのむと', 'さいこうです'],
+            romaji: 'i-chi-go wa / su-ko-shi / su-ppa-i de-su ga / ma-tcha-ra-te to / i-ssho ni no-mu to / sa-i-ko-u de-su',
+            zh: '草莓雖然有點酸酸的，但搭配抹茶拿鐵一起享用最棒了！',
+            pronounceTip: '「酸っぱい（すっぱい）」與「抹茶（まっちゃ）」都有促音「っ」，需停頓一拍再送出後面的音。',
+            grammarTip: '「〜ですが」放在句中表示「雖然～，但是……」的轉折語氣。'
+          }
+        ]
+      },
+      {
+        id: 'story_5',
+        tabLabel: '🏨 5. 飯店入住與寄明信片',
+        titleJp: '<ruby>部屋番号<rt>へやばんごう</rt></ruby><span class="pt-red">と</span><ruby>郵便局<rt>ゆうびんきょく</rt></ruby>',
+        subtitle: '結合第 1、2、3、4 堂數字音變、房號與郵寄單字',
+        usedWords: ['部屋番号', '三百', '六百', '郵便局', '切手', '手紙'],
+        tip: '💡 重點提示：300 是「さんびゃく」、600 是「ろっぴゃく」；日文的「手紙（てがみ）」是信件的意思！',
+        sentences: [
+          {
+            tag: '第 1 句｜報房號',
+            kanjiText: 'すみません、私の部屋番号は三百五号室です。',
+            chunks: ['すみません', 'わたしの', 'へやばんごうは', 'さんびゃくごごうしつです'],
+            romaji: 'su-mi-ma-se-n / wa-ta-shi no / he-ya-ba-n-go-u wa / sa-n-bya-ku-go-go-u-shi-tsu de-su',
+            zh: '不好意思，我的房號是 305 號房。',
+            pronounceTip: '⭐ 必考音變：300 的「百」受前面撥音「ん」影響，濁化成「さんびゃく（san-byaku）」。',
+            grammarTip: '「部屋（へや）」＋「番号（ばんごう）」＝房號。'
           },
           {
-            id: 'l6_v1',
-            category: 'vocab',
-            japaneseHtml: '<ruby>古<rt>ふる</rt></ruby>い',
-            plainJapanese: '古い',
-            reading: 'ふるい',
-            meaning: '舊的、古老的',
-            note: '① 歌詞單字：い形容詞（相反詞為 新しい あたらしい）。'
+            tag: '第 2 句｜郵局寄信',
+            kanjiText: '駅の近くの郵便局で、六百円の切手を買って手紙を出します。',
+            chunks: ['えきの', 'ちかくの', 'ゆうびんきょくで', 'ろっぴゃくえんの', 'きってをかって', 'てがみをだします'],
+            romaji: 'e-ki no / chi-ka-ku no / yu-u-bi-n-kyo-ku de / ro-ppya-ku-e-n no / ki-tte o ka-tte / te-ga-mi o da-shi-ma-su',
+            zh: '在車站附近的郵局買了 600 日圓的郵票寄信。',
+            pronounceTip: '⭐ 必考音變：600 發生促音＋半濁音化，唸作「ろっぴゃく（ro-ppyaku）」。',
+            grammarTip: '場所＋助詞「で」表示動作發生的地點（在郵局買郵票）。'
+          }
+        ]
+      },
+      {
+        id: 'story_6',
+        tabLabel: '📷 6. 大阪上野散步日記',
+        titleJp: '<ruby>大阪<rt>おおさか</rt></ruby><span class="pt-red">で</span><ruby>綺麗<rt>きれい</rt></ruby>な<ruby>写真<rt>しゃしん</rt></ruby>',
+        subtitle: '結合第 2、4 堂地點、天氣、な形容詞與道別語',
+        usedWords: ['木曜日', '大阪', '散歩', '綺麗な写真', 'また明日'],
+        tip: '💡 重點提示：「綺麗（きれい）」是な形容詞，接名詞時一定要加上「な」（綺麗な写真）！',
+        sentences: [
+          {
+            tag: '第 1 句｜星期與地點',
+            kanjiText: '今日は木曜日です。大阪で自転車に乗って散歩しました。',
+            chunks: ['きょうは', 'もくようびです', 'おおさかで', 'じてんしゃにのって', 'さんぽしました'],
+            romaji: 'kyo-u wa / mo-ku-yo-u-bi de-su / o-o-sa-ka de / ji-te-n-sha ni no-tte / sa-n-po shi-ma-shi-ta',
+            zh: '今天是星期四。我在大阪騎著腳踏車散步了。',
+            pronounceTip: '「大阪（おおさか）」開頭是長音例外（お段＋お），「散歩（さんぽ）」中間是半濁音 ぽ。',
+            grammarTip: '星期問答：今日は何曜日ですか？ → 今日は木曜日です。'
           },
           {
-            id: 'l6_v2',
-            category: 'vocab',
-            japaneseHtml: 'アルバム',
-            plainJapanese: 'アルバム',
-            reading: 'あるばむ',
-            meaning: '相簿（也指音樂專輯）',
-            note: '② 歌詞單字：源自英文 Album（古いアルバム＝舊相簿）。'
+            tag: '第 2 句｜な形容詞修飾',
+            kanjiText: '綺麗な写真をたくさん撮りました。いいですね！では、また明日！',
+            chunks: ['きれいな', 'しゃしんを', 'たくさんとりました', 'いいですね', 'またあした'],
+            romaji: 'ki-re-i na / sha-shi-n o / ta-ku-sa-n to-ri-ma-shi-ta / i-i de-su ne / ma-ta a-shi-ta',
+            zh: '拍了好多漂亮的照片。真不錯呢！那麼，明天見！',
+            pronounceTip: '「綺麗（きれい）」的「れい」是え段長音，字尾的「い」不單獨發音（唸 ki-re-e）。',
+            grammarTip: '「綺麗」雖然字尾有「い」，但屬於 な形容詞，修飾名詞「写真」時必須加「な」！'
+          }
+        ]
+      },
+      {
+        id: 'story_7',
+        tabLabel: '🍺 7. 居酒屋與「はい？」文化',
+        titleJp: '<ruby>居酒屋<rt>いざかや</rt></ruby><span class="pt-red">で</span>「はい？」<span class="pt-red">と</span><ruby>言<rt>い</rt></ruby>います',
+        subtitle: '第 5 堂 (12/28) 趣味小劇場：不可說「蛤？」、生啤酒與龍貓聊天',
+        usedWords: ['寒い', '暖簾', '生ビール', 'お湯をください', '先輩', 'はい？', '隣のトトロ'],
+        tip: '💡 文化提醒：在台灣習慣聽不清楚時說「蛤？」，但在日本說「は？」聽起來像挑釁罵人（「是三小？！」），一定要改說禮貌的「はい？」喔！',
+        sentences: [
+          {
+            tag: '第 1 句｜走進居酒屋',
+            kanjiText: '今日は寒いですね。先輩と暖簾をくぐって居酒屋に入りました。',
+            chunks: ['きょうは', 'さむいですね', 'せんぱいと', 'のれんをくぐって', 'いざかやにはいりました'],
+            romaji: 'kyo-u wa / sa-mu-i de-su ne / se-n-pa-i to / no-re-n o ku-gu-tte / i-za-ka-ya ni ha-i-ri-ma-shi-ta',
+            zh: '今天好冷呢。我和前輩掀開門簾走進了居酒屋。',
+            pronounceTip: '「先輩（せんぱい）」中間是半濁音「ぱ（pa）」，「暖簾」讀作「のれん」。',
+            grammarTip: '人＋助詞「と」＋動詞：表示「和某人一起做某事」。'
           },
           {
-            id: 'l6_v3',
-            category: 'vocab',
-            japaneseHtml: 'めくり（めくる）',
-            plainJapanese: 'めくり',
-            reading: 'めくり',
-            meaning: '翻閱、翻開（歌詞中指翻開相簿）',
-            note: '④ 歌詞單字：動詞「めくる（翻頁、掀開）」的連用形。'
+            tag: '第 2 句｜點生啤與熱水',
+            kanjiText: '私は生ビール、先輩は「お湯をください」と言いました。',
+            chunks: ['わたしは', 'なまびーる', 'せんぱいは', 'おゆをくださいと', 'いいました'],
+            romaji: 'wa-ta-shi wa / na-ma bi-i-ru / se-n-pa-i wa / o-yu o ku-da-sa-i to / i-i-ma-shi-ta',
+            zh: '我點了生啤酒，前輩則說了「請給我熱水」。',
+            pronounceTip: '助詞「を」在句子裡固定唸作「o（お）」，不要唸成 wo。',
+            grammarTip: '「〜をください」表示「請給我……」，日本餐廳要熱開水說「お湯をください」。'
           },
           {
-            id: 'l6_v4',
-            category: 'vocab',
-            japaneseHtml: 'つぶやいた（原型：つぶやく）',
-            plainJapanese: 'つぶやいた',
-            reading: 'つぶやいた',
-            meaning: '輕聲低語、小聲喃喃自語（過去式）',
-            note: '⑤ 歌詞單字：原型「つぶやく」，現在社群平台發推文也叫「つぶやく」。'
+            tag: '第 3 句｜文化驚魂記',
+            kanjiText: '「猫派ですか、犬派ですか」と聞かれて、うっかり「は？」と言いそうになりました！',
+            chunks: ['ねこはですか', 'いぬはですか', 'うっかり', 'は？と', 'いいそうになりました'],
+            romaji: 'ne-ko-ha de-su ka / i-nu-ha de-su ka / u-kka-ri / ha? to / i-i-so-u ni na-ri-ma-shi-ta',
+            zh: '前輩問「你是貓派還是狗派？」，我沒聽清楚差點脫口說出「蛤？（は？）」！',
+            pronounceTip: '🚨 文化禁忌：日文單喊「は？（ha?）」語氣像挑釁罵人「是三小？！」。',
+            grammarTip: '「〜派（は）」接在名詞後面表示喜好陣營（貓派／狗派）。'
           },
           {
-            id: 'l6_v5',
-            category: 'vocab',
-            japaneseHtml: 'いつも',
-            plainJapanese: 'いつも',
-            reading: 'いつも',
-            meaning: '總是、平時、一直',
-            note: '⑥ 歌詞單字：頻率副詞（いつもありがとう＝一直以來謝謝你）。'
+            tag: '第 4 句｜趕緊改口禮貌回應',
+            kanjiText: '私は急いで「はい？」と言いました。隣のトトロが好きですから、猫派です！',
+            chunks: ['わたしは', 'いそいで', 'はい？と', 'いいました', 'となりのととろが', 'すきですから', 'ねこはです'],
+            romaji: 'wa-ta-shi wa / i-so-i-de / ha-i? to / i-i-ma-shi-ta / to-na-ri no to-to-ro ga / su-ki de-su ka-ra / ne-ko-ha de-su',
+            zh: '我趕緊改口禮貌地說「はい？（是的？）」。因為我喜歡《龍貓》，所以我是貓派！',
+            pronounceTip: '沒聽清楚請對方再說一次時，要把「はい？」尾音上揚、語氣柔和地唸出來。',
+            grammarTip: '「〜ですから」接在句尾表示原因「因為……所以……」。'
+          }
+        ]
+      },
+      {
+        id: 'story_8',
+        tabLabel: '🎵 8. 淚光閃閃歌詞精選',
+        titleJp: '<ruby>涙<rt>なだ</rt></ruby>そうそう（<ruby>夏川<rt>なつかわ</rt></ruby>りみ）',
+        subtitle: '第 6 堂 (12/31) 課堂主題曲：結合今天學的所有歌詞單字與い形容詞て形',
+        usedWords: ['古いアルバム', 'つぶやいた', 'いつも', '励まして', '晴れ渡る日', '面影', '一番星', 'さびしくて恋しくて'],
+        tip: '💡 歌詞文法亮點：「さびしくて 恋しくて（又寂寞又思念）」正是今天學的「い形容詞去い＋くて」連接法；「一番星（いちばんぼし）」則是連濁音！',
+        sentences: [
+          {
+            tag: '第 1 句｜主歌',
+            kanjiText: '古いアルバムめくり、ありがとうってつぶやいた',
+            chunks: ['ふるい', 'あるばむ', 'めくり', 'ありがとうって', 'つぶやいた'],
+            romaji: 'fu-ru-i / a-ru-ba-mu / me-ku-ri / a-ri-ga-to-u tte / tsu-bu-ya-i-ta',
+            zh: '翻開舊相簿，輕聲低語著「謝謝」',
+            pronounceTip: '「ありがとうって」中間有促音「っ」，稍微停頓後再送出「て」。',
+            grammarTip: '「めくり」是動詞「めくる（翻閱）」的連用形；「〜って」是口語引用助詞。'
           },
           {
-            id: 'l6_v6',
-            category: 'vocab',
-            japaneseHtml: '<ruby>胸<rt>むね</rt></ruby>',
-            plainJapanese: '胸',
-            reading: 'むね',
-            meaning: '胸部、胸口、內心',
-            note: '⑦ 歌詞單字（胸のなか＝內心深處）。'
+            tag: '第 2 句｜主歌',
+            kanjiText: 'いつもいつも胸の中、励ましてくれる人よ',
+            chunks: ['いつも', 'いつも', 'むねのなか', 'はげまして', 'くれるひとよ'],
+            romaji: 'i-tsu-mo / i-tsu-mo / mu-ne no na-ka / ha-ge-ma-shi-te / ku-re-ru hi-to yo',
+            zh: '總是在我內心深處，鼓勵著我的那個人啊',
+            pronounceTip: '「励まして（はげまして）」中間是濁音「げ（ge）」。',
+            grammarTip: '句尾「よ」在此帶有深情呼喚與告知的語氣；「〜てくれる」表示「（對方）為我做……」。'
           },
           {
-            id: 'l6_v7',
-            category: 'vocab',
-            japaneseHtml: '<ruby>中<rt>なか</rt></ruby>',
-            plainJapanese: '中',
-            reading: 'なか',
-            meaning: '裡面、中間',
-            note: '⑧ 歌詞單字（箱の中＝箱子裡面）。'
+            tag: '第 3 句｜副歌 1',
+            kanjiText: '晴れ渡る日も雨の日も、浮かぶあの笑顔',
+            chunks: ['はれわたるひも', 'あめのひも', 'うかぶ', 'あのえがお'],
+            romaji: 'ha-re-wa-ta-ru hi mo / a-me no hi mo / u-ka-bu / a-no e-ga-o',
+            zh: '無論晴空萬里的日子或下雨天，總浮現那抹笑容',
+            pronounceTip: '「雨（あめ）」重音在第一個音「あ」，與糖果「飴」音調相反。',
+            grammarTip: '「〜も 〜も」表示「無論……也……、既……又……」的並列關係。'
           },
           {
-            id: 'l6_v8',
-            category: 'vocab',
-            japaneseHtml: '<ruby>励<rt>はげ</rt></ruby>まして（原型：<ruby>励<rt>はげ</rt></ruby>ます）',
-            plainJapanese: '励まして',
-            reading: 'はげまして',
-            meaning: '鼓勵、激勵',
-            note: '⑨ 歌詞單字：原型「励ます（はげます）」，て形「励まして」。'
+            tag: '第 4 句｜副歌 1',
+            kanjiText: '想い出遠くあせても、面影探して、蘇る日は涙そうそう',
+            chunks: ['おもいで', 'とおくあせても', 'おもかげさがして', 'よみがえるひは', 'なだそうそう'],
+            romaji: 'o-mo-i-de / to-o-ku a-se-te mo / o-mo-ka-ge sa-ga-shi-te / yo-mi-ga-e-ru hi wa / na-da so-u-so-u',
+            zh: '即使回憶在遠方褪色，依然尋找著你的身影，記憶重現的日子裡總是淚光閃閃',
+            pronounceTip: '歌名中的「涙」是沖繩方言讀作「なだ（na-da）」，標準日文則讀作「なみだ」。',
+            grammarTip: '「〜ても」表示「即使……也……」；「蘇る（よみがえる）」指記憶重現或甦醒。'
           },
           {
-            id: 'l6_v9',
-            category: 'vocab',
-            japaneseHtml: '<ruby>晴<rt>は</rt></ruby>れ<ruby>渡<rt>わた</rt></ruby>る',
-            plainJapanese: '晴れ渡る',
-            reading: 'はれわたる',
-            meaning: '晴空萬里、放晴（今日は晴れです＝今天是晴天）',
-            note: '⑪ 歌詞單字：「晴れる（放晴）」＋「渡る（遍及整個天空）」。'
+            tag: '第 5 句｜主歌 2',
+            kanjiText: '一番星に祈る、それが私のくせになり',
+            chunks: ['いちばんぼしに', 'いのる', 'それが', 'わたしの', 'くせになり'],
+            romaji: 'i-chi-ba-n-bo-shi ni / i-no-ru / so-re ga / wa-ta-shi no / ku-se ni na-ri',
+            zh: '向第一顆星星祈禱，已成了我的習慣',
+            pronounceTip: '⭐ 連濁音現象：「星（ほし）」接在「一番」後面時，清音 ほ 濁化成 ぼ（いちばんぼし）。',
+            grammarTip: '「くせになる」表示「養成習慣、成癮」。'
           },
           {
-            id: 'l6_v10',
-            category: 'vocab',
-            japaneseHtml: '<ruby>日<rt>ひ</rt></ruby>',
-            plainJapanese: '日',
-            reading: 'ひ',
-            meaning: '日子、太陽、白天',
-            note: '⑬ 歌詞單字（晴れ渡る日も雨の日も＝無論晴天或雨天）。'
+            tag: '第 6 句｜主歌 2',
+            kanjiText: '夕暮れに見上げる空、心いっぱいあなた探す',
+            chunks: ['ゆうぐれに', 'みあげるそら', 'こころいっぱい', 'あなたさがす'],
+            romaji: 'yu-u-gu-re ni / mi-a-ge-ru so-ra / ko-ko-ro i-ppa-i / a-na-ta sa-ga-su',
+            zh: '在黃昏仰望的天空裡，滿心尋找著你',
+            pronounceTip: '「いっぱい」有促音「っ」與半濁音「ぱ」，表示「滿滿地、很多」。',
+            grammarTip: '「夕暮れ（ゆうぐれ）」＝黃昏；「見上げる（みあげる）」＝抬頭仰望。'
           },
           {
-            id: 'l6_v11',
-            category: 'vocab',
-            japaneseHtml: '<ruby>客<rt>きゃく</rt></ruby>',
-            plainJapanese: '客',
-            reading: 'きゃく',
-            meaning: '客人（禮貌稱呼：お客様 おきゃくさま）',
-            note: '⑮ 補充單字：注意拗音「きゃく」。'
+            tag: '第 7 句｜橋段',
+            kanjiText: 'あなたの場所から私が 見えたらきっといつか',
+            chunks: ['あなたの', 'ばしょから', 'わたしが', 'みえたら', 'きっと', 'いつか'],
+            romaji: 'a-na-ta no / ba-sho ka-ra / wa-ta-shi ga / mi-e-ta-ra / ki-tto / i-tsu-ka',
+            zh: '如果從你所在的地方能看見我，總有一天一定',
+            pronounceTip: '「きっと」有促音「っ」，稍微停頓後再送出「と」表達堅定。',
+            grammarTip: '「見えたら」（可能形「見える」的假定形「〜たら」，表示「如果能看見」）；「きっと」（一定）；「いつか」（總有一天）。'
           },
           {
-            id: 'l6_v12',
-            category: 'vocab',
-            japaneseHtml: '<ruby>笑顔<rt>えがお</rt></ruby>',
-            plainJapanese: '笑顔',
-            reading: 'えがお',
-            meaning: '笑容、笑臉',
-            note: '⑯ 歌詞單字：「笑う（笑）」＋「顔（臉）」＝笑顔。'
+            tag: '第 8 句｜橋段',
+            kanjiText: '会えると信じ生きてゆく',
+            chunks: ['あえると', 'しんじ', 'いきてゆく'],
+            romaji: 'a-e-ru to / shi-n-ji / i-ki-te-yu-ku',
+            zh: '相信能再相見而活下去',
+            pronounceTip: '「会える（あえる）」是「会う（見面）」的可能形「能夠相見」。',
+            grammarTip: '「生きてゆく」由「生きて（活著）」＋「ゆく（走下去）」組成，表示「堅強地生活下去」。'
           },
           {
-            id: 'l6_v13',
-            category: 'vocab',
-            japaneseHtml: '<ruby>曇<rt>くも</rt></ruby>り ／ <ruby>雪<rt>ゆき</rt></ruby>',
-            plainJapanese: '曇り、雪',
-            reading: 'くもり、ゆき',
-            meaning: '陰天（曇り） ／ 下雪（雪）',
-            note: '⑰⑱ 天氣補充：搭配「晴れ（晴天）」與「雨（雨天）」，日本氣象預報四大天氣！'
-          },
-          {
-            id: 'l6_v14',
-            category: 'vocab',
-            japaneseHtml: '<ruby>想<rt>おも</rt></ruby>い<ruby>出<rt>で</rt></ruby>',
-            plainJapanese: '想い出',
-            reading: 'おもいで',
-            meaning: '回憶',
-            note: '⑲ 歌詞單字（亦可寫作「思い出」）。'
-          },
-          {
-            id: 'l6_v15',
-            category: 'vocab',
-            japaneseHtml: '<ruby>褪<rt>あ</rt></ruby>せる',
-            plainJapanese: '褪せる',
-            reading: 'あせる',
-            meaning: '褪色、淡忘',
-            note: '⑳ 歌詞單字（色褪せる＝褪色）。'
-          },
-          {
-            id: 'l6_v16',
-            category: 'vocab',
-            japaneseHtml: '<ruby>遠<rt>とお</rt></ruby>く ／ <ruby>近<rt>ちか</rt></ruby>く',
-            plainJapanese: '遠く、近く',
-            reading: 'とおく、ちかく',
-            meaning: '遠方（遠く） ／ 附近（近く）',
-            note: '㉑㉒ 歌詞單字：い形容詞去「い」加「く」名詞化。'
-          },
-          {
-            id: 'l6_v17',
-            category: 'vocab',
-            japaneseHtml: '<ruby>面影<rt>おもかげ</rt></ruby>',
-            plainJapanese: '面影',
-            reading: 'おもかげ',
-            meaning: '身影、容貌（留在記憶中的樣子）',
-            note: '㉓ 歌詞單字（面影探す＝尋找你的身影）。'
-          },
-          {
-            id: 'l6_v18',
-            category: 'vocab',
-            japaneseHtml: '<ruby>探<rt>さが</rt></ruby>す',
-            plainJapanese: '探す',
-            reading: 'さがす',
-            meaning: '尋找',
-            note: '㉔ 歌詞單字（注意中間是濁音「が」）。'
-          },
-          {
-            id: 'l6_v19',
-            category: 'vocab',
-            japaneseHtml: '<ruby>涙<rt>なみだ</rt></ruby>',
-            plainJapanese: '涙',
-            reading: 'なみだ',
-            meaning: '眼淚（歌名《涙そうそう》裡讀作沖繩方言 なだ）',
-            note: '㉕ 歌詞單字：標準日文讀「なみだ」，沖繩方言讀「なだ」。'
-          },
-          {
-            id: 'l6_v20',
-            category: 'vocab',
-            japaneseHtml: '<ruby>蘇<rt>よみがえ</rt></ruby>る ／ <ruby>起<rt>お</rt></ruby>きる',
-            plainJapanese: '蘇る、起きる',
-            reading: 'よみがえる、おきる',
-            meaning: '蘇醒、浮現（記憶重現） ／ 起床、睡醒（起きる）',
-            note: '㉖㉗ 動詞辨析：「蘇る」指記憶重現或昏迷後甦醒；日常早上起床睡醒用「起きる」。'
-          },
-          {
-            id: 'l6_v21',
-            category: 'vocab',
-            japaneseHtml: '<ruby>星<rt>ほし</rt></ruby> ／ <ruby>一番星<rt>いちばんぼし</rt></ruby>',
-            plainJapanese: '一番星',
-            reading: 'いちばんぼし',
-            meaning: '星星（星） ／ 黃昏第一顆出現的星星（一番星）',
-            note: '㉘㉙ 連濁音現象：「星（ほし）」接在「一番」後面時，清音 ほ 濁化成 ぼ（いちばんぼし）！'
-          },
-          {
-            id: 'l6_v22',
-            category: 'vocab',
-            japaneseHtml: '<ruby>祈<rt>いの</rt></ruby>る',
-            plainJapanese: '祈る',
-            reading: 'いのる',
-            meaning: '祈禱、祝願',
-            note: '㉚ 歌詞單字（一番星に祈る＝向第一顆星祈禱）。'
-          },
-          {
-            id: 'l6_v23',
-            category: 'vocab',
-            japaneseHtml: 'それ',
-            plainJapanese: 'それ',
-            reading: 'それ',
-            meaning: '那個',
-            note: '㉜ 指示代名詞（これ 這個／それ 那個／あれ 遠處那個）。'
-          },
-          {
-            id: 'l6_v24',
-            category: 'vocab',
-            japaneseHtml: '<ruby>夕暮<rt>ゆうぐ</rt></ruby>れ',
-            plainJapanese: '夕暮れ',
-            reading: 'ゆうぐれ',
-            meaning: '黃昏、傍晚',
-            note: '㉝ 歌詞單字（注意長音 ゆう 與濁音 ぐ）。'
-          },
-          {
-            id: 'l6_v25',
-            category: 'vocab',
-            japaneseHtml: '<ruby>見上<rt>みあ</rt></ruby>げる ／ <ruby>空<rt>そら</rt></ruby>',
-            plainJapanese: '見上げる、空',
-            reading: 'みあげる、そら',
-            meaning: '仰望、抬頭看（見上げる） ／ 天空（空）',
-            note: '㉞㉟ 歌詞單字（空を見上げる＝仰望天空）。'
-          },
-          {
-            id: 'l6_v26',
-            category: 'vocab',
-            japaneseHtml: 'いっぱい（<ruby>人<rt>ひと</rt></ruby>いっぱい）',
-            plainJapanese: 'いっぱい',
-            reading: 'いっぱい',
-            meaning: '很多、滿滿的（例：人いっぱい＝人很多）',
-            note: '㊱ 歌詞單字（注意促音 っ 與半濁音 ぱ）。'
-          },
-          {
-            id: 'l6_v27',
-            category: 'vocab',
-            japaneseHtml: '<ruby>悲<rt>かな</rt></ruby>しみに ／ <ruby>喜<rt>よろこ</rt></ruby>びに',
-            plainJapanese: '悲しみに、喜びに',
-            reading: 'かなしみに、よろこびに',
-            meaning: '在悲傷時 ／ 在喜悅時',
-            note: '㊲㊳ 歌詞單字：形容詞去い加「み」名詞化（悲しみ 悲傷、喜び 喜悅）。'
-          },
-          {
-            id: 'l6_v28',
-            category: 'vocab',
-            japaneseHtml: '<ruby>場所<rt>ばしょ</rt></ruby> ／ <ruby>見<rt>み</rt></ruby>える',
-            plainJapanese: '場所、見える',
-            reading: 'ばしょ、みえる',
-            meaning: '場所、地點 ／ 看得見',
-            note: '㊵㊶ 歌詞單字（あなたの笑顔が見える場所＝看得見你笑容的地方）。'
-          },
-          {
-            id: 'l6_v29',
-            category: 'vocab',
-            japaneseHtml: 'いつか ／ <ruby>会<rt>あ</rt></ruby>える',
-            plainJapanese: 'いつか、会える',
-            reading: 'いつか、あえる',
-            meaning: '總有一天（いつ＝什麼時候） ／ 能相見（会う的可能形）',
-            note: '㊸㊹ 歌詞單字（いつか会える＝總有一天能再相見）。'
-          },
-          {
-            id: 'l6_v30',
-            category: 'vocab',
-            japaneseHtml: '<ruby>生<rt>い</rt></ruby>きてゆく',
-            plainJapanese: '生きてゆく',
-            reading: 'いきてゆく',
-            meaning: '活下去（生きて＋ゆく＝繼續生活下去）',
-            note: '㊺ 歌詞單字（今日も生きてゆく＝今天也要堅強活下去）。'
-          },
-          {
-            id: 'l6_v31',
-            category: 'vocab',
-            japaneseHtml: 'さびしい ／ <ruby>恋<rt>こい</rt></ruby>しい ／ <ruby>面白<rt>おもしろ</rt></ruby>い',
-            plainJapanese: '恋しい、面白い',
-            reading: 'さびしい、こいしい、おもしろい',
-            meaning: '寂寞（さびしい／さみしい） ／ 思念、眷戀（恋しい） ／ 有趣、搞笑（面白い）',
-            note: '㊻㊼㊽ い形容詞補充：「さびしい」與「さみしい」兩種唸法都可以！'
-          },
-          {
-            id: 'l6_v32',
-            category: 'vocab',
-            japaneseHtml: '<ruby>君<rt>きみ</rt></ruby>（＝あなた）',
-            plainJapanese: '君',
-            reading: 'きみ',
-            meaning: '你（歌詞中常唱作 きみ，表達深情）',
-            note: '㊾ 歌詞單字（君への想い＝對你的思念）。'
-          },
-          {
-            id: 'l6_r1',
-            category: 'rule',
-            japaneseHtml: '🚨 日本禁忌：不可單講「L號」，要說「エルサイズ」',
-            plainJapanese: 'Lサイズ',
-            reading: 'えるさいず',
-            meaning: '大尺碼（L size）— 單唸「L」聽起來像「エロ（色情）」！',
-            note: '⚠️ 文化避雷：在台灣習慣講「L號」，但在日文裡「エロ（ero）」是「色情、黃色」的意思（例如 エロゲーム 黃遊、エロサイト 色情網站、エロ小説 黃色小說）。買衣服時請務必完整說「エルサイズ（L size）」！'
-          },
-          {
-            id: 'l6_r2',
-            category: 'rule',
-            japaneseHtml: '助詞「も（也／都）」＆ 句尾「よ（告知）」＆ 口語引用「〜って」',
-            plainJapanese: 'も、よ、って',
-            reading: 'も、よ、って',
-            meaning: '助詞與語氣總整理（筆記 ⑩⑭ 及課堂補充）',
-            note: '📌 ① も（也、都）：A「台湾人です」→ B「私も（我也是）」。\n② よ（句尾）：告知對方不知道的新資訊或提醒。\n③ 〜って：口語引用，相當於引號「〜」或「聽說〜」。'
-          },
-          {
-            id: 'l6_r3',
-            category: 'rule',
-            japaneseHtml: '<ruby>雨<rt>あめ</rt></ruby>（下雨） vs <ruby>飴<rt>あめ</rt></ruby>（糖果）高低音辨析',
-            plainJapanese: '雨と飴',
-            reading: 'あめとあめ',
-            meaning: '同假名不同重音：雨（高→低） vs 飴（低→高）',
-            note: '🎵 ⑫ 發音冷知識：兩個字假名都是「あめ」，但「雨（下雨）」重音在第一個音（あ↓め）；「飴（糖果）」音調往上揚（あ↑め）。'
+            tag: '第 9 句｜副歌結尾',
+            kanjiText: 'さびしくて、恋しくて、君への想い涙そうそう',
+            chunks: ['さびしくて', 'こいしくて', 'きみへの', 'おもい', 'なだそうそう'],
+            romaji: 'sa-bi-shi-ku-te / ko-i-shi-ku-te / ki-mi e no / o-mo-i / na-da so-u-so-u',
+            zh: '好寂寞、好思念，對你的思念化作淚光閃閃',
+            pronounceTip: '「さびしくて」也可唸作「さみしくて」；「君（きみ）」在歌詞裡常唱作深情的「你」。',
+            grammarTip: '⭐ 第 6 堂文法重點：い形容詞「さびしい、恋しい」去「い」＋「くて」連接，表達「又寂寞又思念」！'
           }
         ]
       }
@@ -3693,6 +1727,8 @@
       kanaTab: 'seion',
       storyIndex: 0,
       storyHideTranslation: false,
+      storyPlaying: false,
+      storyCurrentSentenceIdx: -1,
       masteredIds: new Set(),
       customItems: [],
       fcList: [],
@@ -3795,34 +1831,75 @@
      * ============================================================================
      */
     let activeAudioBtn = null;
+    let storyStopRequested = false;
+    let storyPauseTimer = null;
+
+    function stopStoryPlayback() {
+      storyStopRequested = true;
+      state.storyPlaying = false;
+      state.storyCurrentSentenceIdx = -1;
+      clearTimeout(storyPauseTimer);
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      const btn = document.getElementById('storyPlayAllBtn');
+      if (btn) {
+        btn.innerHTML = '<span>🔊 逐字帶念本篇</span>';
+        btn.classList.remove('bg-indigoJp', 'speaking-active');
+        btn.classList.add('bg-coralJp');
+      }
+      document.querySelectorAll('.story-word-chip').forEach(chip => {
+        chip.classList.remove('bg-coralJp', 'text-white', 'border-coralJp', 'scale-105', 'shadow-sm');
+      });
+    }
+
+    function normalizeJapaneseSpeechText(text) {
+      let cleanText = (text || '')
+        .replace(/[（）()]/g, '')
+        .replace(/※.*$/g, '')
+        .replace(/____/g, 'なになに')
+        .replace(/〜/g, '')
+        .replace(/雷/g, 'らい')
+        .replace(/^雨$/g, 'あめ')
+        .replace(/私は/g, 'わたしわ')
+        .replace(/わたしは/g, 'わたしわ')
+        .replace(/今日は/g, 'きょうわ')
+        .replace(/きょうは/g, 'きょうわ')
+        .replace(/昨日は/g, 'きのうわ')
+        .replace(/きのうは/g, 'きのうわ')
+        .replace(/これは/g, 'これわ')
+        .replace(/部屋番号は/g, 'へやばんごうわ')
+        .replace(/この一撃は/g, 'このいちげきわ')
+        .replace(/こんにちは/g, 'こんにちわ')
+        .trim();
+
+      if (cleanText && cleanText.length <= 2) {
+        cleanText = ' ' + cleanText;
+      }
+      return cleanText;
+    }
 
     function populateVoiceSelector() {
-      if (!('speechSynthesis' in window)) return;
-      const selectEl = document.getElementById('voiceSelect');
-      if (!selectEl) return;
+      const select = document.getElementById('voiceSelect');
+      if (!select || !('speechSynthesis' in window)) return;
 
       const voices = window.speechSynthesis.getVoices();
       const jpVoices = voices.filter(v => v.lang && (v.lang.toLowerCase().includes('ja') || v.name.includes('Japanese') || v.name.includes('日本語')));
 
-      const currentVal = state.selectedVoiceName;
-      selectEl.innerHTML = `<option value="auto">自動推薦語音</option>`;
-
+      let html = `<option value="auto">自動推薦語音</option>`;
       jpVoices.forEach(v => {
-        const opt = document.createElement('option');
-        opt.value = v.name;
-        let label = v.name
+        const cleanLabel = v.name
           .replace('Microsoft ', '')
-          .replace(' Online (Natural)', ' ★')
-          .replace(' - Japanese (Japan)', '')
-          .replace(' (ja-JP)', '');
-        opt.textContent = label;
-        selectEl.appendChild(opt);
+          .replace(' Online (Natural)', ' (自然)')
+          .replace(' - Japanese (Japan)', '');
+        html += `<option value="${v.name.replace(/"/g, '&quot;')}">${cleanLabel}</option>`;
       });
 
-      if (currentVal && [...selectEl.options].some(o => o.value === currentVal)) {
-        selectEl.value = currentVal;
+      select.innerHTML = html;
+      if (state.selectedVoiceName && (state.selectedVoiceName === 'auto' || jpVoices.some(v => v.name === state.selectedVoiceName))) {
+        select.value = state.selectedVoiceName;
       } else {
-        selectEl.value = 'auto';
+        select.value = 'auto';
       }
     }
 
@@ -3853,185 +1930,7 @@
       return jpVoices[0];
     }
 
-    /**
-     * ============================================================================
-     * 繪本閱讀風情境短文資料庫 (CONTEXTUAL_STORIES) - 8 大生活與歌曲情境
-     * ============================================================================
-     */
-    const CONTEXTUAL_STORIES = [
-      {
-        id: 'story_1',
-        tabLabel: '👋 1. 初次見面自我介紹',
-        titleJp: 'はじめまして、<ruby>雷<rt>らい</rt></ruby>と<ruby>申<rt>もう</rt></ruby>します',
-        subtitle: '結合第 1、2 堂自我介紹與國籍問候語',
-        usedWords: ['雷と申します', '台湾人', 'よろしくお願いします', 'お元気ですか'],
-        tip: '💡 重點提示：自我介紹時助詞「は」唸作 wa；初次見面結尾加上「よろしくお願いします」最有禮貌！',
-        paragraphs: [
-          {
-            jpHtml: 'こんにちは。<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>雷<rt>らい</rt></ruby><span class="pt-red">と</span><ruby>申<rt>もう</rt></ruby>します。<ruby>台湾人<rt>たいわんじん</rt></ruby>です。',
-            plainJp: 'こんにちは。わたしはらいともうします。たいわんじんです。',
-            zh: '你好。我姓雷，我是台灣人。'
-          },
-          {
-            jpHtml: 'お<ruby>元気<rt>げんき</rt></ruby>ですか？<ruby>今日<rt>きょう</rt></ruby><span class="pt-red">は</span>いい<ruby>天気<rt>てんき</rt></ruby>ですね。どうぞよろしくお<ruby>願<rt>ねが</rt></ruby>いします。',
-            plainJp: 'おげんきですか？きょうはいいてんきですね。どうぞよろしくおねがいします。',
-            zh: '你好嗎？今天天氣真好呢。請多多指教。'
-          }
-        ]
-      },
-      {
-        id: 'story_2',
-        tabLabel: '🍜 2. 拉麵屋台點餐',
-        titleJp: '<ruby>屋台<rt>やたい</rt></ruby><span class="pt-red">で</span>ラーメン<span class="pt-red">を</span><ruby>食<rt>た</rt></ruby>べます',
-        subtitle: '結合第 1、3、4 堂美食湯底、餃子與點餐用語',
-        usedWords: ['一生懸命営業中', '豚骨', '餃子', 'お願いします', '蓮華'],
-        tip: '💡 重點提示：點餐時說「〜をお願いします」；拉麵店附的陶瓷大湯匙叫做「蓮華（れんげ）」喔！',
-        paragraphs: [
-          {
-            jpHtml: 'すみません！<ruby>豚骨<rt>とんこつ</rt></ruby>ラーメン<span class="pt-red">と</span><ruby>餃子<rt>ぎょうざ</rt></ruby><span class="pt-red">を</span>お<ruby>願<rt>ねが</rt></ruby>いします。',
-            plainJp: 'すみません！とんこつらーめんとぎょうざをおねがいします。',
-            zh: '不好意思！我要點豚骨拉麵和餃子。'
-          },
-          {
-            jpHtml: 'いただきます！うわ、おいしい！この<ruby>味噌汁<rt>みそしる</rt></ruby><span class="pt-red">も</span><ruby>旨<rt>うま</rt></ruby>いです。',
-            plainJp: 'いただきます！うわ、おいしい！このみそしるもうまいです。',
-            zh: '我開動囉！哇，好好吃！這碗味噌湯也很美味。'
-          }
-        ]
-      },
-      {
-        id: 'story_3',
-        tabLabel: '🦀 3. 聊最愛的日本料理',
-        titleJp: '<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>蟹<rt>かに</rt></ruby><span class="pt-red">が</span><ruby>好<rt>す</rt></ruby>きです',
-        subtitle: '結合第 3 堂「〜は〜が好きです」與海鮮炸物單字',
-        usedWords: ['何が好きですか', '蟹が好きです', '海老フライ', '豚カツ', '定番'],
-        tip: '💡 重點提示：表示「喜歡某物」時，對象後面用助詞「が」連接「好きです」。',
-        paragraphs: [
-          {
-            jpHtml: '<ruby>日本<rt>にほん</rt></ruby><span class="pt-red">の</span><ruby>海<rt>うみ</rt></ruby><span class="pt-red">の</span><ruby>幸<rt>さち</rt></ruby><span class="pt-red">で</span>、<ruby>何<rt>なに</rt></ruby><span class="pt-red">が</span><ruby>好<rt>す</rt></ruby>きですか？<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>蟹<rt>かに</rt></ruby><span class="pt-red">と</span><ruby>刺身<rt>さしみ</rt></ruby><span class="pt-red">が</span><ruby>好<rt>す</rt></ruby>きです。',
-            plainJp: 'にほんのうみのさちで、なにがすきですか？わたしはかにとさしみがすきです。',
-            zh: '在日本的海鮮當中，你喜歡什麼呢？我喜歡螃蟹和生魚片。'
-          },
-          {
-            jpHtml: '<ruby>海老<rt>えび</rt></ruby>フライ<span class="pt-red">と</span><ruby>豚<rt>とん</rt></ruby>カツ<span class="pt-red">も</span><ruby>定番<rt>ていばん</rt></ruby>ですね。<ruby>安<rt>やす</rt></ruby>くて、おいしいです！',
-            plainJp: 'えびふらいととんかつもていばんですね。やすくて、おいしいです！',
-            zh: '炸蝦和日式炸豬排也是經典招牌呢。又便宜又好吃！'
-          }
-        ]
-      },
-      {
-        id: 'story_4',
-        tabLabel: '🍰 4. 下午茶與甜點時光',
-        titleJp: 'おやつ<span class="pt-red">の</span><ruby>時間<rt>じかん</rt></ruby>です',
-        subtitle: '結合第 1、3、4 堂甜點飲品與味覺形容詞',
-        usedWords: ['抹茶ラテ', '苺大福', '鯛焼き', '酸っぱい', 'コーヒー'],
-        tip: '💡 重點提示：下午茶點心叫「おやつ」；抹茶拿鐵的「抹茶（まっちゃ）」中間有一個促音停頓！',
-        paragraphs: [
-          {
-            jpHtml: '<ruby>今日<rt>きょう</rt></ruby><span class="pt-red">の</span>おやつ<span class="pt-red">は</span><ruby>苺大福<rt>いちごだいふく</rt></ruby><span class="pt-red">と</span><ruby>鯛焼<rt>たいや</rt></ruby>きです。',
-            plainJp: 'きょうのおやつはいちごだいふくとたいやきです。',
-            zh: '今天的下午茶點心是草莓大福和鯛魚燒。'
-          },
-          {
-            jpHtml: 'いちご<span class="pt-red">は</span><ruby>少<rt>すこ</rt></ruby>し<ruby>酸<rt>す</rt></ruby>っぱいですが、<ruby>抹茶<rt>まっちゃ</rt></ruby>ラテ<span class="pt-red">と</span><ruby>一緒<rt>いっしょ</rt></ruby><span class="pt-red">に</span><ruby>飲<rt>の</rt></ruby>む<span class="pt-red">と</span>最高です！',
-            plainJp: 'いちごはすこしすっぱいですが、まっちゃらてといっしょにのむとさいこうです！',
-            zh: '草莓雖然有點酸酸的，但搭配抹茶拿鐵一起享用最棒了！'
-          }
-        ]
-      },
-      {
-        id: 'story_5',
-        tabLabel: '🏨 5. 飯店入住與寄明信片',
-        titleJp: '<ruby>部屋番号<rt>へやばんごう</rt></ruby><span class="pt-red">と</span><ruby>郵便局<rt>ゆうびんきょく</rt></ruby>',
-        subtitle: '結合第 1、2、3、4 堂數字音變、房號與郵寄單字',
-        usedWords: ['部屋番号', '三百', '六百', '郵便局', '切手', '手紙'],
-        tip: '💡 重點提示：300 是「さんびゃく」、600 是「ろっぴゃく」；日文的「手紙（てがみ）」是信件的意思！',
-        paragraphs: [
-          {
-            jpHtml: 'すみません、<ruby>私<rt>わたし</rt></ruby><span class="pt-red">の</span><ruby>部屋番号<rt>へやばんごう</rt></ruby><span class="pt-red">は</span><ruby>三百<rt>さんびゃく</rt></ruby><ruby>五<rt>ご</rt></ruby>号室です。',
-            plainJp: 'すみません、わたしのへやばんごうはさんびゃくごごうしつです。',
-            zh: '不好意思，我的房號是 305 號房。'
-          },
-          {
-            jpHtml: '<ruby>駅<rt>えき</rt></ruby><span class="pt-red">の</span><ruby>近<rt>ちか</rt></ruby>く<span class="pt-red">の</span><ruby>郵便局<rt>ゆうびんきょく</rt></ruby><span class="pt-red">で</span>、<ruby>六百<rt>ろっぴゃく</rt></ruby><ruby>円<rt>えん</rt></ruby><span class="pt-red">の</span><ruby>切手<rt>きって</rt></ruby><span class="pt-red">を</span><ruby>買<rt>か</rt></ruby>って<ruby>手紙<rt>てがみ</rt></ruby><span class="pt-red">を</span><ruby>出<rt>だ</rt></ruby>します。',
-            plainJp: 'えきのちかくのゆうびんきょくで、ろっぴゃくえんのきってをかっててがみをだします。',
-            zh: '在車站附近的郵局買了 600 日圓的郵票寄信。'
-          }
-        ]
-      },
-      {
-        id: 'story_6',
-        tabLabel: '📷 6. 大阪上野散步日記',
-        titleJp: '<ruby>大阪<rt>おおさか</rt></ruby><span class="pt-red">で</span><ruby>綺麗<rt>きれい</rt></ruby>な<ruby>写真<rt>しゃしん</rt></ruby>',
-        subtitle: '結合第 2、4 堂地點、天氣、な形容詞與道別語',
-        usedWords: ['木曜日', '大阪', '散歩', '綺麗な写真', 'また明日'],
-        tip: '💡 重點提示：「綺麗（きれい）」是な形容詞，接名詞時一定要加上「な」（綺麗な写真）！',
-        paragraphs: [
-          {
-            jpHtml: '<ruby>今日<rt>きょう</rt></ruby><span class="pt-red">は</span><ruby>木曜日<rt>もくようび</rt></ruby>です。<ruby>大阪<rt>おおさか</rt></ruby><span class="pt-red">で</span><ruby>自転車<rt>じてんしゃ</rt></ruby><span class="pt-red">に</span><ruby>乗<rt>の</rt></ruby>って<ruby>散歩<rt>さんぽ</rt></ruby>しました。',
-            plainJp: 'きょうはもくようびです。おおさかでじてんしゃにのってさんぽしました。',
-            zh: '今天是星期四。我在大阪騎著腳踏車散步了。'
-          },
-          {
-            jpHtml: '<ruby>綺麗<rt>きれい</rt></ruby>な<ruby>写真<rt>しゃしん</rt></ruby><span class="pt-red">を</span>たくさん<ruby>撮<rt>と</rt></ruby>りました。いいですね！では、また<ruby>明日<rt>あした</rt></ruby>！',
-            plainJp: 'きれいなしゃしんをたくさんとりました。いいですね！では、またあした！',
-            zh: '拍了好多漂亮的照片。真不錯呢！那麼，明天見！'
-          }
-        ]
-      },
-      {
-        id: 'story_7',
-        tabLabel: '🍺 7. 居酒屋與「はい？」文化',
-        titleJp: '<ruby>居酒屋<rt>いざかや</rt></ruby><span class="pt-red">で</span>「はい？」<span class="pt-red">と</span><ruby>言<rt>い</rt></ruby>います',
-        subtitle: '第 5 堂 (12/28) 趣味小劇場：不可說「蛤？」、生啤酒與龍貓聊天',
-        usedWords: ['寒い', '暖簾', '生ビール', 'お湯をください', '先輩', 'はい？', '隣のトトロ'],
-        tip: '💡 文化提醒：在台灣習慣聽不清楚時說「蛤？」，但在日本說「は？」聽起來像挑釁罵人（「是三小？！」），一定要改說禮貌的「はい？」喔！',
-        paragraphs: [
-          {
-            jpHtml: '<ruby>今日<rt>きょう</rt></ruby><span class="pt-red">は</span><ruby>寒<rt>さむ</rt></ruby>いですね。<ruby>先輩<rt>せんぱい</rt></ruby><span class="pt-red">と</span><ruby>暖簾<rt>のれん</rt></ruby><span class="pt-red">を</span>くぐって<ruby>居酒屋<rt>いざかや</rt></ruby><span class="pt-red">に</span><ruby>入<rt>はい</rt></ruby>りました。<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>生<rt>なま</rt></ruby>ビール、<ruby>先輩<rt>せんぱい</rt></ruby><span class="pt-red">は</span>「お<ruby>湯<rt>ゆ</rt></ruby><span class="pt-red">を</span>ください」<span class="pt-red">と</span><ruby>言<rt>い</rt></ruby>いました。',
-            plainJp: 'きょうはさむいですね。せんぱいとのれんをくぐっていざかやにはいりました。わたしはなまびーる、せんぱいはおゆをくださいといいました。',
-            zh: '今天好冷呢。我和前輩掀開門簾走進了居酒屋。我點了生啤酒，前輩則說了「請給我熱水」。'
-          },
-          {
-            jpHtml: '<ruby>先輩<rt>せんぱい</rt></ruby><span class="pt-red">が</span>「<ruby>猫派<rt>ねこは</rt></ruby>ですか、<ruby>犬派<rt>いぬは</rt></ruby>ですか」<span class="pt-red">と</span><ruby>聞<rt>き</rt></ruby>きました。<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span>よく<ruby>聞<rt>き</rt></ruby>こえなくて、うっかり「は？」<span class="pt-red">と</span><ruby>言<rt>い</rt></ruby>いそうになりました！',
-            plainJp: 'せんぱいが、ねこはですか、いぬはですか、とききました。わたしはよくきこえなくて、うっかり、は？といいそうになりました！',
-            zh: '前輩問我：「你是貓派還是狗派？」我沒聽清楚，差點反射性脫口說出「蛤？（は？）」！'
-          },
-          {
-            jpHtml: 'やばい、<ruby>日本<rt>にほん</rt></ruby><span class="pt-red">で</span>「は？」<span class="pt-red">は</span>ダメです！<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>急<rt>いそ</rt></ruby>いで「はい？」<span class="pt-red">と</span><ruby>言<rt>い</rt></ruby>いました。<ruby>恥<rt>は</rt></ruby>ずかしい！でも<ruby>隣<rt>となり</rt></ruby><span class="pt-red">の</span>トトロ<span class="pt-red">が</span><ruby>好<rt>す</rt></ruby>きですから、<ruby>猫派<rt>ねこは</rt></ruby>です！',
-            plainJp: 'やばい、にほんで、は？はだめです！わたしはいそいで、はい？といいました。はずかしい！でもとなりのととろがすきですから、ねこはです！',
-            zh: '糟糕，在日本說「蛤？（は？）」是不行的！我趕緊改口禮貌地說「はい？（是的？）」。好糗啊！不過因為我喜歡《龍貓》，所以我是貓派！'
-          }
-        ]
-      },
-      {
-        id: 'story_8',
-        tabLabel: '🎵 8. 淚光閃閃歌詞精選',
-        titleJp: '<ruby>涙<rt>なだ</rt></ruby>そうそう（<ruby>夏川<rt>なつかわ</rt></ruby>りみ）',
-        subtitle: '第 6 堂 (12/31) 課堂主題曲：結合今天學的所有歌詞單字與い形容詞て形',
-        usedWords: ['古いアルバム', 'つぶやいた', 'いつも', '励まして', '晴れ渡る日', '面影', '一番星', 'さびしくて恋しくて'],
-        tip: '💡 歌詞文法亮點：「さびしくて 恋しくて（又寂寞又思念）」正是今天學的「い形容詞去い＋くて」連接法；「一番星（いちばんぼし）」則是連濁音！',
-        paragraphs: [
-          {
-            jpHtml: '<ruby>古<rt>ふる</rt></ruby>いアルバムめくり、ありがとう<span class="pt-red">って</span>つぶやいた。いつもいつも<ruby>胸<rt>むね</rt></ruby><span class="pt-red">の</span><ruby>中<rt>なか</rt></ruby>、<ruby>励<rt>はげ</rt></ruby>ましてくれる<ruby>人<rt>ひと</rt></ruby>よ。',
-            plainJp: 'ふるいあるばむめくり、ありがとうってつぶやいた。いつもいつもむねのなか、はげましてくれるひとよ。',
-            zh: '翻開舊相簿，輕聲低語著「謝謝」。總是在我內心深處，鼓勵著我的那個人啊。'
-          },
-          {
-            jpHtml: '<ruby>晴<rt>は</rt></ruby>れ<ruby>渡<rt>わた</rt></ruby>る<ruby>日<rt>ひ</rt></ruby><span class="pt-red">も</span><ruby>雨<rt>あめ</rt></ruby><span class="pt-red">の</span><ruby>日<rt>ひ</rt></ruby><span class="pt-red">も</span>、<ruby>浮<rt>う</rt></ruby>かぶあの<ruby>笑顔<rt>えがお</rt></ruby>。<ruby>想<rt>おも</rt></ruby>い<ruby>出<rt>で</rt></ruby><ruby>遠<rt>とお</rt></ruby>くあせても、<ruby>面影<rt>おもかげ</rt></ruby><ruby>探<rt>さが</rt></ruby>して、<ruby>蘇<rt>よみがえ</rt></ruby>る<ruby>日<rt>ひ</rt></ruby><span class="pt-red">は</span><ruby>涙<rt>なだ</rt></ruby>そうそう。',
-            plainJp: 'はれわたるひもあめのひも、うかぶあのえがお。おもいでとおくあせても、おもかげさがして、よみがえるひはなだそうそう。',
-            zh: '無論晴空萬里的日子或下雨天，總浮現那抹笑容。即使回憶在遠方褪色，依然尋找著你的身影，記憶重現的日子裡總是淚光閃閃。'
-          },
-          {
-            jpHtml: '<ruby>一番星<rt>いちばんぼし</rt></ruby><span class="pt-red">に</span><ruby>祈<rt>いの</rt></ruby>る、それ<span class="pt-red">が</span><ruby>私<rt>わたし</rt></ruby><span class="pt-red">の</span>くせ<span class="pt-red">に</span>なり、<ruby>夕暮<rt>ゆうぐ</rt></ruby>れ<span class="pt-red">に</span><ruby>見上<rt>みあ</rt></ruby>げる<ruby>空<rt>そら</rt></ruby>、<ruby>心<rt>こころ</rt></ruby>いっぱいあなた<span class="pt-red">探<rt>さが</rt></ruby>す。さびしくて、<ruby>恋<rt>こい</rt></ruby>しくて、<ruby>君<rt>きみ</rt></ruby><span class="pt-red">へ</span><span class="pt-red">の</span><ruby>想<rt>おも</rt></ruby>い<ruby>涙<rt>なだ</rt></ruby>そうそう。',
-            plainJp: 'いちばんぼしにいのる、それがわたしのくせになり、ゆうぐれにみあげるそら、こころいっぱいあなたさがす。さびしくて、こいしくて、きみへのおもいなだそうそう。',
-            zh: '向第一顆星星祈禱，已成了我的習慣；在黃昏仰望的天空裡，滿心尋找著你。好寂寞、好思念，對你的思念化作淚光閃閃。'
-          }
-        ]
-      }
-    ];
-
-    function speakJapanese(text, btnElement = null) {
+    function speakJapanese(text, btnElement = null, onFinishedCallback = null) {
       if (!('speechSynthesis' in window)) {
         showToast('⚠️ 您的瀏覽器不支援語音朗讀功能');
         return;
@@ -4043,32 +1942,8 @@
         activeAudioBtn = null;
       }
 
-      // 清理括號、空格與特殊發音修正（確保「雷」唸 らい、「雨」唸 あめ、助詞「は」唸 wa）
-      let cleanText = (text || '')
-        .replace(/[（）()]/g, '')
-        .replace(/※.*$/g, '')
-        .replace(/____/g, 'なになに')
-        .replace(/〜/g, '')
-        .replace(/雷/g, 'らい')
-        .replace(/^雨$/g, 'あめ')
-        .replace(/私は/g, 'わたしわ')
-        .replace(/わたしは/g, 'わたしわ')
-        .replace(/今日は/g, 'きょうわ')
-        .replace(/きょうは/g, 'きょうわ')
-        .replace(/昨日は/g, 'きのうわ')
-        .replace(/きのうは/g, 'きのうわ')
-        .replace(/これは/g, 'これわ')
-        .replace(/部屋番号は/g, 'へやばんごうわ')
-        .replace(/この一撃は/g, 'このいちげきわ')
-        .replace(/こんにちは/g, 'こんにちわ')
-        .trim();
-
+      const cleanText = normalizeJapaneseSpeechText(text);
       if (!cleanText) return;
-
-      // 極短單字前面加微小空白避免部分語音引擎吞掉第一個母音
-      if (cleanText.length <= 2) {
-        cleanText = ' ' + cleanText;
-      }
 
       const utterance = new SpeechSynthesisUtterance(cleanText);
       utterance.lang = 'ja-JP';
@@ -4090,6 +1965,7 @@
           activeAudioBtn.classList.remove('speaking-active');
           activeAudioBtn = null;
         }
+        if (typeof onFinishedCallback === 'function') onFinishedCallback();
       };
 
       utterance.onerror = () => {
@@ -4097,6 +1973,7 @@
           activeAudioBtn.classList.remove('speaking-active');
           activeAudioBtn = null;
         }
+        if (typeof onFinishedCallback === 'function') onFinishedCallback();
       };
 
       window.speechSynthesis.speak(utterance);
@@ -4191,6 +2068,7 @@
     }
 
     function switchMode(mode) {
+      if (state.storyPlaying) stopStoryPlayback();
       state.currentMode = mode;
 
       // 更新模式按鈕樣式
@@ -4425,10 +2303,11 @@
 
     /**
      * ============================================================================
-     * 模式 1.5：情境短文渲染 (renderStoryView)
+     * 模式 1.5：情境短文渲染與逐詞帶念 (比照「日語歌曲互動學習」範本結構)
      * ============================================================================
      */
     function selectStoryScenario(index) {
+      stopStoryPlayback();
       state.storyIndex = index;
       renderStoryView();
     }
@@ -4442,10 +2321,54 @@
       renderStoryView();
     }
 
-    function speakCurrentStory(btn) {
-      const story = CONTEXTUAL_STORIES[state.storyIndex] || CONTEXTUAL_STORIES[0];
-      const fullText = story.paragraphs.map(p => p.plainJp).join(' ');
-      speakJapanese(fullText, btn);
+    function toggleStoryWordByWordPlay(btn) {
+      if (state.storyPlaying) {
+        stopStoryPlayback();
+        showToast('已停止逐詞帶念');
+        return;
+      }
+
+      const wordChips = Array.from(document.querySelectorAll('.story-word-chip[data-speak]'))
+        .filter(el => el.dataset.speak && el.dataset.speak.trim().length > 0);
+      if (wordChips.length === 0) return;
+
+      storyStopRequested = false;
+      state.storyPlaying = true;
+      btn.innerHTML = '<span>⏹️ 停止帶念</span>';
+      btn.classList.remove('bg-coralJp');
+      btn.classList.add('bg-indigoJp', 'speaking-active');
+
+      const playWordAt = (idx) => {
+        if (storyStopRequested || idx >= wordChips.length) {
+          if (!storyStopRequested) {
+            showToast('🎉 本篇短文逐詞帶念完成！');
+          }
+          stopStoryPlayback();
+          return;
+        }
+
+        wordChips.forEach((chip, cIdx) => {
+          const isCurrent = cIdx === idx;
+          chip.classList.toggle('bg-[#3D7A80]', isCurrent);
+          chip.classList.toggle('text-white', isCurrent);
+          chip.classList.toggle('border-[#3D7A80]', isCurrent);
+          chip.classList.toggle('scale-105', isCurrent);
+          chip.classList.toggle('shadow-sm', isCurrent);
+          if (isCurrent) {
+            chip.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+
+        const targetChip = wordChips[idx];
+        speakJapanese(targetChip.dataset.speak, null, () => {
+          if (storyStopRequested) return;
+          storyPauseTimer = setTimeout(() => {
+            playWordAt(idx + 1);
+          }, 650);
+        });
+      };
+
+      playWordAt(0);
     }
 
     function renderStoryView() {
@@ -4455,7 +2378,7 @@
 
       tabsContainer.innerHTML = CONTEXTUAL_STORIES.map((st, idx) => `
         <button onclick="selectStoryScenario(${idx})"
-          class="px-3 py-2 rounded-xl text-xs font-bold text-left transition truncate ${idx === state.storyIndex ? 'bg-indigoJp text-white shadow-xs' : 'bg-paper border border-linePaper text-indigoJp hover:border-coralJp'}">
+          class="px-3 py-2 rounded-xl text-xs font-bold text-left transition truncate ${idx === state.storyIndex ? 'bg-[#3D7A80] text-white shadow-xs' : 'bg-paper border border-linePaper text-indigoJp hover:border-[#3D7A80]'}">
           ${st.tabLabel}
         </button>
       `).join('');
@@ -4463,30 +2386,84 @@
       const story = CONTEXTUAL_STORIES[state.storyIndex] || CONTEXTUAL_STORIES[0];
 
       let bodyHtml = `
-        <div class="border-b border-linePaper/80 pb-4 mb-5">
-          <h3 class="text-xl sm:text-2xl font-jp font-bold text-indigoJp">${story.titleJp}</h3>
-          <p class="text-xs text-inkLight mt-1">${story.subtitle}</p>
+        <div class="border-b border-linePaper/80 pb-4 mb-5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-jp font-bold text-indigoJp">${story.titleJp}</h3>
+            <p class="text-xs text-inkLight mt-1">${story.subtitle}</p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#EAF4F4] border border-[#C6E0E2] text-[#2F666B]">
+            💡 點擊單一平假名詞組跟讀，或按「🔊 逐字帶念本篇」
+          </span>
         </div>
-        <div class="space-y-5">
+        <div class="space-y-4">
       `;
 
-      story.paragraphs.forEach((p, i) => {
-        const safePlain = p.plainJp.replace(/'/g, "\\'");
+      story.sentences.forEach((s, sIdx) => {
+        const safeFullSpeak = s.chunks.join(' ').replace(/'/g, "\\'");
+        const chunksHtml = s.chunks.map(chunk => {
+          const safeChunk = chunk.replace(/"/g, '&quot;');
+          const safeClickChunk = chunk.replace(/'/g, "\\'");
+          return `
+            <button type="button"
+              data-speak="${safeChunk}"
+              onclick="stopStoryPlayback(); speakJapanese('${safeClickChunk}', this)"
+              class="story-word-chip px-3 py-1 rounded-xl bg-[#EAF4F4] hover:bg-[#3D7A80] hover:text-white border border-[#CBE2E4] text-[#254E52] text-sm sm:text-base font-jp font-bold transition-all duration-150 cursor-pointer">
+              ${chunk}
+            </button>
+          `;
+        }).join('');
+
         bodyHtml += `
-          <div class="rounded-2xl bg-white/90 border border-linePaper/80 p-4 space-y-2 shadow-2xs">
-            <div class="flex items-start justify-between gap-3">
-              <div class="story-reader-text text-lg sm:text-xl font-jp font-bold">
-                ${p.jpHtml}
-              </div>
-              <button onclick="speakJapanese('${safePlain}', this)"
-                class="w-9 h-9 rounded-full bg-paper hover:bg-coralJp hover:text-white text-indigoJp border border-linePaper flex items-center justify-center shrink-0 transition"
-                title="朗讀這一段">
-                🔊
+          <div data-sentence-idx="${sIdx}"
+            class="story-sentence-row rounded-2xl border border-[#DCE6E7] bg-white p-4 sm:p-5 shadow-2xs space-y-3">
+            <!-- 頂部列：句次標籤 ＋ 整句發音按鈕 -->
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-[#EAF4F4] text-[#2F666B] text-xs font-bold">
+                ${s.tag || `第 ${sIdx + 1} 句`}
+              </span>
+              <button type="button"
+                onclick="stopStoryPlayback(); speakJapanese('${safeFullSpeak}', this)"
+                class="px-3 py-1 rounded-full bg-[#3D7A80] hover:bg-[#2F6368] text-white text-xs font-bold flex items-center gap-1 shadow-2xs transition">
+                <span>▶</span><span>整句發音</span>
               </button>
             </div>
-            <div class="text-xs sm:text-sm text-inkLight pt-1 border-t border-dashed border-linePaper ${state.storyHideTranslation ? 'blur-xs select-none' : ''}">
-              ${p.zh}
+
+            <!-- 日文漢字原句 -->
+            <div class="text-lg sm:text-xl font-jp font-extrabold text-[#1E293B] tracking-wide leading-relaxed">
+              ${s.kanjiText}
             </div>
+
+            <!-- 點擊單一平假名詞組跟讀 -->
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-medium text-inkLight">點擊單一平假名詞組跟讀：</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${chunksHtml}
+              </div>
+            </div>
+
+            <!-- 羅馬拼音對照列 -->
+            <div class="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs sm:text-sm font-mono text-[#3D7A80] tracking-wide">
+              ${s.romaji}
+            </div>
+
+            <!-- 中文翻譯 -->
+            <div class="text-sm sm:text-base font-medium text-[#1E293B] ${state.storyHideTranslation ? 'blur-xs select-none' : ''}">
+              ${s.zh}
+            </div>
+
+            <!-- 帶唸小提醒（暖橘底框） -->
+            ${s.pronounceTip ? `
+              <div class="rounded-xl bg-[#FFF6EE] border border-[#F8DEC7] px-3.5 py-2 text-xs text-[#9A4D1A] leading-relaxed">
+                💡 <strong>帶唸小提醒：</strong>${s.pronounceTip}
+              </div>
+            ` : ''}
+
+            <!-- 文法解析（淡青藍底框） -->
+            ${s.grammarTip ? `
+              <div class="rounded-xl bg-[#F0F7F8] border border-[#D4E7E9] px-3.5 py-2 text-xs text-[#254E52] leading-relaxed">
+                📖 <strong>文法解析：</strong>${s.grammarTip}
+              </div>
+            ` : ''}
           </div>
         `;
       });
