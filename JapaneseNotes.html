@@ -130,6 +130,12 @@
       background: linear-gradient(135deg, #FFFDF9 0%, #F7F1E7 100%);
       box-shadow: inset 0 0 0 1.5px rgba(217, 107, 67, 0.16), 0 2px 6px rgba(44, 62, 80, 0.05);
     }
+
+    /* 日系繪本風雲朵插畫框（測驗專用） */
+    .ehon-cloud-stage {
+      background: radial-gradient(circle at 50% 42%, #F9EFE1 0%, #F4E6D0 68%, transparent 70%);
+      position: relative;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-coralJp/20 selection:text-indigoJp">
@@ -204,7 +210,7 @@
           </button>
           <button onclick="switchMode('grammar')" id="tab-grammar" 
             class="mode-tab py-1.5 px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 text-indigoJp hover:bg-white/70">
-            <span>📐</span><span>發音文法</span>
+            <span>📐</span><span>文法・顏色表</span>
           </button>
           <button onclick="switchMode('tables')" id="tab-tables" 
             class="mode-tab py-1.5 px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 text-indigoJp hover:bg-white/70">
@@ -237,8 +243,9 @@
           <select id="categorySelect" onchange="selectCategory(this.value)"
             class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-linePaper text-indigoJp focus:outline-none focus:border-coralJp">
             <option value="all">全部分類</option>
-            <option value="phrase">🗣️ 實用句型</option>
+            <option value="phrase">🗣️ 實用句型與職場禮儀</option>
             <option value="vocab">📝 課堂單字</option>
+            <option value="color">🎨 顏色專區</option>
             <option value="rule">🔤 發音・文法與文化</option>
           </select>
 
@@ -479,285 +486,189 @@
                 • <strong>な形容詞</strong>：修飾名詞時要加「な」。⚠️ <strong>「綺麗（きれい）」</strong>的「れ（え段）＋ い」屬於<strong>長音規則</strong>，字尾的「い」<strong>不單獨發音</strong>（唸 <code>ki-re-e</code>），並非い形容詞詞尾！因此它屬於<strong>な形容詞</strong>，漂亮的照片要說 <code>綺麗な写真</code>！
               </p>
             </div>
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3.5 space-y-1.5">
+              <div class="font-bold text-emerald-800">3. い形容詞「て形」連接法（去 い ＋ くて）— 第 6 堂新增</div>
+              <p class="text-indigoJp leading-relaxed">
+                兩個い形容詞連用表示「又……又……」時，第一個形容詞<strong>去掉字尾「い」＋「くて」</strong>：<br/>
+                • <code>安い、おいしい</code> → <strong><code>安くて、おいしい</code></strong>（又便宜又好吃）<br/>
+                • <code>寂しい、恋しい</code> → <strong><code>さびしくて、恋しくて</code></strong>（又寂寞又思念，《涙そうそう》歌詞）
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 單元四：日文顏色調色盤（第 2 堂 + 第 6 堂整合） -->
+        <div class="bg-white rounded-3xl border border-linePaper shadow-sm overflow-hidden">
+          <div class="bg-[#1E4E79] text-white px-5 py-3 flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-bold">四、日文顏色分類表（第 2 堂 ＋ 第 6 堂整合）</h3>
+            <span class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full">點擊色卡聽發音 🔊</span>
+          </div>
+          <div class="p-4 sm:p-5 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button onclick="speakJapanese('あか、あかい', this)" class="rounded-2xl border-2 border-rose-200 bg-rose-50/70 hover:border-rose-400 p-3.5 text-left transition flex items-center gap-3">
+                <span class="w-10 h-10 rounded-full bg-red-500 border-2 border-white shadow-xs shrink-0"></span>
+                <div>
+                  <div class="font-jp font-extrabold text-indigoJp text-base"><ruby>赤<rt>あか</rt></ruby> ／ <ruby>赤<rt>あか</rt></ruby>い</div>
+                  <div class="text-xs text-rose-700 font-bold">紅色（い形容詞型）</div>
+                  <div class="text-[11px] text-inkLight">加「い」直接修飾名詞</div>
+                </div>
+              </button>
+
+              <button onclick="speakJapanese('あお、あおい', this)" class="rounded-2xl border-2 border-sky-200 bg-sky-50/70 hover:border-sky-400 p-3.5 text-left transition flex items-center gap-3">
+                <span class="w-10 h-10 rounded-full bg-blue-500 border-2 border-white shadow-xs shrink-0"></span>
+                <div>
+                  <div class="font-jp font-extrabold text-indigoJp text-base"><ruby>青<rt>あお</rt></ruby> ／ <ruby>青<rt>あお</rt></ruby>い</div>
+                  <div class="text-xs text-sky-700 font-bold">藍色（い形容詞型）</div>
+                  <div class="text-[11px] text-inkLight">加「い」直接修飾名詞</div>
+                </div>
+              </button>
+
+              <button onclick="speakJapanese('きいろ、きいろい', this)" class="rounded-2xl border-2 border-amber-200 bg-amber-50/80 hover:border-amber-400 p-3.5 text-left transition flex items-center gap-3">
+                <span class="w-10 h-10 rounded-full bg-yellow-400 border-2 border-white shadow-xs shrink-0"></span>
+                <div>
+                  <div class="font-jp font-extrabold text-indigoJp text-base"><ruby>黄色<rt>きいろ</rt></ruby> ／ <ruby>黄色<rt>きいろ</rt></ruby>い</div>
+                  <div class="text-xs text-amber-800 font-bold">黃色（第 6 堂新增）</div>
+                  <div class="text-[11px] text-inkLight">黃色的花：黄色い花／黄色の花</div>
+                </div>
+              </button>
+            </div>
           </div>
         </div>
 
       </div>
     </section>
 
-    <!-- ==================== 模式 1.3：星期・時間・數字系統表 (Systematic Tables) ==================== -->
+    <!-- ==================== 模式 1.3：星期・時間・數字系統對照表 (Tables) ==================== -->
     <section id="view-tables" class="hidden space-y-5">
       <div class="max-w-4xl mx-auto space-y-6">
-        
-        <!-- 區塊一：星期對照表 (曜日・ようび) -->
+        <!-- 一、星期對照表 -->
         <div class="bg-white rounded-3xl border border-linePaper shadow-sm overflow-hidden">
           <div class="bg-[#1E4E79] text-white px-5 py-3 flex items-center justify-between">
-            <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">
-              <span>一、星期對照表（曜日・ようび）</span>
-            </h3>
-            <span class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full">點擊任一格可聽發音 🔊</span>
+            <h3 class="text-sm sm:text-base font-bold">一、音便與星期（曜日・ようび）</h3>
+            <span class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full">點擊任一格聽發音 🔊</span>
           </div>
-          
-          <div class="p-4 sm:p-5 space-y-4">
-            <p class="text-xs text-inkLight">
-              <strong class="text-indigoJp">星期（一～日）結構：</strong>「月・火・水・木・金・土・日」＋ <span class="text-coralJp font-bold">曜日（ようび）</span>
-            </p>
-
-            <!-- 7 欄橫向星期表 (手機可橫滑，電腦完整展開) -->
-            <div class="overflow-x-auto pb-1">
-              <div class="min-w-[600px] grid grid-cols-7 rounded-2xl border border-[#B8CCE4] overflow-hidden text-center">
-                <!-- 表頭 -->
-                <div class="bg-[#DCE6F1] text-[#1E4E79] text-xs font-bold py-2 border-r border-b border-[#B8CCE4]">星期一 (1)</div>
-                <div class="bg-[#DCE6F1] text-[#1E4E79] text-xs font-bold py-2 border-r border-b border-[#B8CCE4]">星期二 (2)</div>
-                <div class="bg-[#DCE6F1] text-[#1E4E79] text-xs font-bold py-2 border-r border-b border-[#B8CCE4]">星期三 (3)</div>
-                <div class="bg-[#DCE6F1] text-[#1E4E79] text-xs font-bold py-2 border-r border-b border-[#B8CCE4]">星期四 (4)</div>
-                <div class="bg-[#DCE6F1] text-[#1E4E79] text-xs font-bold py-2 border-r border-b border-[#B8CCE4]">星期五 (5)</div>
-                <div class="bg-[#DCE6F1] text-[#1E4E79] text-xs font-bold py-2 border-r border-b border-[#B8CCE4]">星期六 (6)</div>
-                <div class="bg-[#DCE6F1] text-[#1E4E79] text-xs font-bold py-2 border-b border-[#B8CCE4]">星期日 (7)</div>
-
-                <!-- 內容格（可點擊發音） -->
-                <button onclick="speakJapanese('げつようび', this)" class="p-2.5 bg-white hover:bg-blue-50/70 border-r border-[#B8CCE4] transition flex flex-col items-center gap-1 group">
-                  <span class="text-sm sm:text-base font-jp font-bold text-indigoJp group-hover:text-coralJp">月曜日</span>
-                  <span class="text-xs font-jp font-bold text-[#1E40AF]">げつ</span>
-                  <span class="text-[11px] font-mono text-inkLight">ge tsu</span>
-                </button>
-                <button onclick="speakJapanese('かようび', this)" class="p-2.5 bg-white hover:bg-blue-50/70 border-r border-[#B8CCE4] transition flex flex-col items-center gap-1 group">
-                  <span class="text-sm sm:text-base font-jp font-bold text-indigoJp group-hover:text-coralJp">火曜日</span>
-                  <span class="text-xs font-jp font-bold text-[#1E40AF]">か</span>
-                  <span class="text-[11px] font-mono text-inkLight">ka</span>
-                </button>
-                <button onclick="speakJapanese('すいようび', this)" class="p-2.5 bg-white hover:bg-blue-50/70 border-r border-[#B8CCE4] transition flex flex-col items-center gap-1 group">
-                  <span class="text-sm sm:text-base font-jp font-bold text-indigoJp group-hover:text-coralJp">水曜日</span>
-                  <span class="text-xs font-jp font-bold text-[#1E40AF]">すい</span>
-                  <span class="text-[11px] font-mono text-inkLight">sui</span>
-                </button>
-                <button onclick="speakJapanese('もくようび', this)" class="p-2.5 bg-amber-50/60 hover:bg-amber-100/70 border-r border-[#B8CCE4] transition flex flex-col items-center gap-1 group">
-                  <span class="text-sm sm:text-base font-jp font-bold text-indigoJp group-hover:text-coralJp">木曜日</span>
-                  <span class="text-xs font-jp font-bold text-[#1E40AF]">もく</span>
-                  <span class="text-[11px] font-mono text-inkLight">moku</span>
-                </button>
-                <button onclick="speakJapanese('きんようび', this)" class="p-2.5 bg-white hover:bg-blue-50/70 border-r border-[#B8CCE4] transition flex flex-col items-center gap-1 group">
-                  <span class="text-sm sm:text-base font-jp font-bold text-indigoJp group-hover:text-coralJp">金曜日</span>
-                  <span class="text-xs font-jp font-bold text-[#1E40AF]">きん</span>
-                  <span class="text-[11px] font-mono text-inkLight">kin</span>
-                </button>
-                <button onclick="speakJapanese('どようび', this)" class="p-2.5 bg-white hover:bg-blue-50/70 border-r border-[#B8CCE4] transition flex flex-col items-center gap-1 group">
-                  <span class="text-sm sm:text-base font-jp font-bold text-indigoJp group-hover:text-coralJp">土曜日</span>
-                  <span class="text-xs font-jp font-bold text-[#1E40AF]">ど</span>
-                  <span class="text-[11px] font-mono text-inkLight">do</span>
-                </button>
-                <button onclick="speakJapanese('にちようび', this)" class="p-2.5 bg-rose-50/40 hover:bg-rose-100/60 transition flex flex-col items-center gap-1 group">
-                  <span class="text-sm sm:text-base font-jp font-bold text-rose-700 group-hover:text-coralJp">日曜日</span>
-                  <span class="text-xs font-jp font-bold text-rose-600">にち</span>
-                  <span class="text-[11px] font-mono text-inkLight">nichi</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- 實用星期問答盒 -->
-            <div class="bg-[#F8FAFC] rounded-2xl p-3.5 border border-[#DCE6F1] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
-              <div class="space-y-1">
-                <div class="font-jp font-bold text-indigoJp">
-                  問：<ruby>今日<rt>きょう</rt></ruby><span class="text-coralJp">は</span><ruby>何曜日<rt>なんようび</rt></ruby>ですか？（今天是星期幾？）
-                </div>
-                <div class="font-jp font-bold text-indigoJp">
-                  答：<ruby>今日<rt>きょう</rt></ruby><span class="text-coralJp">は</span><ruby>木曜日<rt>もくようび</rt></ruby>です。（今天是星期四。）
-                </div>
-              </div>
-              <button onclick="speakJapanese('きょうはなんようびですか。きょうはもくようびです。', this)"
-                class="px-3 py-1.5 rounded-xl bg-white border border-linePaper hover:border-coralJp text-xs font-bold text-indigoJp shrink-0 self-start sm:self-center transition">
-                🔊 朗讀問答
+          <div class="p-4 sm:p-5 space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-7 gap-2 text-center">
+              <button onclick="speakJapanese('げつようび', this)" class="rounded-2xl border border-[#DCE6F1] bg-[#F8FAFC] hover:border-coralJp p-2.5 transition">
+                <div class="text-[11px] font-bold text-[#1E4E79]">星期一 (1)</div>
+                <div class="text-base font-jp font-extrabold text-indigoJp mt-1">月曜日</div>
+                <div class="text-xs font-jp text-coralJp font-bold">げつ</div>
               </button>
+              <button onclick="speakJapanese('かようび', this)" class="rounded-2xl border border-[#DCE6F1] bg-[#F8FAFC] hover:border-coralJp p-2.5 transition">
+                <div class="text-[11px] font-bold text-[#1E4E79]">星期二 (2)</div>
+                <div class="text-base font-jp font-extrabold text-indigoJp mt-1">火曜日</div>
+                <div class="text-xs font-jp text-coralJp font-bold">か</div>
+              </button>
+              <button onclick="speakJapanese('すいようび', this)" class="rounded-2xl border border-[#DCE6F1] bg-[#F8FAFC] hover:border-coralJp p-2.5 transition">
+                <div class="text-[11px] font-bold text-[#1E4E79]">星期三 (3)</div>
+                <div class="text-base font-jp font-extrabold text-indigoJp mt-1">水曜日</div>
+                <div class="text-xs font-jp text-coralJp font-bold">すい</div>
+              </button>
+              <button onclick="speakJapanese('もくようび', this)" class="rounded-2xl border border-[#DCE6F1] bg-[#F8FAFC] hover:border-coralJp p-2.5 transition">
+                <div class="text-[11px] font-bold text-[#1E4E79]">星期四 (4)</div>
+                <div class="text-base font-jp font-extrabold text-indigoJp mt-1">木曜日</div>
+                <div class="text-xs font-jp text-coralJp font-bold">もく</div>
+              </button>
+              <button onclick="speakJapanese('きんようび', this)" class="rounded-2xl border border-[#DCE6F1] bg-[#F8FAFC] hover:border-coralJp p-2.5 transition">
+                <div class="text-[11px] font-bold text-[#1E4E79]">星期五 (5)</div>
+                <div class="text-base font-jp font-extrabold text-indigoJp mt-1">金曜日</div>
+                <div class="text-xs font-jp text-coralJp font-bold">きん</div>
+              </button>
+              <button onclick="speakJapanese('どようび', this)" class="rounded-2xl border border-[#DCE6F1] bg-[#F8FAFC] hover:border-coralJp p-2.5 transition">
+                <div class="text-[11px] font-bold text-[#1E4E79]">星期六 (6)</div>
+                <div class="text-base font-jp font-extrabold text-indigoJp mt-1">土曜日</div>
+                <div class="text-xs font-jp text-coralJp font-bold">ど</div>
+              </button>
+              <button onclick="speakJapanese('にちようび', this)" class="rounded-2xl border border-[#DCE6F1] bg-[#F8FAFC] hover:border-coralJp p-2.5 transition col-span-2 sm:col-span-1">
+                <div class="text-[11px] font-bold text-rose-700">星期日 (7)</div>
+                <div class="text-base font-jp font-extrabold text-indigoJp mt-1">日曜日</div>
+                <div class="text-xs font-jp text-coralJp font-bold">にち</div>
+              </button>
+            </div>
+            <div class="bg-[#F8FAFC] rounded-2xl p-3 border border-[#DCE6F1] flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <div>
+                <span class="font-bold text-[#1E4E79]">問：</span><span class="font-jp font-bold text-indigoJp">今日は何曜日ですか？</span>（今天星期幾？）
+              </div>
+              <button onclick="speakJapanese('きょうはなんようびですか', this)" class="px-2.5 py-1 rounded-lg bg-white border border-linePaper text-xs font-bold text-coralJp hover:bg-coralJp hover:text-white transition">🔊 聽問句</button>
             </div>
           </div>
         </div>
 
-        <!-- 區塊二：時間順序軸（前天 → 昨天 → 今天 → 明天 → 下週） -->
+        <!-- 二、時間順序對照表 -->
         <div class="bg-white rounded-3xl border border-linePaper shadow-sm overflow-hidden">
-          <div class="bg-[#1E4E79] text-white px-5 py-3 flex items-center justify-between">
+          <div class="bg-[#1E4E79] text-white px-5 py-3">
             <h3 class="text-sm sm:text-base font-bold">二、時間順序對照表（前天 → 昨天 → 今天 → 明天 → 下週）</h3>
-            <span class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full">課堂已學時間詞彙</span>
           </div>
-
-          <div class="p-4 sm:p-5">
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-              <button onclick="speakJapanese('おととい', this)" class="rounded-2xl border border-[#B8CCE4] bg-[#F8FAFC] hover:bg-white hover:border-coralJp p-3 text-left transition flex flex-col justify-between gap-1.5 group">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#DCE6F1] text-[#1E4E79] self-start">前天 (-2)</span>
-                <div>
-                  <div class="text-lg font-jp font-extrabold text-[#1E40AF] group-hover:text-coralJp">おととい</div>
-                  <div class="text-xs font-jp font-bold text-indigoJp">一昨日</div>
-                </div>
-                <span class="text-[10px] text-inkLight">特殊讀音，整體記憶</span>
+          <div class="p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+              <button onclick="speakJapanese('おととい', this)" class="rounded-2xl border border-[#DCE6F1] bg-[#F8FAFC] hover:border-coralJp p-3 transition">
+                <div class="text-xs font-bold text-inkLight">前天</div>
+                <div class="text-lg font-jp font-extrabold text-indigoJp mt-1"><ruby>一昨日<rt>おととい</rt></ruby></div>
               </button>
-
-              <button onclick="speakJapanese('きのう', this)" class="rounded-2xl border border-[#B8CCE4] bg-[#F8FAFC] hover:bg-white hover:border-coralJp p-3 text-left transition flex flex-col justify-between gap-1.5 group">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#DCE6F1] text-[#1E4E79] self-start">昨天 (-1)</span>
-                <div>
-                  <div class="text-lg font-jp font-extrabold text-[#1E40AF] group-hover:text-coralJp">きのう</div>
-                  <div class="text-xs font-jp font-bold text-indigoJp">昨日</div>
-                </div>
-                <span class="text-[10px] text-coralJp font-medium">お段＋う長音 (ki-no-u)</span>
+              <button onclick="speakJapanese('きのう', this)" class="rounded-2xl border border-[#DCE6F1] bg-[#F8FAFC] hover:border-coralJp p-3 transition">
+                <div class="text-xs font-bold text-inkLight">昨天</div>
+                <div class="text-lg font-jp font-extrabold text-indigoJp mt-1"><ruby>昨日<rt>きのう</rt></ruby></div>
               </button>
-
-              <button onclick="speakJapanese('きょう', this)" class="rounded-2xl border-2 border-coralJp/50 bg-coralJp/[0.04] hover:bg-white hover:border-coralJp p-3 text-left transition flex flex-col justify-between gap-1.5 group">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-coralJp text-white self-start">今天 (0)</span>
-                <div>
-                  <div class="text-lg font-jp font-extrabold text-coralJp">きょう</div>
-                  <div class="text-xs font-jp font-bold text-indigoJp">今日</div>
-                </div>
-                <span class="text-[10px] text-inkLight">拗音 きょ＋う (kyou)</span>
+              <button onclick="speakJapanese('きょう', this)" class="rounded-2xl border-2 border-coralJp/50 bg-coralJp/5 hover:border-coralJp p-3 transition">
+                <div class="text-xs font-bold text-coralJp">今天</div>
+                <div class="text-lg font-jp font-extrabold text-indigoJp mt-1"><ruby>今日<rt>きょう</rt></ruby></div>
               </button>
-
-              <button onclick="speakJapanese('あした', this)" class="rounded-2xl border border-[#B8CCE4] bg-[#F8FAFC] hover:bg-white hover:border-coralJp p-3 text-left transition flex flex-col justify-between gap-1.5 group">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#DCE6F1] text-[#1E4E79] self-start">明天 (+1)</span>
-                <div>
-                  <div class="text-lg font-jp font-extrabold text-[#1E40AF] group-hover:text-coralJp">あした</div>
-                  <div class="text-xs font-jp font-bold text-indigoJp">明日</div>
-                </div>
-                <span class="text-[10px] text-inkLight">口語最常用 (a-shi-ta)</span>
+              <button onclick="speakJapanese('あした', this)" class="rounded-2xl border border-[#DCE6F1] bg-[#F8FAFC] hover:border-coralJp p-3 transition">
+                <div class="text-xs font-bold text-inkLight">明天</div>
+                <div class="text-lg font-jp font-extrabold text-indigoJp mt-1"><ruby>明日<rt>あした</rt></ruby></div>
               </button>
-
-              <button onclick="speakJapanese('らいしゅう', this)" class="col-span-2 sm:col-span-1 rounded-2xl border border-[#B8CCE4] bg-[#F8FAFC] hover:bg-white hover:border-coralJp p-3 text-left transition flex flex-col justify-between gap-1.5 group">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sageJp/20 text-sageJp self-start">下週 (+7)</span>
-                <div>
-                  <div class="text-lg font-jp font-extrabold text-[#1E40AF] group-hover:text-coralJp">らいしゅう</div>
-                  <div class="text-xs font-jp font-bold text-indigoJp">来週</div>
-                </div>
-                <span class="text-[10px] text-inkLight">拗音 しゅ＋う長音</span>
+              <button onclick="speakJapanese('らいしゅう', this)" class="rounded-2xl border border-[#DCE6F1] bg-[#F8FAFC] hover:border-coralJp p-3 transition col-span-2 sm:col-span-1">
+                <div class="text-xs font-bold text-inkLight">下週</div>
+                <div class="text-lg font-jp font-extrabold text-indigoJp mt-1"><ruby>来週<rt>らいしゅう</rt></ruby></div>
               </button>
             </div>
 
-            <!-- 實用時間會話例句區 -->
-            <div class="mt-4 bg-[#F8FAFC] rounded-2xl p-3.5 sm:p-4 border border-[#DCE6F1] space-y-2.5">
-              <div class="text-xs font-bold text-[#1E4E79] flex items-center gap-1.5">
-                <span>💬 實用時間會話例句（點擊喇叭可聽發音）</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
-                <button onclick="speakJapanese('またあした', this)" class="p-2.5 rounded-xl bg-white border border-linePaper hover:border-coralJp text-left transition flex items-center justify-between gap-2 group">
-                  <div>
-                    <div class="font-jp font-bold text-indigoJp group-hover:text-coralJp">また<ruby>明日<rt>あした</rt></ruby>！</div>
-                    <div class="text-[11px] text-inkLight">明天見！（下課・下班道別）</div>
-                  </div>
-                  <span class="text-xs opacity-60 group-hover:opacity-100">🔊</span>
-                </button>
-
-                <button onclick="speakJapanese('またらいしゅう', this)" class="p-2.5 rounded-xl bg-white border border-linePaper hover:border-coralJp text-left transition flex items-center justify-between gap-2 group">
-                  <div>
-                    <div class="font-jp font-bold text-indigoJp group-hover:text-coralJp">また<ruby>来週<rt>らいしゅう</rt></ruby>！</div>
-                    <div class="text-[11px] text-inkLight">下週見！（每週上課道別）</div>
-                  </div>
-                  <span class="text-xs opacity-60 group-hover:opacity-100">🔊</span>
-                </button>
-
-                <button onclick="speakJapanese('きょうはいいてんきですね', this)" class="p-2.5 rounded-xl bg-white border border-linePaper hover:border-coralJp text-left transition flex items-center justify-between gap-2 group">
-                  <div>
-                    <div class="font-jp font-bold text-indigoJp group-hover:text-coralJp"><ruby>今日<rt>きょう</rt></ruby><span class="text-coralJp">は</span>いい<ruby>天気<rt>てんき</rt></ruby>ですね。</div>
-                    <div class="text-[11px] text-inkLight">今天天氣真好呢！</div>
-                  </div>
-                  <span class="text-xs opacity-60 group-hover:opacity-100">🔊</span>
-                </button>
-
-                <button onclick="speakJapanese('きのうはあめでした', this)" class="p-2.5 rounded-xl bg-white border border-linePaper hover:border-coralJp text-left transition flex items-center justify-between gap-2 group">
-                  <div>
-                    <div class="font-jp font-bold text-indigoJp group-hover:text-coralJp"><ruby>昨日<rt>きのう</rt></ruby><span class="text-coralJp">は</span><ruby>雨<rt>あめ</rt></ruby>でした。</div>
-                    <div class="text-[11px] text-inkLight">昨天下雨了。（過去式 でした）</div>
-                  </div>
-                  <span class="text-xs opacity-60 group-hover:opacity-100">🔊</span>
-                </button>
-              </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <button onclick="speakJapanese('またあした', this)" class="text-left rounded-2xl border border-linePaper bg-paper/70 hover:border-coralJp p-3 flex items-center justify-between gap-2 transition">
+                <div>
+                  <div class="font-jp font-bold text-indigoJp text-sm sm:text-base">また<ruby>明日<rt>あした</rt></ruby>！</div>
+                  <div class="text-xs text-inkLight">明天見！</div>
+                </div>
+                <span class="text-xs shrink-0">🔊</span>
+              </button>
+              <button onclick="speakJapanese('またらいしゅう', this)" class="text-left rounded-2xl border border-linePaper bg-paper/70 hover:border-coralJp p-3 flex items-center justify-between gap-2 transition">
+                <div>
+                  <div class="font-jp font-bold text-indigoJp text-sm sm:text-base">また<ruby>来週<rt>らいしゅう</rt></ruby>！</div>
+                  <div class="text-xs text-inkLight">下週見！</div>
+                </div>
+                <span class="text-xs shrink-0">🔊</span>
+              </button>
             </div>
           </div>
         </div>
 
-        <!-- 區塊三：數字與百千萬音變表 -->
+        <!-- 三、基本數字與百千萬音變表 -->
         <div class="bg-white rounded-3xl border border-linePaper shadow-sm overflow-hidden">
-          <div class="bg-[#1E4E79] text-white px-5 py-3 flex items-center justify-between">
+          <div class="bg-[#1E4E79] text-white px-5 py-3">
             <h3 class="text-sm sm:text-base font-bold">三、基本數字（1～10）與百・千・萬音變表</h3>
-            <span class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full">標示 ★ 為課堂筆記已出現</span>
           </div>
-
-          <div class="p-4 sm:p-5 space-y-5">
-            <!-- 1~10 數字網格 -->
-            <div>
-              <div class="text-xs font-bold text-indigoJp mb-2">1. 基本數字 1 ～ 10（補齊完整順序對照，點擊可聽發音）</div>
-              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                <button onclick="speakJapanese('いち', this)" class="p-2.5 rounded-xl border-2 border-coralJp/30 bg-coralJp/[0.03] hover:border-coralJp text-left transition">
-                  <div class="flex items-center justify-between"><span class="font-bold text-indigoJp">1（一）</span><span class="text-[10px] text-coralJp font-bold">★ 筆記</span></div>
-                  <div class="text-base font-jp font-extrabold text-[#1E40AF]">いち <span class="text-xs font-mono font-normal text-inkLight">(ichi)</span></div>
-                </button>
-                <button onclick="speakJapanese('に', this)" class="p-2.5 rounded-xl border border-linePaper bg-paper/40 hover:border-coralJp text-left transition">
-                  <div class="flex items-center justify-between"><span class="font-bold text-indigoJp">2（二）</span><span class="text-[10px] text-inkLight">補齊</span></div>
-                  <div class="text-base font-jp font-extrabold text-[#1E40AF]">に <span class="text-xs font-mono font-normal text-inkLight">(ni)</span></div>
-                </button>
-                <button onclick="speakJapanese('さん', this)" class="p-2.5 rounded-xl border-2 border-coralJp/30 bg-coralJp/[0.03] hover:border-coralJp text-left transition">
-                  <div class="flex items-center justify-between"><span class="font-bold text-indigoJp">3（三）</span><span class="text-[10px] text-coralJp font-bold">★ 筆記</span></div>
-                  <div class="text-base font-jp font-extrabold text-[#1E40AF]">さん <span class="text-xs font-mono font-normal text-inkLight">(san)</span></div>
-                </button>
-                <button onclick="speakJapanese('よん', this)" class="p-2.5 rounded-xl border border-linePaper bg-paper/40 hover:border-coralJp text-left transition">
-                  <div class="flex items-center justify-between"><span class="font-bold text-indigoJp">4（四）</span><span class="text-[10px] text-inkLight">補齊</span></div>
-                  <div class="text-base font-jp font-extrabold text-[#1E40AF]">よん / し <span class="text-xs font-mono font-normal text-inkLight">(yon)</span></div>
-                </button>
-                <button onclick="speakJapanese('ご', this)" class="p-2.5 rounded-xl border-2 border-coralJp/30 bg-coralJp/[0.03] hover:border-coralJp text-left transition">
-                  <div class="flex items-center justify-between"><span class="font-bold text-indigoJp">5（五）</span><span class="text-[10px] text-coralJp font-bold">★ 筆記</span></div>
-                  <div class="text-base font-jp font-extrabold text-[#1E40AF]">ご <span class="text-xs font-mono font-normal text-inkLight">(go)</span></div>
-                </button>
-                <button onclick="speakJapanese('ろく', this)" class="p-2.5 rounded-xl border border-linePaper bg-paper/40 hover:border-coralJp text-left transition">
-                  <div class="flex items-center justify-between"><span class="font-bold text-indigoJp">6（六）</span><span class="text-[10px] text-inkLight">補齊</span></div>
-                  <div class="text-base font-jp font-extrabold text-[#1E40AF]">ろく <span class="text-xs font-mono font-normal text-inkLight">(roku)</span></div>
-                </button>
-                <button onclick="speakJapanese('しち', this)" class="p-2.5 rounded-xl border-2 border-coralJp/30 bg-coralJp/[0.03] hover:border-coralJp text-left transition">
-                  <div class="flex items-center justify-between"><span class="font-bold text-indigoJp">7（七）</span><span class="text-[10px] text-coralJp font-bold">★ 筆記</span></div>
-                  <div class="text-base font-jp font-extrabold text-[#1E40AF]">しち / なな <span class="text-xs font-mono font-normal text-inkLight">(shichi)</span></div>
-                </button>
-                <button onclick="speakJapanese('はち', this)" class="p-2.5 rounded-xl border border-linePaper bg-paper/40 hover:border-coralJp text-left transition">
-                  <div class="flex items-center justify-between"><span class="font-bold text-indigoJp">8（八）</span><span class="text-[10px] text-inkLight">補齊</span></div>
-                  <div class="text-base font-jp font-extrabold text-[#1E40AF]">はち <span class="text-xs font-mono font-normal text-inkLight">(hachi)</span></div>
-                </button>
-                <button onclick="speakJapanese('きゅう', this)" class="p-2.5 rounded-xl border-2 border-coralJp/30 bg-coralJp/[0.03] hover:border-coralJp text-left transition">
-                  <div class="flex items-center justify-between"><span class="font-bold text-indigoJp">9（九）</span><span class="text-[10px] text-coralJp font-bold">★ 筆記</span></div>
-                  <div class="text-base font-jp font-extrabold text-[#1E40AF]">きゅう / く <span class="text-xs font-mono font-normal text-inkLight">(kyuu)</span></div>
-                </button>
-                <button onclick="speakJapanese('じゅう', this)" class="p-2.5 rounded-xl border-2 border-coralJp/30 bg-coralJp/[0.03] hover:border-coralJp text-left transition">
-                  <div class="flex items-center justify-between"><span class="font-bold text-indigoJp">10（十）</span><span class="text-[10px] text-coralJp font-bold">★ 筆記</span></div>
-                  <div class="text-base font-jp font-extrabold text-[#1E40AF]">じゅう <span class="text-xs font-mono font-normal text-inkLight">(juu)</span></div>
-                </button>
-              </div>
+          <div class="p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-5 gap-2 text-center">
+              <button onclick="speakJapanese('いち', this)" class="rounded-xl border border-linePaper bg-[#F8FAFC] hover:border-coralJp p-2"><div class="text-[11px] text-inkLight">1</div><div class="font-jp font-extrabold text-indigoJp">一</div><div class="text-[11px] font-jp text-coralJp">いち</div></button>
+              <button onclick="speakJapanese('に', this)" class="rounded-xl border border-dashed border-linePaper bg-paper/50 hover:border-coralJp p-2"><div class="text-[11px] text-inkLight">2</div><div class="font-jp font-extrabold text-indigoJp">二</div><div class="text-[11px] font-jp text-inkLight">に</div></button>
+              <button onclick="speakJapanese('さん', this)" class="rounded-xl border border-linePaper bg-[#F8FAFC] hover:border-coralJp p-2"><div class="text-[11px] text-inkLight">3</div><div class="font-jp font-extrabold text-indigoJp">三</div><div class="text-[11px] font-jp text-coralJp">さん</div></button>
+              <button onclick="speakJapanese('よん', this)" class="rounded-xl border border-dashed border-linePaper bg-paper/50 hover:border-coralJp p-2"><div class="text-[11px] text-inkLight">4</div><div class="font-jp font-extrabold text-indigoJp">四</div><div class="text-[11px] font-jp text-inkLight">よん/し</div></button>
+              <button onclick="speakJapanese('ご', this)" class="rounded-xl border border-linePaper bg-[#F8FAFC] hover:border-coralJp p-2"><div class="text-[11px] text-inkLight">5</div><div class="font-jp font-extrabold text-indigoJp">五</div><div class="text-[11px] font-jp text-coralJp">ご</div></button>
+              <button onclick="speakJapanese('ろく', this)" class="rounded-xl border border-dashed border-linePaper bg-paper/50 hover:border-coralJp p-2"><div class="text-[11px] text-inkLight">6</div><div class="font-jp font-extrabold text-indigoJp">六</div><div class="text-[11px] font-jp text-inkLight">ろく</div></button>
+              <button onclick="speakJapanese('しち', this)" class="rounded-xl border border-linePaper bg-[#F8FAFC] hover:border-coralJp p-2"><div class="text-[11px] text-inkLight">7</div><div class="font-jp font-extrabold text-indigoJp">七</div><div class="text-[11px] font-jp text-coralJp">しち/なな</div></button>
+              <button onclick="speakJapanese('はち', this)" class="rounded-xl border border-linePaper bg-[#F8FAFC] hover:border-coralJp p-2"><div class="text-[11px] text-inkLight">8</div><div class="font-jp font-extrabold text-indigoJp">八</div><div class="text-[11px] font-jp text-coralJp">はち</div></button>
+              <button onclick="speakJapanese('きゅう', this)" class="rounded-xl border border-linePaper bg-[#F8FAFC] hover:border-coralJp p-2"><div class="text-[11px] text-inkLight">9</div><div class="font-jp font-extrabold text-indigoJp">九</div><div class="text-[11px] font-jp text-coralJp">きゅう/く</div></button>
+              <button onclick="speakJapanese('じゅう', this)" class="rounded-xl border border-linePaper bg-[#F8FAFC] hover:border-coralJp p-2"><div class="text-[11px] text-inkLight">10</div><div class="font-jp font-extrabold text-indigoJp">十</div><div class="text-[11px] font-jp text-coralJp">じゅう</div></button>
             </div>
-
-            <!-- 百・千・萬與音變重點 -->
-            <div>
-              <div class="text-xs font-bold text-indigoJp mb-2">2. 百・千・萬 與「百」的特殊音變（第 1 堂筆記重點）</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-                <button onclick="speakJapanese('ひゃく', this)" class="p-3 rounded-xl border border-[#B8CCE4] bg-[#F8FAFC] hover:border-coralJp text-left transition">
-                  <div class="text-xs text-inkLight font-bold">100（基本形）</div>
-                  <div class="text-base font-jp font-bold text-indigoJp">百：<span class="text-[#1E40AF]">ひゃく</span></div>
-                  <div class="text-[11px] text-inkLight mt-0.5">100円＝ひゃくえん</div>
-                </button>
-                <button onclick="speakJapanese('さんびゃく', this)" class="p-3 rounded-xl border-2 border-rose-200 bg-rose-50/60 hover:border-rose-400 text-left transition">
-                  <div class="text-xs text-rose-600 font-bold">300（⭐ 濁音變）</div>
-                  <div class="text-base font-jp font-bold text-indigoJp">三百：さん<span class="text-rose-600 underline">びゃく</span></div>
-                  <div class="text-[11px] text-rose-700 mt-0.5">ひゃく → びゃく</div>
-                </button>
-                <button onclick="speakJapanese('ろっぴゃく', this)" class="p-3 rounded-xl border-2 border-rose-200 bg-rose-50/60 hover:border-rose-400 text-left transition">
-                  <div class="text-xs text-rose-600 font-bold">600（⭐ 促音＋半濁音）</div>
-                  <div class="text-base font-jp font-bold text-indigoJp">六百：ろ<span class="text-rose-600 underline">っぴゃく</span></div>
-                  <div class="text-[11px] text-rose-700 mt-0.5">ろく＋ひゃく 縮音</div>
-                </button>
-                <button onclick="speakJapanese('せん', this)" class="p-3 rounded-xl border border-[#B8CCE4] bg-[#F8FAFC] hover:border-coralJp text-left transition">
-                  <div class="text-xs text-inkLight font-bold">1,000</div>
-                  <div class="text-base font-jp font-bold text-indigoJp">千：<span class="text-[#1E40AF]">せん</span></div>
-                  <div class="text-[11px] text-inkLight mt-0.5">sen</div>
-                </button>
-                <button onclick="speakJapanese('まん', this)" class="p-3 rounded-xl border border-[#B8CCE4] bg-[#F8FAFC] hover:border-coralJp text-left transition">
-                  <div class="text-xs text-inkLight font-bold">10,000</div>
-                  <div class="text-base font-jp font-bold text-indigoJp">万：<span class="text-[#1E40AF]">まん</span></div>
-                  <div class="text-[11px] text-inkLight mt-0.5">man（一万＝いちまん）</div>
-                </button>
-              </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center pt-1">
+              <button onclick="speakJapanese('ひゃく', this)" class="rounded-xl border border-linePaper bg-[#F8FAFC] hover:border-coralJp p-2.5"><div class="text-xs font-bold text-[#1E4E79]">100</div><div class="font-jp font-extrabold text-indigoJp">百</div><div class="text-xs font-jp text-indigoJp">ひゃく</div></button>
+              <button onclick="speakJapanese('さんびゃく', this)" class="rounded-xl border-2 border-rose-200 bg-rose-50/70 hover:border-rose-400 p-2.5"><div class="text-xs font-bold text-rose-700">300 ⭐音變</div><div class="font-jp font-extrabold text-indigoJp">三百</div><div class="text-xs font-jp text-rose-600 font-bold">さんびゃく</div></button>
+              <button onclick="speakJapanese('ろっぴゃく', this)" class="rounded-xl border-2 border-rose-200 bg-rose-50/70 hover:border-rose-400 p-2.5"><div class="text-xs font-bold text-rose-700">600 ⭐音變</div><div class="font-jp font-extrabold text-indigoJp">六百</div><div class="text-xs font-jp text-rose-600 font-bold">ろっぴゃく</div></button>
+              <button onclick="speakJapanese('せん', this)" class="rounded-xl border border-linePaper bg-[#F8FAFC] hover:border-coralJp p-2.5"><div class="text-xs font-bold text-[#1E4E79]">1,000</div><div class="font-jp font-extrabold text-indigoJp">千</div><div class="text-xs font-jp text-indigoJp">せん</div></button>
+              <button onclick="speakJapanese('いちまん', this)" class="rounded-xl border border-linePaper bg-[#F8FAFC] hover:border-coralJp p-2.5 col-span-2 sm:col-span-1"><div class="text-xs font-bold text-[#1E4E79]">10,000</div><div class="font-jp font-extrabold text-indigoJp">一万</div><div class="text-xs font-jp text-indigoJp">いちまん</div></button>
             </div>
           </div>
         </div>
-
       </div>
     </section>
 
@@ -896,19 +807,32 @@
       <div class="max-w-xl mx-auto bg-white rounded-3xl border border-linePaper shadow-sm p-5 sm:p-7">
         
         <!-- 測驗開始畫面 -->
-        <div id="quizStartScreen" class="text-center py-6 space-y-5">
-          <div class="w-16 h-16 rounded-2xl bg-coralJp/15 text-coralJp mx-auto flex items-center justify-center text-3xl">
-            🎯
+        <div id="quizStartScreen" class="text-center py-5 space-y-5">
+          <div class="w-16 h-16 rounded-2xl bg-[#5BB947]/15 text-[#439E31] mx-auto flex items-center justify-center text-3xl shadow-2xs">
+            🖼️
           </div>
           <div>
-            <h3 class="text-xl font-bold text-indigoJp">隨堂小測驗</h3>
-            <p class="text-sm text-inkLight mt-1">系統將從目前選擇的課程與分類中隨機出題（包含日翻中、中翻日與聽力辨識）</p>
+            <h3 class="text-xl font-bold text-indigoJp">繪本風隨堂小測驗</h3>
+            <p class="text-xs sm:text-sm text-inkLight mt-1">搭配可愛插畫與 2×2 糖果色數字選項卡，練習日文直覺反應！</p>
           </div>
-          <div class="flex justify-center gap-3 pt-2">
-            <button onclick="startQuiz(5)" class="px-5 py-2.5 rounded-xl bg-paper border border-linePaper text-indigoJp font-bold text-sm hover:border-coralJp transition">
+
+          <!-- 測驗模式切換：綜合題型 vs 純看圖猜日文 -->
+          <div class="max-w-sm mx-auto bg-paper p-1.5 rounded-2xl border border-linePaper grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="setQuizModeType('mixed')" id="qmode-mixed"
+              class="py-2 px-2.5 rounded-xl text-xs font-bold bg-indigoJp text-white shadow-2xs transition">
+              🎯 綜合題型（看圖＋聽力）
+            </button>
+            <button type="button" onclick="setQuizModeType('pic2jp')" id="qmode-pic2jp"
+              class="py-2 px-2.5 rounded-xl text-xs font-bold text-indigoJp hover:bg-white/70 transition">
+              🖼️ 純看圖猜日文
+            </button>
+          </div>
+
+          <div class="flex justify-center gap-3 pt-1">
+            <button onclick="startQuiz(5)" class="px-5 py-2.5 rounded-xl bg-paper border border-linePaper text-indigoJp font-bold text-sm hover:border-[#5BB947] transition">
               快速 5 題
             </button>
-            <button onclick="startQuiz(10)" class="px-6 py-2.5 rounded-xl bg-coralJp text-white font-bold text-sm hover:bg-coralJp/90 transition shadow-sm">
+            <button onclick="startQuiz(10)" class="px-6 py-2.5 rounded-xl bg-[#5BB947] text-white font-bold text-sm hover:bg-[#4EA33C] transition shadow-sm">
               完整 10 題挑戰
             </button>
           </div>
@@ -918,24 +842,31 @@
         <div id="quizPlayScreen" class="hidden space-y-5">
           <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-inkLight border-b border-linePaper pb-3">
             <span id="quizProgressLabel">第 1 / 10 題</span>
-            <span id="quizScoreLabel" class="text-sageJp">目前得分：0</span>
+            <span id="quizScoreLabel" class="text-[#439E31]">目前得分：0</span>
           </div>
 
-          <div class="py-2">
-            <span id="quizTypeBadge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-indigoJp/10 text-indigoJp mb-2">日文選中文</span>
-            <div class="flex items-center gap-3.5">
-              <div id="quizVisualSticker" class="shrink-0"></div>
-              <div id="quizQuestionPrompt" class="text-2xl sm:text-3xl font-jp font-bold text-indigoJp leading-snug">
-                <!-- 題目內容 -->
-              </div>
+          <!-- 繪本風題目與中央大插畫舞台 -->
+          <div class="text-center space-y-3 py-1">
+            <div class="flex items-center justify-center gap-2">
+              <span id="quizTypeBadge" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigoJp/10 text-indigoJp">🖼️ 看圖猜日文</span>
+              <button id="quizAudioBtn" onclick="speakQuizPrompt(this)" class="hidden px-3 py-1 rounded-full bg-coralJp text-white text-xs font-bold items-center gap-1 shadow-2xs hover:bg-coralJp/90 transition">
+                <span>🔊 聽發音</span>
+              </button>
             </div>
-            <button id="quizAudioBtn" onclick="speakQuizPrompt(this)" class="hidden mt-3 px-4 py-2 rounded-xl bg-coralJp text-white text-sm font-bold items-center gap-1.5 shadow-xs">
-              <span>🔊 點擊播放題目發音</span>
-            </button>
+
+            <div id="quizQuestionPrompt" class="text-2xl sm:text-3xl font-jp font-extrabold text-indigoJp tracking-wide leading-snug">
+              <!-- 題目內容，如：これはなんですか？ -->
+            </div>
+
+            <!-- 中央雲朵小草地大插畫框 -->
+            <div id="quizVisualSticker" class="flex justify-center pt-1">
+              <!-- 由 JS 動態渲染繪本插畫舞台 -->
+            </div>
           </div>
 
-          <div id="quizOptions" class="space-y-2.5">
-            <!-- 四個選項按鈕 -->
+          <!-- 2x2 糖果色數字徽章選項網格 -->
+          <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <!-- 四個 1. 2. 3. 4. 糖果色按鈕 -->
           </div>
 
           <!-- 答題回饋與解析 -->
@@ -944,7 +875,7 @@
             <div id="quizFeedbackNote" class="text-xs sm:text-sm opacity-90"></div>
           </div>
 
-          <button id="quizNextBtn" onclick="nextQuizQuestion()" class="hidden w-full py-3 rounded-2xl bg-indigoJp text-white font-bold text-sm hover:bg-indigoJp/90 transition">
+          <button id="quizNextBtn" onclick="nextQuizQuestion()" class="hidden w-full py-3 rounded-2xl bg-indigoJp text-white font-bold text-sm hover:bg-indigoJp/90 transition shadow-xs">
             下一題 →
           </button>
         </div>
@@ -1042,32 +973,248 @@
   <script>
     /**
      * ============================================================================
-     * 課程資料庫 (BUILTIN_LESSONS)
+     * 視覺插畫貼紙對應 (getVisualBadgeHtml & 原創可愛 SVG 插畫)
+     * ============================================================================
+     */
+    const TOTORO_SVG = `
+      <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <!-- 頭頂小荷葉傘 -->
+        <path d="M42 24 Q60 12 78 24 Q60 30 42 24 Z" fill="#5BB947" stroke="#3D8B2C" stroke-width="2"/>
+        <path d="M60 23 L60 31" stroke="#3D8B2C" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- 尖尖長耳朵 -->
+        <path d="M39 36 L34 15 L47 31 Z" fill="#7D8590" stroke="#4B5563" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M81 36 L86 15 L73 31 Z" fill="#7D8590" stroke="#4B5563" stroke-width="2" stroke-linejoin="round"/>
+        <!-- 圓滾滾灰身體 -->
+        <ellipse cx="60" cy="70" rx="34" ry="38" fill="#7D8590" stroke="#4B5563" stroke-width="2.2"/>
+        <!-- 米白大肚皮 -->
+        <ellipse cx="60" cy="77" rx="25" ry="25" fill="#F6F1E3"/>
+        <!-- 肚皮上的經典灰月牙花紋 -->
+        <path d="M46 67 Q50 62 54 67" fill="none" stroke="#6B7280" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M56 65 Q60 60 64 65" fill="none" stroke="#6B7280" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M66 67 Q70 62 74 67" fill="none" stroke="#6B7280" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M51 75 Q55 70 59 75" fill="none" stroke="#6B7280" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M61 75 Q65 70 69 75" fill="none" stroke="#6B7280" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- 圓圓大眼睛 -->
+        <circle cx="46" cy="45" r="5.5" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+        <circle cx="46.5" cy="45" r="2.5" fill="#1F2937"/>
+        <circle cx="74" cy="45" r="5.5" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+        <circle cx="73.5" cy="45" r="2.5" fill="#1F2937"/>
+        <!-- 小鼻子與鬍鬚 -->
+        <ellipse cx="60" cy="48" rx="3.2" ry="2" fill="#374151"/>
+        <line x1="22" y1="48" x2="35" y2="50" stroke="#374151" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="21" y1="54" x2="35" y2="54" stroke="#374151" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="85" y1="50" x2="98" y2="48" stroke="#374151" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="85" y1="54" x2="99" y2="54" stroke="#374151" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const TONKATSU_SVG = `
+      <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <!-- 白色日式橢圓餐盤 -->
+        <ellipse cx="60" cy="70" rx="50" ry="32" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.5"/>
+        <ellipse cx="60" cy="69" rx="42" ry="25" fill="none" stroke="#E2E8F0" stroke-width="1.2"/>
+        <!-- 翠綠高麗菜絲堆 -->
+        <path d="M22 65 Q28 45 48 50 Q55 58 45 68 Q28 70 22 65 Z" fill="#86EFAC" stroke="#22C55E" stroke-width="1.5"/>
+        <path d="M26 60 Q36 52 46 57 M28 64 Q38 58 44 63" fill="none" stroke="#16A34A" stroke-width="1.3" stroke-linecap="round"/>
+        <!-- 小番茄與檸檬片 -->
+        <circle cx="30" cy="71" r="5" fill="#EF4444" stroke="#B91C1C" stroke-width="1.2"/>
+        <path d="M84 54 A9 9 0 0 1 95 65 Z" fill="#FDE047" stroke="#EAB308" stroke-width="1.3"/>
+        <!-- 金黃酥脆厚切炸豬排（5片斜切排列） -->
+        <g stroke="#B45309" stroke-width="1.8" stroke-linejoin="round">
+          <rect x="36" y="62" width="11" height="24" rx="4" transform="rotate(-12 36 62)" fill="#F59E0B"/>
+          <rect x="46" y="60" width="11" height="25" rx="4" transform="rotate(-12 46 60)" fill="#FBBF24"/>
+          <rect x="56" y="58" width="11" height="25" rx="4" transform="rotate(-12 56 58)" fill="#F59E0B"/>
+          <rect x="66" y="56" width="11" height="25" rx="4" transform="rotate(-12 66 56)" fill="#FBBF24"/>
+          <rect x="76" y="54" width="11" height="24" rx="4" transform="rotate(-12 76 54)" fill="#F59E0B"/>
+        </g>
+        <!-- 麵衣酥脆顆粒點綴 -->
+        <g fill="#FEF3C7">
+          <circle cx="43" cy="68" r="1.2"/><circle cx="52" cy="66" r="1.2"/><circle cx="62" cy="64" r="1.2"/>
+          <circle cx="72" cy="62" r="1.2"/><circle cx="81" cy="60" r="1.2"/><circle cx="58" cy="73" r="1.2"/>
+        </g>
+        <!-- 深咖啡色濃郁豬排醬淋醬 -->
+        <path d="M40 69 Q58 63 82 61" fill="none" stroke="#78350F" stroke-width="3.2" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const KAKI_SVG = `
+      <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <!-- 橘紅扁圓柿子果實 -->
+        <ellipse cx="60" cy="68" rx="38" ry="30" fill="#F97316" stroke="#C2410C" stroke-width="2.2"/>
+        <path d="M60 40 Q42 68 60 97 M60 40 Q78 68 60 97" fill="none" stroke="#EA580C" stroke-width="1.5" opacity="0.65"/>
+        <!-- 光澤高光 -->
+        <ellipse cx="44" cy="58" rx="7" ry="11" transform="rotate(-20 44 58)" fill="#FDBA74" opacity="0.7"/>
+        <!-- 柿子經典四片綠葉蒂頭 -->
+        <path d="M60 42 C46 32, 34 38, 38 46 C46 47, 54 44, 60 42 Z" fill="#4D7C0F" stroke="#365314" stroke-width="1.6"/>
+        <path d="M60 42 C74 32, 86 38, 82 46 C74 47, 66 44, 60 42 Z" fill="#65A30D" stroke="#365314" stroke-width="1.6"/>
+        <path d="M60 42 C48 45, 42 54, 49 56 C55 54, 58 48, 60 42 Z" fill="#65A30D" stroke="#365314" stroke-width="1.6"/>
+        <path d="M60 42 C72 45, 78 54, 71 56 C65 54, 62 48, 60 42 Z" fill="#4D7C0F" stroke="#365314" stroke-width="1.6"/>
+        <!-- 小果梗 -->
+        <path d="M60 42 L60 31" stroke="#365314" stroke-width="3.2" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const GYOZA_SVG = `
+      <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <!-- 日式黑色長方煎餃盤 -->
+        <rect x="14" y="42" width="92" height="52" rx="14" fill="#1E293B" stroke="#0F172A" stroke-width="2.2"/>
+        <!-- 三顆飽滿月牙形日式煎餃 -->
+        <g transform="translate(0, 2)">
+          <!-- 第一顆 -->
+          <path d="M24 72 C24 52, 46 50, 48 70 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+          <path d="M24 72 Q36 77 48 70" fill="none" stroke="#B45309" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M29 58 Q31 54 34 57 M35 56 Q37 52 40 56 M41 58 Q43 54 45 58" fill="none" stroke="#D97706" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- 第二顆 -->
+          <path d="M48 74 C48 54, 72 52, 74 72 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+          <path d="M48 74 Q61 79 74 72" fill="none" stroke="#B45309" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M53 60 Q55 56 58 59 M59 58 Q61 54 64 58 M65 60 Q67 56 69 60" fill="none" stroke="#D97706" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- 第三顆 -->
+          <path d="M72 72 C72 52, 96 50, 96 70 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+          <path d="M72 72 Q84 77 96 70" fill="none" stroke="#B45309" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M77 58 Q79 54 82 57 M83 56 Q85 52 88 56 M89 58 Q91 54 93 58" fill="none" stroke="#D97706" stroke-width="1.4" stroke-linecap="round"/>
+        </g>
+      </svg>
+    `;
+
+    const RENGE_SVG = `
+      <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <!-- 日式拉麵陶瓷大湯匙（蓮華） -->
+        <g transform="rotate(-32 60 60)">
+          <!-- 湯匙長柄 -->
+          <path d="M55 16 L65 16 L67 56 L53 56 Z" fill="#FFFFFF" stroke="#64748B" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="60" cy="22" r="2.2" fill="#94A3B8"/>
+          <!-- 寬深陶瓷匙面 -->
+          <path d="M42 56 C40 84, 46 102, 60 104 C74 102, 80 84, 78 56 Z" fill="#FFFFFF" stroke="#64748B" stroke-width="2.4"/>
+          <path d="M47 61 C46 81, 50 95, 60 97 C70 95, 74 81, 73 61 Z" fill="#F1F5F9"/>
+          <!-- 經典青花藍紋裝飾 -->
+          <circle cx="60" cy="78" r="4" fill="none" stroke="#2563EB" stroke-width="1.6"/>
+          <path d="M53 78 L56 78 M64 78 L67 78" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"/>
+        </g>
+      </svg>
+    `;
+
+    const OKONOMIYAKI_SVG = `
+      <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <!-- 鐵板底盤 -->
+        <rect x="14" y="34" width="92" height="62" rx="12" fill="#334155" stroke="#1E293B" stroke-width="2.2"/>
+        <!-- 圓形厚煎大阪燒餅體 -->
+        <ellipse cx="60" cy="65" rx="36" ry="24" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>
+        <!-- 濃郁深咖啡大阪燒醬 -->
+        <ellipse cx="60" cy="63" rx="31" ry="19" fill="#78350F"/>
+        <!-- 白色美乃滋交錯網格 -->
+        <path d="M34 58 Q60 54 86 58 M32 64 Q60 60 88 64 M36 70 Q60 66 84 70" fill="none" stroke="#FEF9C3" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M44 48 L48 78 M56 46 L60 80 M68 46 L72 78" fill="none" stroke="#FEF9C3" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- 翠綠海苔粉與柴魚片點綴 -->
+        <g fill="#16A34A">
+          <circle cx="52" cy="61" r="1.8"/><circle cx="62" cy="59" r="1.8"/><circle cx="68" cy="65" r="1.8"/>
+          <circle cx="56" cy="68" r="1.8"/><circle cx="46" cy="65" r="1.8"/><circle cx="74" cy="61" r="1.8"/>
+        </g>
+        <path d="M50 55 Q56 50 61 55 M62 63 Q68 58 73 63" fill="none" stroke="#FDBA74" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    // 具備明確具體圖像、絕不撞圖且適合「看圖猜日文」的精選單字清單
+    const PICTORIAL_VOCAB_KEYS = new Set([
+      'いちご', '肉', '牛乳', '餃子', 'コーヒー', '地下鉄', '味噌', '豚骨',
+      '秋', '雨', '赤ちゃん', 'お母さん', '顔', '風邪', 'うどん', 'ウーロン茶',
+      '御田', 'いか', '柿', 'お酒', '石鹸', '家', '大阪', '駅', '郵便局', 'くま',
+      '100円', '学校', '刺身', 'しゃぶしゃぶ', '焼肉', '章魚焼き', '鯛焼き', '焼蕎麦',
+      'お好み焼き', '紅茶', '海老', '海老フライ', '豚カツ',
+      '苺大福', 'ご飯', '蟹', 'カキフライ',
+      'お兄さん', 'お姉さん', '空港', '桃太郎', '写真', 'すし', '蓮華', 'スプーン',
+      '散歩', '傘', '先生', '学生', '味噌汁', '屋台', 'おやつ', '自転車', '切手', '手紙',
+      '奈良', '隣のトトロ', '生ビール', 'アイス', '箸', '眼鏡',
+      '猫背', '暖簾'
+    ]);
+
+    function getVisualArtwork(item) {
+      if (item.plainJapanese === '隣のトトロ') return { type: 'svg', html: TOTORO_SVG };
+      if (item.plainJapanese === '豚カツ') return { type: 'svg', html: TONKATSU_SVG };
+      if (item.plainJapanese === '柿') return { type: 'svg', html: KAKI_SVG };
+      if (item.plainJapanese === '餃子') return { type: 'svg', html: GYOZA_SVG };
+      if (item.plainJapanese === '蓮華') return { type: 'svg', html: RENGE_SVG };
+      if (item.plainJapanese === 'お好み焼き') return { type: 'svg', html: OKONOMIYAKI_SVG };
+
+      const iconMap = {
+        'いちご': '🍓', '肉': '🥩', '牛乳': '🥛', '餃子': '🥟', 'コーヒー': '☕', 'ラテ': '🥤',
+        '地下鉄': '🚇', '味噌': '🍜', '豚骨': '🍖', '醤油': '🫙', '会社': '🏢', '百': '💯',
+        '三百': '💴', '六百': '💴', '千': '💴', '万': '💰', 'いただきます': '🙏', 'ただいま': '🏠',
+        'お帰り': '🏡', 'お元気ですか': '😊', 'どうぞ': '🤲', '心配しないで': '🍀', 'どうしよう': '💦',
+        '早く': '⚡', '急いで': '🏃', 'なるほど': '💡', 'また明日': '👋', 'びっくりした': '😲',
+        '助けて': '🆘', 'やばい': '🔥', 'こんにちは': '☀️', '秋': '🍁', '明日': '📅', '来週': '🗓️',
+        '今日': '🌞', 'いい天気': '🌤️', '雨': '☔', '愛子': '👧', '台湾人': '🇹🇼', '赤ちゃん': '👶',
+        'お母さん': '👩', '顔': '🙂', '鼾': '💤', '風邪': '😷', '梅飴': '🍬', 'うどん': '🍲',
+        'ウーロン茶': '🍵', '御田': '🍢', 'いか': '🦑', '柿': '🍊', '柿種': '🍘', 'お酒': '🍶',
+        '石鹸': '🧼', '家': '🏠', '上': '⬆️', '上野': '🐼', '大阪': '🏯', '駅': '🚉',
+        '郵便局': '🏣', 'くま': '🐻', '日本円': '💴', '台湾元': '💵', '100円': '🪙', '十': '🔟',
+        '九': '9️⃣', '五': '5️⃣', '声': '🗣️', '音': '🔔', '学校': '🏫', '暑い': '🥵',
+        'かわいい': '🥰', '大きい': '🐘', '小さい': '🐜', '危ない': '⚠️', '可笑しい': '🤣', '旨い': '😋',
+        '青い': '🔵', '赤い': '🔴', 'すごい': '✨', '行く': '✈️', 'ぴかぴか': '⚡', '音柱': '⚔️',
+        '刺身': '🍣', 'しゃぶしゃぶ': '🍲', '焼肉': '🥩', '章魚焼き': '🐙', '鯛焼き': '🐟',
+        '焼蕎麦': '🍝', 'お好み焼き': '🥞', '抹茶ラテ': '🍵', '紅茶': '🫖', '緑茶': '🍃',
+        '海老': '🦐', '海老フライ': '🍤', '豚カツ': '🍛', '苺大福': '🍡', '苺練乳': '🍓',
+        'ミルク': '🥛', 'ご飯': '🍚', 'ベジタリアン': '🥗', 'ビーガン': '🌱', '海の幸': '🦞',
+        '蟹': '🦀', 'カキフライ': '🦪', '定番': '👑', '中華一番': '👨‍🍳', '番号': '🔢',
+        'ナンバー': '🔢', 'ルーム': '🚪', '部屋番号': '🏨', '一生懸命営業中': '🏮', 'いいですね': '👍',
+        'すみません': '🙇', 'そうですね': '🤝', '今日は木曜日です': '📅', '逃げて': '💨', '止まれ': '🛑',
+        'お兄さん': '👦', 'お姉さん': '👧', '空気': '🌬️', '空港': '✈️', '桃太郎': '🍑',
+        '写真': '📷', 'すし': '🍣', '韓国': '🇰🇷', '監獄': '⛓️', '蓮華': '🥄', 'スプーン': '🥄',
+        '先輩': '🎓', '八': '8️⃣', '温い': '♨️', '残念': '😥',
+        '恥ずかしい': '😳',
+        '黄色': '🟡', '古い': '🕰️', 'アルバム': '📔', 'めくり': '📖', 'つぶやいた': '💬',
+        'いつも': '🔄', 'お世話になります': '🙇', 'いつもお世話になっております': '🤝',
+        '胸': '💓', '中': '🎯', '励まして': '📣', '晴れ渡る': '☀️', '飴': '🍬',
+        '日': '📆', '客': '🧳', '笑顔': '😊', '曇り': '☁️', '雪': '❄️',
+        '想い出': '🎞️', '褪せる': '🎨', '遠く': '🏔️', '近く': '📍', '面影': '👤',
+        '探す': '🔍', '涙': '💧', '蘇る': '✨', '起きる': '⏰', '星': '⭐',
+        '一番星': '🌟', '祈る': '🙏', '癖になる': '☕', 'それ': '👉', '夕暮れ': '🌇',
+        '見上げる': '👀', '空': '🌌', 'いっぱい': '🈵', '悲しみに': '😢', '喜びに': '🥳',
+        'から〜まで': '⏱️', '場所': '🗺️', '見える': '👁️', 'きっと': '💯', 'いつか': '🌈',
+        '会える': '🫂', '生きてゆく': '🚶', '恋しい': '💕', '面白い': '😆',
+        '安くて、おいしい': '🍜', 'Lサイズ': '👕'
+      };
+
+      const emoji = iconMap[item.plainJapanese] || (item.category === 'phrase' ? '💬' : item.category === 'color' ? '🎨' : item.category === 'rule' ? '📌' : '📝');
+      return { type: 'emoji', emoji };
+    }
+
+    function getVisualBadgeHtml(item, size = 'md') {
+      const art = getVisualArtwork(item);
+      const dim = size === 'lg' ? 'w-14 h-14 text-3xl rounded-2xl p-1' : 'w-10 h-10 text-xl rounded-xl p-1';
+      if (art.type === 'svg') {
+        return `<div class="sticker-badge ${dim} flex items-center justify-center shrink-0 select-none">${art.html}</div>`;
+      }
+      return `<div class="sticker-badge ${dim} flex items-center justify-center shrink-0 select-none">${art.emoji}</div>`;
+    }
+
+    /**
+     * ============================================================================
+     * 內建課堂筆記資料庫 (BUILTIN_LESSONS) - 持續累加各堂課內容
      * ============================================================================
      */
     const BUILTIN_LESSONS = [
       {
         lessonId: 'lesson_1',
-        lessonLabel: '第 1 堂 (2026/12/14)',
-        lessonTitle: '発音・基本挨拶・生活単語',
+        lessonLabel: '第 1 堂 (12/14)',
+        lessonTitle: '基礎自我介紹・美食単字・百千萬音變',
         items: [
           {
             id: 'l1_p1',
             category: 'phrase',
             japaneseHtml: '（<ruby>私<rt>わたし</rt></ruby>は）<ruby>雷<rt>らい</rt></ruby>です。',
-            plainJapanese: '私は雷です',
+            plainJapanese: '（私は）雷です',
             reading: 'わたしはらいです',
-            meaning: '我是雷。',
-            note: '自我介紹基本型（「私は」在對話中常可省略）'
+            meaning: '我是雷。（日常自然自我介紹）',
+            note: '日常介紹自己名字時，常省略「私は」直接說「雷です」'
           },
           {
             id: 'l1_p2',
             category: 'phrase',
             japaneseHtml: '（<ruby>私<rt>わたし</rt></ruby>は）<ruby>雷<rt>らい</rt></ruby>と<ruby>申<rt>もう</rt></ruby>します。',
-            plainJapanese: '私は雷と申します',
+            plainJapanese: '（私は）雷と申します',
             reading: 'わたしはらいともうします',
-            meaning: '我姓雷／我叫雷。',
-            note: '較禮貌、正式的自我介紹（商務或初次正式見面推薦使用）'
+            meaning: '我姓雷／鄙姓雷。（正式禮貌自稱）',
+            note: '商業場合、初次見面或自我介紹時使用的謙讓語，非常有禮貌'
           },
           {
             id: 'l1_p3',
@@ -1075,8 +1222,8 @@
             japaneseHtml: 'よろしくお<ruby>願<rt>ねが</rt></ruby>いします。',
             plainJapanese: 'よろしくお願いします',
             reading: 'よろしくおねがいします',
-            meaning: '請多多指教。',
-            note: '自我介紹結尾與初次見面必備萬用句'
+            meaning: '請多多指教／拜託您了。',
+            note: '自我介紹結尾必備金句，工作拜託別人時也常用'
           },
           {
             id: 'l1_p4',
@@ -1084,17 +1231,8 @@
             japaneseHtml: '<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です。',
             plainJapanese: '大丈夫です',
             reading: 'だいじょうぶです',
-            meaning: '沒關係／還可以／不用了。',
-            note: '禮貌回應關心，或委婉拒絕店員推銷、袋子時常用'
-          },
-          {
-            id: 'l1_p5',
-            category: 'phrase',
-            japaneseHtml: 'いいです。',
-            plainJapanese: 'いいです',
-            reading: 'いいです',
-            meaning: '不用了／這樣就好。',
-            note: '禮貌拒絕（注意語氣要柔和微笑，語氣太硬會像「隨便啦」）'
+            meaning: '沒關係／不要緊／我很好（婉拒時也可用）。',
+            note: '日本超萬用句！在超商被問「要袋子嗎？」說「大丈夫です」就是「不用了，謝謝」的意思'
           },
           {
             id: 'l1_v1',
@@ -1103,7 +1241,7 @@
             plainJapanese: 'いちご',
             reading: 'いちご',
             meaning: '草莓',
-            note: '🍰 文化豆知識：日本每月 22 號是「草莓蛋糕日」，因為日曆上 22 號正上方通常是 15 號（1=いち、5=ご）'
+            note: '水果類單字'
           },
           {
             id: 'l1_v2',
@@ -1112,7 +1250,7 @@
             plainJapanese: '肉',
             reading: 'にく',
             meaning: '肉',
-            note: '🥩 文化豆知識：日本每月 29 號是「燒肉日」，因為 29 諧音 に(2) く(9)'
+            note: '食材單字（例：牛肉 ぎゅうにく、豚肉 ぶたにく）'
           },
           {
             id: 'l1_v3',
@@ -1120,8 +1258,8 @@
             japaneseHtml: '<ruby>牛乳<rt>ぎゅうにゅう</rt></ruby>',
             plainJapanese: '牛乳',
             reading: 'ぎゅうにゅう',
-            meaning: '鮮奶、牛奶',
-            note: '拗音練習：ぎゅ (gyu) ＋ にゅ (nyu)，注意都有長音「う」'
+            meaning: '牛奶（鮮奶）',
+            note: '注意有兩個長音「ぎゅう」與「にゅう」'
           },
           {
             id: 'l1_v4',
@@ -1129,143 +1267,107 @@
             japaneseHtml: '<ruby>餃子<rt>ぎょうざ</rt></ruby>',
             plainJapanese: '餃子',
             reading: 'ぎょうざ',
-            meaning: '餃子、煎餃',
-            note: '濁音＋拗音（ぎょ），在日本中華料理店通常指「煎餃」'
+            meaning: '餃子（日本拉麵店常配煎餃）',
+            note: '注意是濁音「ぎょ」＋長音「う」'
           },
           {
             id: 'l1_v5',
             category: 'vocab',
-            japaneseHtml: '<ruby>困<rt>こま</rt></ruby>る',
-            plainJapanese: '困る',
-            reading: 'こまる',
-            meaning: '困擾、傷腦筋',
-            note: '動詞（原形），遇到麻煩時常說「困ったなぁ」'
+            japaneseHtml: 'コーヒー',
+            plainJapanese: 'コーヒー',
+            reading: 'こーひー',
+            meaning: '咖啡（外來語）',
+            note: '片假名長音符號「ー」要拉長一拍'
           },
           {
             id: 'l1_v6',
             category: 'vocab',
-            japaneseHtml: '<ruby>上手<rt>じょうず</rt></ruby>',
-            plainJapanese: '上手',
-            reading: 'じょうず',
-            meaning: '擅長、拿手、厲害',
-            note: '⚠️ 老師補充：用在「非專業領域卻很厲害」的時候（例如：不是歌手但唱歌很強）；若是真正的專業人士、職人或職業領域很強，不能用這個詞！'
+            japaneseHtml: 'ラテ',
+            plainJapanese: 'ラテ',
+            reading: 'らて',
+            meaning: '拿鐵（外來語）',
+            note: '例：カフェラテ（咖啡拿鐵）'
           },
           {
             id: 'l1_v7',
             category: 'vocab',
-            japaneseHtml: '<ruby>徐行<rt>じょこう</rt></ruby>',
-            plainJapanese: '徐行',
-            reading: 'じょこう',
-            meaning: '慢行',
-            note: '日本道路交通標誌常見漢字，提醒車輛減速慢行'
+            japaneseHtml: '<ruby>地下鉄<rt>ちかてつ</rt></ruby>',
+            plainJapanese: '地下鉄',
+            reading: 'ちかてつ',
+            meaning: '地下鐵、捷運',
+            note: '交通工具單字'
           },
           {
             id: 'l1_v8',
             category: 'vocab',
-            japaneseHtml: 'コーヒー',
-            plainJapanese: 'コーヒー',
-            reading: 'こーひー',
-            meaning: '咖啡',
-            note: '外來語片假名，特別注意中間和結尾有兩個長音符號「ー」'
+            japaneseHtml: '<ruby>味噌<rt>みそ</rt></ruby>',
+            plainJapanese: '味噌',
+            reading: 'みそ',
+            meaning: '味噌（例：味噌拉麵 味噌ラーメン）',
+            note: '拉麵常見湯底之一'
           },
           {
             id: 'l1_v9',
             category: 'vocab',
-            japaneseHtml: 'ラテ',
-            plainJapanese: 'ラテ',
-            reading: 'らて',
-            meaning: '拿鐵',
-            note: '外來語片假名（源自義大利文 Latte）'
+            japaneseHtml: '<ruby>豚骨<rt>とんこつ</rt></ruby>',
+            plainJapanese: '豚骨',
+            reading: 'とんこつ',
+            meaning: '豚骨（例：豚骨拉麵 豚骨ラーメン）',
+            note: '拉麵常見湯底之一'
           },
           {
             id: 'l1_v10',
             category: 'vocab',
-            japaneseHtml: '<ruby>地下鉄<rt>ちかてつ</rt></ruby>',
-            plainJapanese: '地下鉄',
-            reading: 'ちかてつ',
-            meaning: '地鐵、捷運',
-            note: '交通工具單字（ち・か・て・つ 四個清音）'
+            japaneseHtml: '<ruby>醤油<rt>しょうゆ</rt></ruby>',
+            plainJapanese: '醤油',
+            reading: 'しょうゆ',
+            meaning: '醬油（例：醬油拉麵 醤油ラーメン）',
+            note: '注意長音「しょう」'
           },
           {
             id: 'l1_v11',
             category: 'vocab',
-            japaneseHtml: '<ruby>味噌<rt>みそ</rt></ruby>',
-            plainJapanese: '味噌',
-            reading: 'みそ',
-            meaning: '味噌',
-            note: '🍜 日文漢字寫作「味噌」，第二個音是濁音「ぞ」；拉麵常見口味：味噌ラーメン'
-          },
-          {
-            id: 'l1_v12',
-            category: 'vocab',
-            japaneseHtml: '<ruby>豚骨<rt>とんこつ</rt></ruby>',
-            plainJapanese: '豚骨',
-            reading: 'とんこつ',
-            meaning: '豚骨、豬骨',
-            note: '🍜 「豚」在日文裡就是豬的意思；拉麵常見口味：豚骨ラーメン'
+            japaneseHtml: '<ruby>会社<rt>かいしゃ</rt></ruby>',
+            plainJapanese: '会社',
+            reading: 'かいしゃ',
+            meaning: '公司（名詞）',
+            note: '上班族說「会社員（かいしゃいん）」'
           },
           {
             id: 'l1_r1',
             category: 'rule',
-            japaneseHtml: '<ruby>醤油<rt>しょうゆ</rt></ruby>',
-            plainJapanese: '醤油',
-            reading: 'しょうゆ',
-            meaning: '醬油',
-            note: '拗音例字：し＋ょ → しょ（大假名右下角加小跟班ゃゅょ合成一音）'
+            japaneseHtml: '<ruby>百<rt>ひゃく</rt></ruby>（100）',
+            plainJapanese: '百',
+            reading: 'ひゃく',
+            meaning: '100（基本形）',
+            note: '一般百位數的基本讀音'
           },
           {
             id: 'l1_r2',
             category: 'rule',
-            japaneseHtml: '<ruby>会社<rt>かいしゃ</rt></ruby>',
-            plainJapanese: '会社',
-            reading: 'かいしゃ',
-            meaning: '公司',
-            note: '拗音例字：し＋ゃ → しゃ'
+            japaneseHtml: '<ruby>三百<rt>さんびゃく</rt></ruby>（300）',
+            plainJapanese: '三百',
+            reading: 'さんびゃく',
+            meaning: '300（⭐ 特殊音變：ひゃく → びゃく）',
+            note: '必背音變！受前面撥音「ん」影響，清音變濁音「びゃく」'
           },
           {
-            id: 'l1_r3a',
+            id: 'l1_r3',
             category: 'rule',
-            japaneseHtml: '<ruby>百<rt>ひゃく</rt></ruby>',
-            plainJapanese: '百',
-            reading: 'ひゃく',
-            meaning: '100（百）',
-            note: '基本位數單位（注意「百」本身就是拗音 ひゃく）'
-          },
-          {
-            id: 'l1_r3b',
-            category: 'rule',
-            japaneseHtml: '<ruby>千<rt>せん</rt></ruby>',
-            plainJapanese: '千',
-            reading: 'せん',
-            meaning: '1,000（千）',
-            note: '基本位數單位'
-          },
-          {
-            id: 'l1_r3c',
-            category: 'rule',
-            japaneseHtml: '<ruby>万<rt>まん</rt></ruby>',
-            plainJapanese: '万',
-            reading: 'まん',
-            meaning: '10,000（萬）',
-            note: '基本位數單位'
+            japaneseHtml: '<ruby>六百<rt>ろっぴゃく</rt></ruby>（600）',
+            plainJapanese: '六百',
+            reading: 'ろっぴゃく',
+            meaning: '600（⭐ 特殊音變：ろく＋ひゃく → ろっぴゃく）',
+            note: '必背音變！發生促音化＋半濁音化，變成「ろっぴゃく」'
           },
           {
             id: 'l1_r4',
             category: 'rule',
-            japaneseHtml: '<ruby>三百<rt>さんびゃく</rt></ruby>',
-            plainJapanese: '三百',
-            reading: 'さんびゃく',
-            meaning: '300（三百）',
-            note: '⭐ 濁音變規則：ひゃく 遇到 3 時變成「びゃく」(san-byaku)'
-          },
-          {
-            id: 'l1_r5',
-            category: 'rule',
-            japaneseHtml: '<ruby>六百<rt>ろっぴゃく</rt></ruby>',
-            plainJapanese: '六百',
-            reading: 'ろっぴゃく',
-            meaning: '600（六百）',
-            note: '⭐ 促音＋半濁音變：ろく＋ひゃく 縮音並加上圈圈變成「ろっぴゃく」(rop-pyaku)'
+            japaneseHtml: '<ruby>千<rt>せん</rt></ruby>（1,000） ／ <ruby>万<rt>まん</rt></ruby>（10,000）',
+            plainJapanese: '千、万',
+            reading: 'せん、まん',
+            meaning: '千（せん） ／ 萬（まん）',
+            note: '日文萬位數要說「一万（いちまん）」，不能只說「まん」喔！'
           }
         ]
       },
@@ -1861,21 +1963,21 @@
           },
           {
             id: 'l2_r3a',
-            category: 'rule',
+            category: 'color',
             japaneseHtml: '<ruby>青<rt>あお</rt></ruby>い（<ruby>青<rt>あお</rt></ruby>）',
             plainJapanese: '青い',
             reading: 'あおい',
             meaning: '藍色的（名詞：青＝藍色）',
-            note: '顏色變化：去掉字尾「い」變成名詞「青（あお）」'
+            note: '🎨 顏色變化：去掉字尾「い」變成名詞「青（あお）」'
           },
           {
             id: 'l2_r3b',
-            category: 'rule',
+            category: 'color',
             japaneseHtml: '<ruby>赤<rt>あか</rt></ruby>い（<ruby>赤<rt>あか</rt></ruby>）',
             plainJapanese: '赤い',
             reading: 'あかい',
             meaning: '紅色的（名詞：赤＝紅色）',
-            note: '顏色變化：去掉字尾「い」變成名詞「赤（あか）」'
+            note: '🎨 顏色變化：去掉字尾「い」變成名詞「赤（あか）」'
           },
           {
             id: 'l2_r4',
@@ -3141,158 +3243,389 @@
             note: '⭐ い形容詞：出糗或被誇獎感到害羞時使用。'
           }
         ]
-      }
-    ];
-
-    // 情境短文資料庫 (CONTEXTUAL_STORIES)
-    const CONTEXTUAL_STORIES = [
-      {
-        id: 'story_1',
-        tabLabel: '🍜 1. 拉麵店點餐',
-        titleJp: '<ruby>ラーメン屋<rt>や</rt></ruby><span class="pt-red">で</span><ruby>注文<rt>ちゅうもん</rt></ruby>',
-        subtitle: '練習使用「〜は〜が好きです」與「お願いします」點餐',
-        usedWords: ['味噌', '豚骨', '餃子', '好きです', 'お願いします'],
-        tip: '💡 點餐小技巧：看到想吃的品項，指著菜單說「これ、お願いします（我要點這個）」最自然！',
-        paragraphs: [
-          {
-            jpHtml: 'こんにちは！<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>雷<rt>らい</rt></ruby>です。<ruby>今日<rt>きょう</rt></ruby><span class="pt-red">は</span>いい<ruby>天気<rt>てんき</rt></ruby>ですね。',
-            plainJp: 'こんにちは！わたしはらいです。きょうはいいてんきですね。',
-            zh: '午安！我是雷。今天天氣真好呢！'
-          },
-          {
-            jpHtml: '<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>味噌<rt>みそ</rt></ruby>ラーメン<span class="pt-red">が</span><ruby>好<rt>す</rt></ruby>きです。<ruby>餃子<rt>ぎょうざ</rt></ruby><span class="pt-red">も</span><ruby>好<rt>す</rt></ruby>きです。「すみません、<ruby>味噌<rt>みそ</rt></ruby>ラーメン<span class="pt-red">と</span><ruby>餃子<rt>ぎょうざ</rt></ruby><span class="pt-red">を</span>お<ruby>願<rt>ねが</rt></ruby>いします！」',
-            plainJp: 'わたしはみそらーめんがすきです。ぎょうざもすきです。すみません、みそらーめんとぎょうざをおねがいします！',
-            zh: '我喜歡味噌拉麵，也喜歡煎餃。「不好意思，我要點味噌拉麵和煎餃！」'
-          }
-        ]
       },
       {
-        id: 'story_2',
-        tabLabel: '☕ 2. 咖啡廳下午茶',
-        titleJp: 'カフェ<span class="pt-red">で</span>おやつ',
-        subtitle: '練習外來語飲品（コーヒー、抹茶ラテ）與甜點詞彙',
-        usedWords: ['コーヒー', '抹茶ラテ', '苺大福', 'おいしい', '大丈夫です'],
-        tip: '💡 店員問要不要加糖奶或集點卡時，不需要的話微笑說「大丈夫です（だいじょうぶです）」即可！',
-        paragraphs: [
+        lessonId: 'lesson_6',
+        lessonLabel: '第 6 堂 (12/31)',
+        lessonTitle: '名曲《涙そうそう》歌詞精讀・顏色・形容詞て形與職場禮儀',
+        items: [
           {
-            jpHtml: '<ruby>駅<rt>えき</rt></ruby><span class="pt-red">の</span><ruby>近<rt>ちか</rt></ruby>く<span class="pt-red">の</span>カフェ<span class="pt-red">に</span><ruby>行<rt>い</rt></ruby>きます。<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>抹茶<rt>まっちゃ</rt></ruby>ラテ<span class="pt-red">と</span><ruby>苺大福<rt>いちごだいふく</rt></ruby><span class="pt-red">が</span><ruby>好<rt>す</rt></ruby>きです。',
-            plainJp: 'えきのちかくのかふぇにいきます。わたしはまっちゃらてといちごだいふくがすきです。',
-            zh: '我去車站附近的咖啡廳。我喜歡抹茶拿鐵和草莓大福。'
+            id: 'l6_p1',
+            category: 'phrase',
+            japaneseHtml: 'お<ruby>世話<rt>せわ</rt></ruby>になります（<ruby>初<rt>はじ</rt></ruby>めて）',
+            plainJapanese: 'お世話になります',
+            reading: 'おせわになります',
+            meaning: '今後請多關照（剛認識、初次合作、入職或開學時）',
+            note: '🤝 職場與生活禮儀：用於未來即將受到對方照顧的場合（例如剛進新公司、剛認識新客戶）。'
           },
           {
-            jpHtml: '「<ruby>抹茶<rt>まっちゃ</rt></ruby>ラテ<span class="pt-red">を</span>お<ruby>願<rt>ねが</rt></ruby>いします。」わあ、とてもおいしいです！<ruby>明日<rt>あした</rt></ruby><span class="pt-red">も</span>また<ruby>来<rt>き</rt></ruby>ます。',
-            plainJp: 'まっちゃらてをおねがいします。わあ、とてもおいしいです！あしたもまたきます。',
-            zh: '「麻煩給我一杯抹茶拿鐵。」哇，非常好吃！明天我還要再來。'
-          }
-        ]
-      },
-      {
-        id: 'story_3',
-        tabLabel: '🦀 3. 海鮮居酒屋',
-        titleJp: '<ruby>海<rt>うみ</rt></ruby><span class="pt-red">の</span><ruby>幸<rt>さち</rt></ruby><span class="pt-red">と</span>お<ruby>酒<rt>さけ</rt></ruby>',
-        subtitle: '練習海鮮單字（蟹、刺身、海老フライ）與讚嘆語氣',
-        usedWords: ['海の幸', '蟹', '刺身', '海老フライ', 'お酒'],
-        tip: '💡 「海の幸（うみのさち）」是非常道地的日文，代表各種新鮮海產料理！',
-        paragraphs: [
-          {
-            jpHtml: '<ruby>大阪<rt>おおさか</rt></ruby><span class="pt-red">の</span>お<ruby>店<rt>みせ</rt></ruby><span class="pt-red">で</span><ruby>海<rt>うみ</rt></ruby><span class="pt-red">の</span><ruby>幸<rt>さち</rt></ruby><span class="pt-red">を</span><ruby>食<rt>た</rt></ruby>べます。<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>蟹<rt>かに</rt></ruby><span class="pt-red">と</span><ruby>刺身<rt>さしみ</rt></ruby><span class="pt-red">が</span><ruby>好<rt>す</rt></ruby>きです。',
-            plainJp: 'おおさかのおみせでうみのさちをたべます。わたしはかにとさしみがすきです。',
-            zh: '在大阪的店裡吃海鮮。我喜歡螃蟹和生魚片。'
+            id: 'l6_p2',
+            category: 'phrase',
+            japaneseHtml: 'いつもお<ruby>世話<rt>せわ</rt></ruby>になっております',
+            plainJapanese: 'いつもお世話になっております',
+            reading: 'いつもおせわになっております',
+            meaning: '平時承蒙您一直以來的關照（日常問候）',
+            note: '🤝 職場黃金開場白：已經認識的客戶、同事或商業電話／Email 開頭必用！'
           },
           {
-            jpHtml: '<ruby>海老<rt>えび</rt></ruby>フライ<span class="pt-red">も</span><ruby>定番<rt>ていばん</rt></ruby>です。「いただきます！」すごい、とても<ruby>旨<rt>うま</rt></ruby>いです！',
-            plainJp: 'えびふらいもていばんです。いただきます！すごい、とてもうまいです！',
-            zh: '炸蝦也是必點招牌。「我開動囉！」好厲害，超級好吃！'
-          }
-        ]
-      },
-      {
-        id: 'story_4',
-        tabLabel: '🏨 4. 飯店辦理入住',
-        titleJp: 'ホテル<span class="pt-red">の</span><ruby>部屋番号<rt>へやばんごう</rt></ruby>',
-        subtitle: '練習自我介紹（〜と申します）與「部屋番号（房號）」',
-        usedWords: ['と申します', '台湾人', '部屋番号', 'よろしくお願いします'],
-        tip: '💡 飯店櫃檯報到時用「〇〇と申します（我姓〇〇）」非常有禮貌！',
-        paragraphs: [
-          {
-            jpHtml: '「はじめまして、<ruby>雷<rt>らい</rt></ruby><span class="pt-red">と</span><ruby>申<rt>もう</rt></ruby>します。<ruby>台湾人<rt>たいわんじん</rt></ruby>です。よろしくお<ruby>願<rt>ねが</rt></ruby>いします。」',
-            plainJp: 'はじめまして、らいともうします。たいわんじんです。よろしくおねがいします。',
-            zh: '「初次見面，我姓雷。我是台灣人。請多多指教。」'
+            id: 'l6_p3',
+            category: 'phrase',
+            japaneseHtml: '10:00から 11:30まで',
+            plainJapanese: '10:00から 11:30まで',
+            reading: 'じゅうじから じゅういちじはんまで',
+            meaning: '從 10 點到 11 點半（から＝起點、まで＝終點）',
+            note: '⏱️ 時間起訖句型：「から」表示「從……（起點）」，「まで」表示「到……（終點）」。'
           },
           {
-            jpHtml: '「<ruby>部屋番号<rt>へやばんごう</rt></ruby><span class="pt-red">は</span>305です。どうぞ。」ありがとうございます！',
-            plainJp: 'へやばんごうはさんまるごです。どうぞ。ありがとうございます！',
-            zh: '「您的房號是 305 號房，請拿好。」非常謝謝您！'
-          }
-        ]
-      },
-      {
-        id: 'story_5',
-        tabLabel: '🍡 5. 大阪街頭小吃',
-        titleJp: '<ruby>章魚焼<rt>たこや</rt></ruby>き<span class="pt-red">と</span>お<ruby>好<rt>この</rt></ruby>み<ruby>焼<rt>や</rt></ruby>き',
-        subtitle: '練習粉物美食單字與價格數字（三百円、六百円）',
-        usedWords: ['章魚焼き', 'お好み焼き', '三百', '六百', '焼蕎麦'],
-        tip: '💡 複習百位音變：300 是「さんびゃく」，600 是「ろっぴゃく」！',
-        paragraphs: [
-          {
-            jpHtml: '<ruby>上野<rt>うえの</rt></ruby><span class="pt-red">の</span><ruby>駅<rt>えき</rt></ruby><span class="pt-red">で</span><ruby>章魚焼<rt>たこや</rt></ruby>き<span class="pt-red">を</span><ruby>買<rt>か</rt></ruby>います。<ruby>章魚焼<rt>たこや</rt></ruby>き<span class="pt-red">は</span><ruby>三百<rt>さんびゃく</rt></ruby><ruby>円<rt>えん</rt></ruby>です。',
-            plainJp: 'うえののえきでたこやきをかいます。たこやきはさんびゃくえんです。',
-            zh: '在上野車站買章魚燒。章魚燒是三百日圓。'
+            id: 'l6_p4',
+            category: 'phrase',
+            japaneseHtml: '<ruby>明日<rt>あした</rt></ruby>はきっと<ruby>晴天<rt>せいてん</rt></ruby>',
+            plainJapanese: '明日はきっと晴天',
+            reading: 'あしたはきっとせいてん',
+            meaning: '明天一定是大晴天！（きっと＝一定、必定）',
+            note: '☀️ 「きっと」表示說話者很有信心的推測「一定……」。'
           },
           {
-            jpHtml: 'お<ruby>好<rt>この</rt></ruby>み<ruby>焼<rt>や</rt></ruby>き<span class="pt-red">と</span><ruby>焼蕎麦<rt>やきそば</rt></ruby><span class="pt-red">は</span><ruby>六百<rt>ろっぴゃく</rt></ruby><ruby>円<rt>えん</rt></ruby>です。やばい、とてもおいしいです！',
-            plainJp: 'おこのみやきとやきそばはろっぴゃくえんです。やばい、とてもおいしいです！',
-            zh: '大阪燒和日式炒麵是六百日圓。天啊，超級好吃！'
-          }
-        ]
-      },
-      {
-        id: 'story_6',
-        tabLabel: '🏮 6. 屋台散步與壽司',
-        titleJp: '<ruby>木曜日<rt>もくようび</rt></ruby><span class="pt-red">の</span><ruby>屋台<rt>やたい</rt></ruby><ruby>散歩<rt>さんぽ</rt></ruby>',
-        subtitle: '融合第 4 堂 (12/24) 新單字：長音詞彙、壽司、湯匙與漂亮的照片',
-        usedWords: ['木曜日', '空港', '屋台', '一生懸命営業中', 'すし', '蓮華', '綺麗な写真'],
-        tip: '💡 複習「綺麗（きれい）」是な形容詞，修飾名詞「写真」時中間一定要加「な」變成「綺麗な写真」！',
-        paragraphs: [
-          {
-            jpHtml: '<ruby>今日<rt>きょう</rt></ruby><span class="pt-red">は</span><ruby>木曜日<rt>もくようび</rt></ruby>です。<ruby>空港<rt>くうこう</rt></ruby><span class="pt-red">から</span>お<ruby>兄<rt>にい</rt></ruby>さん<span class="pt-red">と</span>お<ruby>姉<rt>ねえ</rt></ruby>さん<span class="pt-red">が</span><ruby>来<rt>き</rt></ruby>ました。<ruby>一緒<rt>いっしょ</rt></ruby><span class="pt-red">に</span><ruby>散歩<rt>さんぽ</rt></ruby>します。',
-            plainJp: 'きょうはもくようびです。くうこうからおにいさんとおねえさんがきました。いっしょにさんぽします。',
-            zh: '今天是星期四。哥哥和姊姊從機場來了，我們一起去散步。'
+            id: 'l6_p5',
+            category: 'phrase',
+            japaneseHtml: 'コーヒーに<ruby>癖<rt>くせ</rt></ruby>に<ruby>成<rt>な</rt></ruby>る',
+            plainJapanese: '癖になる',
+            reading: 'くせになる',
+            meaning: '喝咖啡上癮了／讓人成癮、欲罷不能',
+            note: '☕ 「癖になる（くせになる）」指養成習慣、好吃或好玩到讓人上癮！'
           },
           {
-            jpHtml: '<ruby>屋台<rt>やたい</rt></ruby><span class="pt-red">に</span>「<ruby>一生懸命<rt>いっしょうけんめい</rt></ruby><ruby>営業中<rt>えいぎょうちゅう</rt></ruby>」<span class="pt-red">と</span><ruby>書<rt>か</rt></ruby>いてあります。すし<span class="pt-red">と</span><ruby>味噌汁<rt>みそしる</rt></ruby><span class="pt-red">は</span><ruby>安<rt>やす</rt></ruby>くておいしいです！',
-            plainJp: 'やたいにいっしょうけんめいえいぎょうちゅうとかいてあります。すしとみそしるはやすくておいしいです！',
-            zh: '路邊攤上寫著「拼命努力營業中」。壽司和味噌湯又便宜又好吃！'
+            id: 'l6_p6',
+            category: 'phrase',
+            japaneseHtml: '<ruby>安<rt>やす</rt></ruby>くて、おいしい',
+            plainJapanese: '安くて、おいしい',
+            reading: 'やすくて、おいしい',
+            meaning: '又便宜又好吃（い形容詞 て形連接）',
+            note: '🍜 文法重點：兩個い形容詞連接時，第一個形容詞要去「い」加「くて」（安い → 安くて）。'
           },
           {
-            jpHtml: '「すみません、<ruby>蓮華<rt>れんげ</rt></ruby><span class="pt-red">と</span>スプーン<span class="pt-red">を</span>お<ruby>願<rt>ねが</rt></ruby>いします。」おやつ<span class="pt-red">の</span><ruby>後<rt>あと</rt></ruby>、<ruby>綺麗<rt>きれい</rt></ruby>な<ruby>写真<rt>しゃしん</rt></ruby><span class="pt-red">を</span><ruby>撮<rt>と</rt></ruby>りました。そうですね、いいですね！',
-            plainJp: 'すみません、れんげとすぷーんをおねがいします。おやつのあと、きれいなしゃしんをとりました。そうですね、いいですね！',
-            zh: '「不好意思，請給我湯匙（喝湯的大湯匙和吃點心的小湯匙）。」吃完點心後，我們拍了漂亮的照片。是啊，真不錯呢！'
-          }
-        ]
-      },
-      {
-        id: 'story_7',
-        tabLabel: '🍺 7. 居酒屋與「はい？」文化',
-        titleJp: '<ruby>居酒屋<rt>いざかや</rt></ruby><span class="pt-red">で</span>「はい？」',
-        subtitle: '融合第 5 堂 (12/28) 新單字：生啤酒、貓派狗派與千萬別說「蛤？」的文化梗',
-        usedWords: ['生（生ビール）', 'お湯をください', '箸', '猫派・犬派', 'はい？（不說蛤）', '恥ずかしい'],
-        tip: '💡 文化保命符：在吵雜的居酒屋沒聽清楚店員或前輩說話時，千萬忍住台灣人的反射動作「蛤？」，一定要微笑說「はい？」才不會被誤會成在嗆聲喔！',
-        paragraphs: [
-          {
-            jpHtml: '<ruby>今日<rt>きょう</rt></ruby><span class="pt-red">は</span>とても<ruby>寒<rt>さむ</rt></ruby>いですね。<ruby>先輩<rt>せんぱい</rt></ruby><span class="pt-red">と</span><ruby>暖簾<rt>のれん</rt></ruby><span class="pt-red">の</span><ruby>居酒屋<rt>いざかや</rt></ruby><span class="pt-red">に</span><ruby>入<rt>はい</rt></ruby>ります。「<ruby>生<rt>なま</rt></ruby><span class="pt-red">と</span>お<ruby>湯<rt>ゆ</rt></ruby><span class="pt-red">を</span>ください。<ruby>箸<rt>はし</rt></ruby><span class="pt-red">も</span>お<ruby>願<rt>ねが</rt></ruby>いします。」',
-            plainJp: 'きょうはとてもさむいですね。せんぱいとのれんのいざかやにはいります。なまとおゆをください。はしもお願いします。',
-            zh: '今天非常冷呢！我和前輩走進掛著門簾的居酒屋。「請給我一杯生啤酒和熱水，也麻煩給我筷子。」'
+            id: 'l6_c1',
+            category: 'color',
+            japaneseHtml: '<ruby>黄色<rt>きいろ</rt></ruby>（<ruby>黄色<rt>きいろ</rt></ruby>い）',
+            plainJapanese: '黄色',
+            reading: 'きいろ',
+            meaning: '黃色（名詞為 黄色，形容詞為 黄色い）',
+            note: '🎨 顏色分類（筆記 ③）：和之前學的「赤・赤い（紅）」、「青・青い（藍）」一樣，加「い」可當形容詞（例：黄色い星＝黃色的星星）。'
           },
           {
-            jpHtml: '<ruby>先輩<rt>せんぱい</rt></ruby><span class="pt-red">が</span>「<ruby>君<rt>きみ</rt></ruby><span class="pt-red">は</span><ruby>猫派<rt>ねこは</rt></ruby>ですか、<ruby>犬派<rt>いぬは</rt></ruby>ですか」<span class="pt-red">と</span><ruby>聞<rt>き</rt></ruby>きました。えっ？<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span>つい「蛤？」<span class="pt-red">と</span><ruby>言<rt>い</rt></ruby>いそうになりました！',
-            plainJp: 'せんぱいが、きみはねこはですか、いぬはですか、とききました。えっ？わたしはつい、は？といいそうになりました！',
-            zh: '前輩問我：「你是貓派還是狗派？」咦？我一不小心差點脫口說出「蛤？！」'
+            id: 'l6_v1',
+            category: 'vocab',
+            japaneseHtml: '<ruby>古<rt>ふる</rt></ruby>い',
+            plainJapanese: '古い',
+            reading: 'ふるい',
+            meaning: '舊的、古老的',
+            note: '① 歌詞單字：い形容詞（相反詞為 新しい あたらしい）。'
           },
           {
-            jpHtml: 'やばい、<ruby>日本<rt>にほん</rt></ruby><span class="pt-red">で</span>「は？」<span class="pt-red">は</span>ダメです！<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>急<rt>いそ</rt></ruby>いで「はい？」<span class="pt-red">と</span><ruby>言<rt>い</rt></ruby>いました。<ruby>恥<rt>は</rt></ruby>ずかしい！でも<ruby>隣<rt>となり</rt></ruby><span class="pt-red">の</span>トトロ<span class="pt-red">が</span><ruby>好<rt>す</rt></ruby>きですから、<ruby>猫派<rt>ねこは</rt></ruby>です！',
-            plainJp: 'やばい、にほんで、は？はだめです！わたしはいそいで、はい？といいました。はずかしい！でもとなりのととろがすきですから、ねこはです！',
-            zh: '糟糕，在日本說「蛤？（は？）」是不行的！我趕緊改口禮貌地說「はい？（是的？）」。好糗啊！不過因為我喜歡《龍貓》，所以我是貓派！'
+            id: 'l6_v2',
+            category: 'vocab',
+            japaneseHtml: 'アルバム',
+            plainJapanese: 'アルバム',
+            reading: 'あるばむ',
+            meaning: '相簿（也指音樂專輯）',
+            note: '② 歌詞單字：源自英文 Album（古いアルバム＝舊相簿）。'
+          },
+          {
+            id: 'l6_v3',
+            category: 'vocab',
+            japaneseHtml: 'めくり（めくる）',
+            plainJapanese: 'めくり',
+            reading: 'めくり',
+            meaning: '翻閱、翻開（歌詞中指翻開相簿）',
+            note: '④ 歌詞單字：動詞「めくる（翻頁、掀開）」的連用形。'
+          },
+          {
+            id: 'l6_v4',
+            category: 'vocab',
+            japaneseHtml: 'つぶやいた（原型：つぶやく）',
+            plainJapanese: 'つぶやいた',
+            reading: 'つぶやいた',
+            meaning: '輕聲低語、小聲喃喃自語（過去式）',
+            note: '⑤ 歌詞單字：原型「つぶやく」，現在社群平台發推文也叫「つぶやく」。'
+          },
+          {
+            id: 'l6_v5',
+            category: 'vocab',
+            japaneseHtml: 'いつも',
+            plainJapanese: 'いつも',
+            reading: 'いつも',
+            meaning: '總是、平時、一直',
+            note: '⑥ 歌詞單字：頻率副詞（いつもありがとう＝一直以來謝謝你）。'
+          },
+          {
+            id: 'l6_v6',
+            category: 'vocab',
+            japaneseHtml: '<ruby>胸<rt>むね</rt></ruby>',
+            plainJapanese: '胸',
+            reading: 'むね',
+            meaning: '胸部、胸口、內心',
+            note: '⑦ 歌詞單字（胸のなか＝內心深處）。'
+          },
+          {
+            id: 'l6_v7',
+            category: 'vocab',
+            japaneseHtml: '<ruby>中<rt>なか</rt></ruby>',
+            plainJapanese: '中',
+            reading: 'なか',
+            meaning: '裡面、中間',
+            note: '⑧ 歌詞單字（箱の中＝箱子裡面）。'
+          },
+          {
+            id: 'l6_v8',
+            category: 'vocab',
+            japaneseHtml: '<ruby>励<rt>はげ</rt></ruby>まして（原型：<ruby>励<rt>はげ</rt></ruby>ます）',
+            plainJapanese: '励まして',
+            reading: 'はげまして',
+            meaning: '鼓勵、激勵',
+            note: '⑨ 歌詞單字：原型「励ます（はげます）」，て形「励まして」。'
+          },
+          {
+            id: 'l6_v9',
+            category: 'vocab',
+            japaneseHtml: '<ruby>晴<rt>は</rt></ruby>れ<ruby>渡<rt>わた</rt></ruby>る',
+            plainJapanese: '晴れ渡る',
+            reading: 'はれわたる',
+            meaning: '晴空萬里、放晴（今日は晴れです＝今天是晴天）',
+            note: '⑪ 歌詞單字：「晴れる（放晴）」＋「渡る（遍及整個天空）」。'
+          },
+          {
+            id: 'l6_v10',
+            category: 'vocab',
+            japaneseHtml: '<ruby>日<rt>ひ</rt></ruby>',
+            plainJapanese: '日',
+            reading: 'ひ',
+            meaning: '日子、太陽、白天',
+            note: '⑬ 歌詞單字（晴れ渡る日も雨の日も＝無論晴天或雨天）。'
+          },
+          {
+            id: 'l6_v11',
+            category: 'vocab',
+            japaneseHtml: '<ruby>客<rt>きゃく</rt></ruby>',
+            plainJapanese: '客',
+            reading: 'きゃく',
+            meaning: '客人（禮貌稱呼：お客様 おきゃくさま）',
+            note: '⑮ 補充單字：注意拗音「きゃく」。'
+          },
+          {
+            id: 'l6_v12',
+            category: 'vocab',
+            japaneseHtml: '<ruby>笑顔<rt>えがお</rt></ruby>',
+            plainJapanese: '笑顔',
+            reading: 'えがお',
+            meaning: '笑容、笑臉',
+            note: '⑯ 歌詞單字：「笑う（笑）」＋「顔（臉）」＝笑顔。'
+          },
+          {
+            id: 'l6_v13',
+            category: 'vocab',
+            japaneseHtml: '<ruby>曇<rt>くも</rt></ruby>り ／ <ruby>雪<rt>ゆき</rt></ruby>',
+            plainJapanese: '曇り、雪',
+            reading: 'くもり、ゆき',
+            meaning: '陰天（曇り） ／ 下雪（雪）',
+            note: '⑰⑱ 天氣補充：搭配「晴れ（晴天）」與「雨（雨天）」，日本氣象預報四大天氣！'
+          },
+          {
+            id: 'l6_v14',
+            category: 'vocab',
+            japaneseHtml: '<ruby>想<rt>おも</rt></ruby>い<ruby>出<rt>で</rt></ruby>',
+            plainJapanese: '想い出',
+            reading: 'おもいで',
+            meaning: '回憶',
+            note: '⑲ 歌詞單字（亦可寫作「思い出」）。'
+          },
+          {
+            id: 'l6_v15',
+            category: 'vocab',
+            japaneseHtml: '<ruby>褪<rt>あ</rt></ruby>せる',
+            plainJapanese: '褪せる',
+            reading: 'あせる',
+            meaning: '褪色、淡忘',
+            note: '⑳ 歌詞單字（色褪せる＝褪色）。'
+          },
+          {
+            id: 'l6_v16',
+            category: 'vocab',
+            japaneseHtml: '<ruby>遠<rt>とお</rt></ruby>く ／ <ruby>近<rt>ちか</rt></ruby>く',
+            plainJapanese: '遠く、近く',
+            reading: 'とおく、ちかく',
+            meaning: '遠方（遠く） ／ 附近（近く）',
+            note: '㉑㉒ 歌詞單字：い形容詞去「い」加「く」名詞化。'
+          },
+          {
+            id: 'l6_v17',
+            category: 'vocab',
+            japaneseHtml: '<ruby>面影<rt>おもかげ</rt></ruby>',
+            plainJapanese: '面影',
+            reading: 'おもかげ',
+            meaning: '身影、容貌（留在記憶中的樣子）',
+            note: '㉓ 歌詞單字（面影探す＝尋找你的身影）。'
+          },
+          {
+            id: 'l6_v18',
+            category: 'vocab',
+            japaneseHtml: '<ruby>探<rt>さが</rt></ruby>す',
+            plainJapanese: '探す',
+            reading: 'さがす',
+            meaning: '尋找',
+            note: '㉔ 歌詞單字（注意中間是濁音「が」）。'
+          },
+          {
+            id: 'l6_v19',
+            category: 'vocab',
+            japaneseHtml: '<ruby>涙<rt>なみだ</rt></ruby>',
+            plainJapanese: '涙',
+            reading: 'なみだ',
+            meaning: '眼淚（歌名《涙そうそう》裡讀作沖繩方言 なだ）',
+            note: '㉕ 歌詞單字：標準日文讀「なみだ」，沖繩方言讀「なだ」。'
+          },
+          {
+            id: 'l6_v20',
+            category: 'vocab',
+            japaneseHtml: '<ruby>蘇<rt>よみがえ</rt></ruby>る ／ <ruby>起<rt>お</rt></ruby>きる',
+            plainJapanese: '蘇る、起きる',
+            reading: 'よみがえる、おきる',
+            meaning: '蘇醒、浮現（記憶重現） ／ 起床、睡醒（起きる）',
+            note: '㉖㉗ 動詞辨析：「蘇る」指記憶重現或昏迷後甦醒；日常早上起床睡醒用「起きる」。'
+          },
+          {
+            id: 'l6_v21',
+            category: 'vocab',
+            japaneseHtml: '<ruby>星<rt>ほし</rt></ruby> ／ <ruby>一番星<rt>いちばんぼし</rt></ruby>',
+            plainJapanese: '一番星',
+            reading: 'いちばんぼし',
+            meaning: '星星（星） ／ 黃昏第一顆出現的星星（一番星）',
+            note: '㉘㉙ 連濁音現象：「星（ほし）」接在「一番」後面時，清音 ほ 濁化成 ぼ（いちばんぼし）！'
+          },
+          {
+            id: 'l6_v22',
+            category: 'vocab',
+            japaneseHtml: '<ruby>祈<rt>いの</rt></ruby>る',
+            plainJapanese: '祈る',
+            reading: 'いのる',
+            meaning: '祈禱、祝願',
+            note: '㉚ 歌詞單字（一番星に祈る＝向第一顆星祈禱）。'
+          },
+          {
+            id: 'l6_v23',
+            category: 'vocab',
+            japaneseHtml: 'それ',
+            plainJapanese: 'それ',
+            reading: 'それ',
+            meaning: '那個',
+            note: '㉜ 指示代名詞（これ 這個／それ 那個／あれ 遠處那個）。'
+          },
+          {
+            id: 'l6_v24',
+            category: 'vocab',
+            japaneseHtml: '<ruby>夕暮<rt>ゆうぐ</rt></ruby>れ',
+            plainJapanese: '夕暮れ',
+            reading: 'ゆうぐれ',
+            meaning: '黃昏、傍晚',
+            note: '㉝ 歌詞單字（注意長音 ゆう 與濁音 ぐ）。'
+          },
+          {
+            id: 'l6_v25',
+            category: 'vocab',
+            japaneseHtml: '<ruby>見上<rt>みあ</rt></ruby>げる ／ <ruby>空<rt>そら</rt></ruby>',
+            plainJapanese: '見上げる、空',
+            reading: 'みあげる、そら',
+            meaning: '仰望、抬頭看（見上げる） ／ 天空（空）',
+            note: '㉞㉟ 歌詞單字（空を見上げる＝仰望天空）。'
+          },
+          {
+            id: 'l6_v26',
+            category: 'vocab',
+            japaneseHtml: 'いっぱい（<ruby>人<rt>ひと</rt></ruby>いっぱい）',
+            plainJapanese: 'いっぱい',
+            reading: 'いっぱい',
+            meaning: '很多、滿滿的（例：人いっぱい＝人很多）',
+            note: '㊱ 歌詞單字（注意促音 っ 與半濁音 ぱ）。'
+          },
+          {
+            id: 'l6_v27',
+            category: 'vocab',
+            japaneseHtml: '<ruby>悲<rt>かな</rt></ruby>しみに ／ <ruby>喜<rt>よろこ</rt></ruby>びに',
+            plainJapanese: '悲しみに、喜びに',
+            reading: 'かなしみに、よろこびに',
+            meaning: '在悲傷時 ／ 在喜悅時',
+            note: '㊲㊳ 歌詞單字：形容詞去い加「み」名詞化（悲しみ 悲傷、喜び 喜悅）。'
+          },
+          {
+            id: 'l6_v28',
+            category: 'vocab',
+            japaneseHtml: '<ruby>場所<rt>ばしょ</rt></ruby> ／ <ruby>見<rt>み</rt></ruby>える',
+            plainJapanese: '場所、見える',
+            reading: 'ばしょ、みえる',
+            meaning: '場所、地點 ／ 看得見',
+            note: '㊵㊶ 歌詞單字（あなたの笑顔が見える場所＝看得見你笑容的地方）。'
+          },
+          {
+            id: 'l6_v29',
+            category: 'vocab',
+            japaneseHtml: 'いつか ／ <ruby>会<rt>あ</rt></ruby>える',
+            plainJapanese: 'いつか、会える',
+            reading: 'いつか、あえる',
+            meaning: '總有一天（いつ＝什麼時候） ／ 能相見（会う的可能形）',
+            note: '㊸㊹ 歌詞單字（いつか会える＝總有一天能再相見）。'
+          },
+          {
+            id: 'l6_v30',
+            category: 'vocab',
+            japaneseHtml: '<ruby>生<rt>い</rt></ruby>きてゆく',
+            plainJapanese: '生きてゆく',
+            reading: 'いきてゆく',
+            meaning: '活下去（生きて＋ゆく＝繼續生活下去）',
+            note: '㊺ 歌詞單字（今日も生きてゆく＝今天也要堅強活下去）。'
+          },
+          {
+            id: 'l6_v31',
+            category: 'vocab',
+            japaneseHtml: 'さびしい ／ <ruby>恋<rt>こい</rt></ruby>しい ／ <ruby>面白<rt>おもしろ</rt></ruby>い',
+            plainJapanese: '恋しい、面白い',
+            reading: 'さびしい、こいしい、おもしろい',
+            meaning: '寂寞（さびしい／さみしい） ／ 思念、眷戀（恋しい） ／ 有趣、搞笑（面白い）',
+            note: '㊻㊼㊽ い形容詞補充：「さびしい」與「さみしい」兩種唸法都可以！'
+          },
+          {
+            id: 'l6_v32',
+            category: 'vocab',
+            japaneseHtml: '<ruby>君<rt>きみ</rt></ruby>（＝あなた）',
+            plainJapanese: '君',
+            reading: 'きみ',
+            meaning: '你（歌詞中常唱作 きみ，表達深情）',
+            note: '㊾ 歌詞單字（君への想い＝對你的思念）。'
+          },
+          {
+            id: 'l6_r1',
+            category: 'rule',
+            japaneseHtml: '🚨 日本禁忌：不可單講「L號」，要說「エルサイズ」',
+            plainJapanese: 'Lサイズ',
+            reading: 'えるさいず',
+            meaning: '大尺碼（L size）— 單唸「L」聽起來像「エロ（色情）」！',
+            note: '⚠️ 文化避雷：在台灣習慣講「L號」，但在日文裡「エロ（ero）」是「色情、黃色」的意思（例如 エロゲーム 黃遊、エロサイト 色情網站、エロ小説 黃色小說）。買衣服時請務必完整說「エルサイズ（L size）」！'
+          },
+          {
+            id: 'l6_r2',
+            category: 'rule',
+            japaneseHtml: '助詞「も（也／都）」＆ 句尾「よ（告知）」＆ 口語引用「〜って」',
+            plainJapanese: 'も、よ、って',
+            reading: 'も、よ、って',
+            meaning: '助詞與語氣總整理（筆記 ⑩⑭ 及課堂補充）',
+            note: '📌 ① も（也、都）：A「台湾人です」→ B「私も（我也是）」。\n② よ（句尾）：告知對方不知道的新資訊或提醒。\n③ 〜って：口語引用，相當於引號「〜」或「聽說〜」。'
+          },
+          {
+            id: 'l6_r3',
+            category: 'rule',
+            japaneseHtml: '<ruby>雨<rt>あめ</rt></ruby>（下雨） vs <ruby>飴<rt>あめ</rt></ruby>（糖果）高低音辨析',
+            plainJapanese: '雨と飴',
+            reading: 'あめとあめ',
+            meaning: '同假名不同重音：雨（高→低） vs 飴（低→高）',
+            note: '🎵 ⑫ 發音冷知識：兩個字假名都是「あめ」，但「雨（下雨）」重音在第一個音（あ↓め）；「飴（糖果）」音調往上揚（あ↑め）。'
           }
         ]
       }
@@ -3364,6 +3697,7 @@
       fcList: [],
       fcIndex: 0,
       fcFlipped: false,
+      quizModeType: 'mixed',
       quizQuestions: [],
       quizIndex: 0,
       quizScore: 0,
@@ -3496,36 +3830,205 @@
       try {
         localStorage.setItem(STORAGE_KEY_VOICE, voiceName);
       } catch (e) {}
-      showToast(`已切換發音來源`);
       speakJapanese('こんにちは');
     }
 
     function getBestJapaneseVoice() {
+      if (!('speechSynthesis' in window)) return null;
       const voices = window.speechSynthesis.getVoices();
       const jpVoices = voices.filter(v => v.lang && (v.lang.toLowerCase().includes('ja') || v.name.includes('Japanese') || v.name.includes('日本語')));
       if (jpVoices.length === 0) return null;
 
       if (state.selectedVoiceName && state.selectedVoiceName !== 'auto') {
-        const chosen = jpVoices.find(v => v.name === state.selectedVoiceName);
-        if (chosen) return chosen;
+        const manual = jpVoices.find(v => v.name === state.selectedVoiceName);
+        if (manual) return manual;
       }
 
-      const preferredKeywords = [
-        'Google 日本語',
-        'Microsoft Nanami',
-        'Microsoft Haruka',
-        'Kyoko',
-        'Otoya',
-        'O-Ren',
-        'Google'
-      ];
-
+      const preferredKeywords = ['Google 日本語', 'Microsoft Nanami', 'Microsoft Haruka', 'Google', 'Nanami', 'Haruka', 'Kyoko', 'Otoya'];
       for (const kw of preferredKeywords) {
         const match = jpVoices.find(v => v.name.includes(kw));
         if (match) return match;
       }
       return jpVoices[0];
     }
+
+    /**
+     * ============================================================================
+     * 繪本閱讀風情境短文資料庫 (CONTEXTUAL_STORIES) - 8 大生活與歌曲情境
+     * ============================================================================
+     */
+    const CONTEXTUAL_STORIES = [
+      {
+        id: 'story_1',
+        tabLabel: '👋 1. 初次見面自我介紹',
+        titleJp: 'はじめまして、<ruby>雷<rt>らい</rt></ruby>と<ruby>申<rt>もう</rt></ruby>します',
+        subtitle: '結合第 1、2 堂自我介紹與國籍問候語',
+        usedWords: ['雷と申します', '台湾人', 'よろしくお願いします', 'お元気ですか'],
+        tip: '💡 重點提示：自我介紹時助詞「は」唸作 wa；初次見面結尾加上「よろしくお願いします」最有禮貌！',
+        paragraphs: [
+          {
+            jpHtml: 'こんにちは。<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>雷<rt>らい</rt></ruby><span class="pt-red">と</span><ruby>申<rt>もう</rt></ruby>します。<ruby>台湾人<rt>たいわんじん</rt></ruby>です。',
+            plainJp: 'こんにちは。わたしはらいともうします。たいわんじんです。',
+            zh: '你好。我姓雷，我是台灣人。'
+          },
+          {
+            jpHtml: 'お<ruby>元気<rt>げんき</rt></ruby>ですか？<ruby>今日<rt>きょう</rt></ruby><span class="pt-red">は</span>いい<ruby>天気<rt>てんき</rt></ruby>ですね。どうぞよろしくお<ruby>願<rt>ねが</rt></ruby>いします。',
+            plainJp: 'おげんきですか？きょうはいいてんきですね。どうぞよろしくおねがいします。',
+            zh: '你好嗎？今天天氣真好呢。請多多指教。'
+          }
+        ]
+      },
+      {
+        id: 'story_2',
+        tabLabel: '🍜 2. 拉麵屋台點餐',
+        titleJp: '<ruby>屋台<rt>やたい</rt></ruby><span class="pt-red">で</span>ラーメン<span class="pt-red">を</span><ruby>食<rt>た</rt></ruby>べます',
+        subtitle: '結合第 1、3、4 堂美食湯底、餃子與點餐用語',
+        usedWords: ['一生懸命営業中', '豚骨', '餃子', 'お願いします', '蓮華'],
+        tip: '💡 重點提示：點餐時說「〜をお願いします」；拉麵店附的陶瓷大湯匙叫做「蓮華（れんげ）」喔！',
+        paragraphs: [
+          {
+            jpHtml: 'すみません！<ruby>豚骨<rt>とんこつ</rt></ruby>ラーメン<span class="pt-red">と</span><ruby>餃子<rt>ぎょうざ</rt></ruby><span class="pt-red">を</span>お<ruby>願<rt>ねが</rt></ruby>いします。',
+            plainJp: 'すみません！とんこつらーめんとぎょうざをおねがいします。',
+            zh: '不好意思！我要點豚骨拉麵和餃子。'
+          },
+          {
+            jpHtml: 'いただきます！うわ、おいしい！この<ruby>味噌汁<rt>みそしる</rt></ruby><span class="pt-red">も</span><ruby>旨<rt>うま</rt></ruby>いです。',
+            plainJp: 'いただきます！うわ、おいしい！このみそしるもうまいです。',
+            zh: '我開動囉！哇，好好吃！這碗味噌湯也很美味。'
+          }
+        ]
+      },
+      {
+        id: 'story_3',
+        tabLabel: '🦀 3. 聊最愛的日本料理',
+        titleJp: '<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>蟹<rt>かに</rt></ruby><span class="pt-red">が</span><ruby>好<rt>す</rt></ruby>きです',
+        subtitle: '結合第 3 堂「〜は〜が好きです」與海鮮炸物單字',
+        usedWords: ['何が好きですか', '蟹が好きです', '海老フライ', '豚カツ', '定番'],
+        tip: '💡 重點提示：表示「喜歡某物」時，對象後面用助詞「が」連接「好きです」。',
+        paragraphs: [
+          {
+            jpHtml: '<ruby>日本<rt>にほん</rt></ruby><span class="pt-red">の</span><ruby>海<rt>うみ</rt></ruby><span class="pt-red">の</span><ruby>幸<rt>さち</rt></ruby><span class="pt-red">で</span>、<ruby>何<rt>なに</rt></ruby><span class="pt-red">が</span><ruby>好<rt>す</rt></ruby>きですか？<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>蟹<rt>かに</rt></ruby><span class="pt-red">と</span><ruby>刺身<rt>さしみ</rt></ruby><span class="pt-red">が</span><ruby>好<rt>す</rt></ruby>きです。',
+            plainJp: 'にほんのうみのさちで、なにがすきですか？わたしはかにとさしみがすきです。',
+            zh: '在日本的海鮮當中，你喜歡什麼呢？我喜歡螃蟹和生魚片。'
+          },
+          {
+            jpHtml: '<ruby>海老<rt>えび</rt></ruby>フライ<span class="pt-red">と</span><ruby>豚<rt>とん</rt></ruby>カツ<span class="pt-red">も</span><ruby>定番<rt>ていばん</rt></ruby>ですね。<ruby>安<rt>やす</rt></ruby>くて、おいしいです！',
+            plainJp: 'えびふらいととんかつもていばんですね。やすくて、おいしいです！',
+            zh: '炸蝦和日式炸豬排也是經典招牌呢。又便宜又好吃！'
+          }
+        ]
+      },
+      {
+        id: 'story_4',
+        tabLabel: '🍰 4. 下午茶與甜點時光',
+        titleJp: 'おやつ<span class="pt-red">の</span><ruby>時間<rt>じかん</rt></ruby>です',
+        subtitle: '結合第 1、3、4 堂甜點飲品與味覺形容詞',
+        usedWords: ['抹茶ラテ', '苺大福', '鯛焼き', '酸っぱい', 'コーヒー'],
+        tip: '💡 重點提示：下午茶點心叫「おやつ」；抹茶拿鐵的「抹茶（まっちゃ）」中間有一個促音停頓！',
+        paragraphs: [
+          {
+            jpHtml: '<ruby>今日<rt>きょう</rt></ruby><span class="pt-red">の</span>おやつ<span class="pt-red">は</span><ruby>苺大福<rt>いちごだいふく</rt></ruby><span class="pt-red">と</span><ruby>鯛焼<rt>たいや</rt></ruby>きです。',
+            plainJp: 'きょうのおやつはいちごだいふくとたいやきです。',
+            zh: '今天的下午茶點心是草莓大福和鯛魚燒。'
+          },
+          {
+            jpHtml: 'いちご<span class="pt-red">は</span><ruby>少<rt>すこ</rt></ruby>し<ruby>酸<rt>す</rt></ruby>っぱいですが、<ruby>抹茶<rt>まっちゃ</rt></ruby>ラテ<span class="pt-red">と</span><ruby>一緒<rt>いっしょ</rt></ruby><span class="pt-red">に</span><ruby>飲<rt>の</rt></ruby>む<span class="pt-red">と</span>最高です！',
+            plainJp: 'いちごはすこしすっぱいですが、まっちゃらてといっしょにのむとさいこうです！',
+            zh: '草莓雖然有點酸酸的，但搭配抹茶拿鐵一起享用最棒了！'
+          }
+        ]
+      },
+      {
+        id: 'story_5',
+        tabLabel: '🏨 5. 飯店入住與寄明信片',
+        titleJp: '<ruby>部屋番号<rt>へやばんごう</rt></ruby><span class="pt-red">と</span><ruby>郵便局<rt>ゆうびんきょく</rt></ruby>',
+        subtitle: '結合第 1、2、3、4 堂數字音變、房號與郵寄單字',
+        usedWords: ['部屋番号', '三百', '六百', '郵便局', '切手', '手紙'],
+        tip: '💡 重點提示：300 是「さんびゃく」、600 是「ろっぴゃく」；日文的「手紙（てがみ）」是信件的意思！',
+        paragraphs: [
+          {
+            jpHtml: 'すみません、<ruby>私<rt>わたし</rt></ruby><span class="pt-red">の</span><ruby>部屋番号<rt>へやばんごう</rt></ruby><span class="pt-red">は</span><ruby>三百<rt>さんびゃく</rt></ruby><ruby>五<rt>ご</rt></ruby>号室です。',
+            plainJp: 'すみません、わたしのへやばんごうはさんびゃくごごうしつです。',
+            zh: '不好意思，我的房號是 305 號房。'
+          },
+          {
+            jpHtml: '<ruby>駅<rt>えき</rt></ruby><span class="pt-red">の</span><ruby>近<rt>ちか</rt></ruby>く<span class="pt-red">の</span><ruby>郵便局<rt>ゆうびんきょく</rt></ruby><span class="pt-red">で</span>、<ruby>六百<rt>ろっぴゃく</rt></ruby><ruby>円<rt>えん</rt></ruby><span class="pt-red">の</span><ruby>切手<rt>きって</rt></ruby><span class="pt-red">を</span><ruby>買<rt>か</rt></ruby>って<ruby>手紙<rt>てがみ</rt></ruby><span class="pt-red">を</span><ruby>出<rt>だ</rt></ruby>します。',
+            plainJp: 'えきのちかくのゆうびんきょくで、ろっぴゃくえんのきってをかっててがみをだします。',
+            zh: '在車站附近的郵局買了 600 日圓的郵票寄信。'
+          }
+        ]
+      },
+      {
+        id: 'story_6',
+        tabLabel: '📷 6. 大阪上野散步日記',
+        titleJp: '<ruby>大阪<rt>おおさか</rt></ruby><span class="pt-red">で</span><ruby>綺麗<rt>きれい</rt></ruby>な<ruby>写真<rt>しゃしん</rt></ruby>',
+        subtitle: '結合第 2、4 堂地點、天氣、な形容詞與道別語',
+        usedWords: ['木曜日', '大阪', '散歩', '綺麗な写真', 'また明日'],
+        tip: '💡 重點提示：「綺麗（きれい）」是な形容詞，接名詞時一定要加上「な」（綺麗な写真）！',
+        paragraphs: [
+          {
+            jpHtml: '<ruby>今日<rt>きょう</rt></ruby><span class="pt-red">は</span><ruby>木曜日<rt>もくようび</rt></ruby>です。<ruby>大阪<rt>おおさか</rt></ruby><span class="pt-red">で</span><ruby>自転車<rt>じてんしゃ</rt></ruby><span class="pt-red">に</span><ruby>乗<rt>の</rt></ruby>って<ruby>散歩<rt>さんぽ</rt></ruby>しました。',
+            plainJp: 'きょうはもくようびです。おおさかでじてんしゃにのってさんぽしました。',
+            zh: '今天是星期四。我在大阪騎著腳踏車散步了。'
+          },
+          {
+            jpHtml: '<ruby>綺麗<rt>きれい</rt></ruby>な<ruby>写真<rt>しゃしん</rt></ruby><span class="pt-red">を</span>たくさん<ruby>撮<rt>と</rt></ruby>りました。いいですね！では、また<ruby>明日<rt>あした</rt></ruby>！',
+            plainJp: 'きれいなしゃしんをたくさんとりました。いいですね！では、またあした！',
+            zh: '拍了好多漂亮的照片。真不錯呢！那麼，明天見！'
+          }
+        ]
+      },
+      {
+        id: 'story_7',
+        tabLabel: '🍺 7. 居酒屋與「はい？」文化',
+        titleJp: '<ruby>居酒屋<rt>いざかや</rt></ruby><span class="pt-red">で</span>「はい？」<span class="pt-red">と</span><ruby>言<rt>い</rt></ruby>います',
+        subtitle: '第 5 堂 (12/28) 趣味小劇場：不可說「蛤？」、生啤酒與龍貓聊天',
+        usedWords: ['寒い', '暖簾', '生ビール', 'お湯をください', '先輩', 'はい？', '隣のトトロ'],
+        tip: '💡 文化提醒：在台灣習慣聽不清楚時說「蛤？」，但在日本說「は？」聽起來像挑釁罵人（「是三小？！」），一定要改說禮貌的「はい？」喔！',
+        paragraphs: [
+          {
+            jpHtml: '<ruby>今日<rt>きょう</rt></ruby><span class="pt-red">は</span><ruby>寒<rt>さむ</rt></ruby>いですね。<ruby>先輩<rt>せんぱい</rt></ruby><span class="pt-red">と</span><ruby>暖簾<rt>のれん</rt></ruby><span class="pt-red">を</span>くぐって<ruby>居酒屋<rt>いざかや</rt></ruby><span class="pt-red">に</span><ruby>入<rt>はい</rt></ruby>りました。<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>生<rt>なま</rt></ruby>ビール、<ruby>先輩<rt>せんぱい</rt></ruby><span class="pt-red">は</span>「お<ruby>湯<rt>ゆ</rt></ruby><span class="pt-red">を</span>ください」<span class="pt-red">と</span><ruby>言<rt>い</rt></ruby>いました。',
+            plainJp: 'きょうはさむいですね。せんぱいとのれんをくぐっていざかやにはいりました。わたしはなまびーる、せんぱいはおゆをくださいといいました。',
+            zh: '今天好冷呢。我和前輩掀開門簾走進了居酒屋。我點了生啤酒，前輩則說了「請給我熱水」。'
+          },
+          {
+            jpHtml: '<ruby>先輩<rt>せんぱい</rt></ruby><span class="pt-red">が</span>「<ruby>猫派<rt>ねこは</rt></ruby>ですか、<ruby>犬派<rt>いぬは</rt></ruby>ですか」<span class="pt-red">と</span><ruby>聞<rt>き</rt></ruby>きました。<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span>よく<ruby>聞<rt>き</rt></ruby>こえなくて、うっかり「は？」<span class="pt-red">と</span><ruby>言<rt>い</rt></ruby>いそうになりました！',
+            plainJp: 'せんぱいが、ねこはですか、いぬはですか、とききました。わたしはよくきこえなくて、うっかり、は？といいそうになりました！',
+            zh: '前輩問我：「你是貓派還是狗派？」我沒聽清楚，差點反射性脫口說出「蛤？（は？）」！'
+          },
+          {
+            jpHtml: 'やばい、<ruby>日本<rt>にほん</rt></ruby><span class="pt-red">で</span>「は？」<span class="pt-red">は</span>ダメです！<ruby>私<rt>わたし</rt></ruby><span class="pt-red">は</span><ruby>急<rt>いそ</rt></ruby>いで「はい？」<span class="pt-red">と</span><ruby>言<rt>い</rt></ruby>いました。<ruby>恥<rt>は</rt></ruby>ずかしい！でも<ruby>隣<rt>となり</rt></ruby><span class="pt-red">の</span>トトロ<span class="pt-red">が</span><ruby>好<rt>す</rt></ruby>きですから、<ruby>猫派<rt>ねこは</rt></ruby>です！',
+            plainJp: 'やばい、にほんで、は？はだめです！わたしはいそいで、はい？といいました。はずかしい！でもとなりのととろがすきですから、ねこはです！',
+            zh: '糟糕，在日本說「蛤？（は？）」是不行的！我趕緊改口禮貌地說「はい？（是的？）」。好糗啊！不過因為我喜歡《龍貓》，所以我是貓派！'
+          }
+        ]
+      },
+      {
+        id: 'story_8',
+        tabLabel: '🎵 8. 淚光閃閃歌詞精選',
+        titleJp: '<ruby>涙<rt>なだ</rt></ruby>そうそう（<ruby>夏川<rt>なつかわ</rt></ruby>りみ）',
+        subtitle: '第 6 堂 (12/31) 課堂主題曲：結合今天學的所有歌詞單字與い形容詞て形',
+        usedWords: ['古いアルバム', 'つぶやいた', 'いつも', '励まして', '晴れ渡る日', '面影', '一番星', 'さびしくて恋しくて'],
+        tip: '💡 歌詞文法亮點：「さびしくて 恋しくて（又寂寞又思念）」正是今天學的「い形容詞去い＋くて」連接法；「一番星（いちばんぼし）」則是連濁音！',
+        paragraphs: [
+          {
+            jpHtml: '<ruby>古<rt>ふる</rt></ruby>いアルバムめくり、ありがとう<span class="pt-red">って</span>つぶやいた。いつもいつも<ruby>胸<rt>むね</rt></ruby><span class="pt-red">の</span><ruby>中<rt>なか</rt></ruby>、<ruby>励<rt>はげ</rt></ruby>ましてくれる<ruby>人<rt>ひと</rt></ruby>よ。',
+            plainJp: 'ふるいあるばむめくり、ありがとうってつぶやいた。いつもいつもむねのなか、はげましてくれるひとよ。',
+            zh: '翻開舊相簿，輕聲低語著「謝謝」。總是在我內心深處，鼓勵著我的那個人啊。'
+          },
+          {
+            jpHtml: '<ruby>晴<rt>は</rt></ruby>れ<ruby>渡<rt>わた</rt></ruby>る<ruby>日<rt>ひ</rt></ruby><span class="pt-red">も</span><ruby>雨<rt>あめ</rt></ruby><span class="pt-red">の</span><ruby>日<rt>ひ</rt></ruby><span class="pt-red">も</span>、<ruby>浮<rt>う</rt></ruby>かぶあの<ruby>笑顔<rt>えがお</rt></ruby>。<ruby>想<rt>おも</rt></ruby>い<ruby>出<rt>で</rt></ruby><ruby>遠<rt>とお</rt></ruby>くあせても、<ruby>面影<rt>おもかげ</rt></ruby><ruby>探<rt>さが</rt></ruby>して、<ruby>蘇<rt>よみがえ</rt></ruby>る<ruby>日<rt>ひ</rt></ruby><span class="pt-red">は</span><ruby>涙<rt>なだ</rt></ruby>そうそう。',
+            plainJp: 'はれわたるひもあめのひも、うかぶあのえがお。おもいでとおくあせても、おもかげさがして、よみがえるひはなだそうそう。',
+            zh: '無論晴空萬里的日子或下雨天，總浮現那抹笑容。即使回憶在遠方褪色，依然尋找著你的身影，記憶重現的日子裡總是淚光閃閃。'
+          },
+          {
+            jpHtml: '<ruby>一番星<rt>いちばんぼし</rt></ruby><span class="pt-red">に</span><ruby>祈<rt>いの</rt></ruby>る、それ<span class="pt-red">が</span><ruby>私<rt>わたし</rt></ruby><span class="pt-red">の</span>くせ<span class="pt-red">に</span>なり、<ruby>夕暮<rt>ゆうぐ</rt></ruby>れ<span class="pt-red">に</span><ruby>見上<rt>みあ</rt></ruby>げる<ruby>空<rt>そら</rt></ruby>、<ruby>心<rt>こころ</rt></ruby>いっぱいあなた<span class="pt-red">探<rt>さが</rt></ruby>す。さびしくて、<ruby>恋<rt>こい</rt></ruby>しくて、<ruby>君<rt>きみ</rt></ruby><span class="pt-red">へ</span><span class="pt-red">の</span><ruby>想<rt>おも</rt></ruby>い<ruby>涙<rt>なだ</rt></ruby>そうそう。',
+            plainJp: 'いちばんぼしにいのる、それがわたしのくせになり、ゆうぐれにみあげるそら、こころいっぱいあなたさがす。さびしくて、こいしくて、きみへのおもいなだそうそう。',
+            zh: '向第一顆星星祈禱，已成了我的習慣；在黃昏仰望的天空裡，滿心尋找著你。好寂寞、好思念，對你的思念化作淚光閃閃。'
+          }
+        ]
+      }
+    ];
 
     function speakJapanese(text, btnElement = null) {
       if (!('speechSynthesis' in window)) {
@@ -3606,56 +4109,6 @@
 
     /**
      * ============================================================================
-     * 視覺插畫貼紙對應 (getVisualBadgeHtml)
-     * ============================================================================
-     */
-    function getVisualBadgeHtml(item, size = 'md') {
-      const iconMap = {
-        'いちご': '🍓', '肉': '🥩', '牛乳': '🥛', '餃子': '🥟', 'コーヒー': '☕', 'ラテ': '🥤',
-        '地下鉄': '🚇', '味噌': '🍜', '豚骨': '🍖', '醤油': '🫙', '会社': '🏢', '百': '💯',
-        '三百': '💴', '六百': '💴', '千': '💴', '万': '💰', 'いただきます': '🙏', 'ただいま': '🏠',
-        'お帰り': '🏡', 'お元気ですか': '😊', 'どうぞ': '🤲', '心配しないで': '🍀', 'どうしよう': '💦',
-        '早く': '⚡', '急いで': '🏃', 'なるほど': '💡', 'また明日': '👋', 'びっくりした': '😲',
-        '助けて': '🆘', 'やばい': '🔥', 'こんにちは': '☀️', '秋': '🍁', '明日': '📅', '来週': '🗓️',
-        '今日': '🌞', 'いい天気': '🌤️', '雨': '☔', '愛子': '👧', '台湾人': '🇹🇼', '赤ちゃん': '👶',
-        'お母さん': '👩', '顔': '🙂', '鼾': '💤', '風邪': '😷', '梅飴': '🍬', 'うどん': '🍲',
-        'ウーロン茶': '🍵', '御田': '🍢', 'いか': '🦑', '柿': '🍊', '柿種': '🍘', 'お酒': '🍶',
-        '石鹸': '🧼', '家': '🏠', '上': '⬆️', '上野': '🐼', '大阪': '🏯', '駅': '🚉',
-        '郵便局': '🏣', 'くま': '🐻', '日本円': '💴', '台湾元': '💵', '100円': '🪙', '十': '🔟',
-        '九': '9️⃣', '五': '5️⃣', '声': '🗣️', '音': '🔔', '学校': '🏫', '暑い': '🥵',
-        'かわいい': '🥰', '大きい': '🐘', '小さい': '🐜', '危ない': '⚠️', '可笑しい': '🤣', '旨い': '😋',
-        '青い': '🔵', '赤い': '🔴', 'すごい': '✨', '行く': '✈️', 'ぴかぴか': '⚡', '音柱': '⚔️',
-        '刺身': '🍣', 'しゃぶしゃぶ': '🍲', '焼肉': '🥩', '章魚焼き': '🐙', '鯛焼き': '🐟',
-        '焼蕎麦': '🍝', 'お好み焼き': '🥞', '抹茶ラテ': '🍵', '紅茶': '🫖', '緑茶': '🍃',
-        '海老': '🦐', '海老フライ': '🍤', '豚カツ': '🍛', '苺大福': '🍡', '苺練乳': '🍓',
-        'ミルク': '🥛', 'ご飯': '🍚', 'ベジタリアン': '🥗', 'ビーガン': '🌱', '海の幸': '🦞',
-        '蟹': '🦀', 'カキフライ': '🦪', '定番': '👑', '中華一番': '👨‍🍳', '番号': '🔢',
-        'ナンバー': '🔢', 'ルーム': '🚪', '部屋番号': '🏨', '一生懸命営業中': '🏮', 'いいですね': '👍',
-        'すみません': '🙇', 'そうですね': '🤝', '今日は木曜日です': '📅', '逃げて': '💨', '止まれ': '🛑',
-        'お兄さん': '👦', 'お姉さん': '👧', '空気': '🌬️', '空港': '✈️', '桃太郎': '🍑',
-        '写真': '📷', 'すし': '🍣', '韓国': '🇰🇷', '監獄': '⛓️', '蓮華': '🥄', 'スプーン': '🥄',
-        '三': '3️⃣', '散歩': '🚶', '傘': '☂️', '西': '🧭', '以心伝心': '💞', '世界': '🌍',
-        '先生': '👨‍🏫', '学生': '🎒', '賛成': '🙋', 'くせ毛': '🦱', 'パーマ': '💇', '嘘': '🤥',
-        '味噌汁': '🥣', '屋台': '🏮', '北': '🧭', '一': '1️⃣', '七': '7️⃣', '愛知': '🏯',
-        '知識': '📚', '痴漢': '🚨', 'おやつ': '🍪', '自転車': '🚲', '切手': '✉️', '手紙': '💌',
-        '一昨日': '⏮️', '昨日': '⏪', 'あと': '⏩', '綺麗': '🌸', 'おいしい': '😋', '寂しい': '🥺',
-        '安い': '🏷️', '酸っぱい': '🍋', 'しょっぱい': '🧂', '遠い': '🔭', '近い': '📍',
-        'はい？': '🙋', 'なんて言うか': '💭', '猫派ですか、犬派ですか': '🐱', 'お湯をください': '♨️',
-        'これはおいしい': '😋', '今日は寒い': '🥶', '放して！': '🖐️', '奈良': '🦌',
-        '隣のトトロ': '🌿', '生放送': '📺', '生ビール': '🍺', '皆さん': '👥', '主': '👑',
-        '温もり': '🔥', '暖かい水': '💧', 'ホット': '☕', 'アイス': '🧊', '常温': '🌡️',
-        '箸': '🥢', '眼鏡': '👓', '猫背': '🐈', '禰豆子': '🎋', '古着': '👕', '蚤の市': '🎪',
-        '暖簾': '🏮', '飲み物': '🥤', '先輩': '🎓', '八': '8️⃣', '温い': '♨️', '残念': '😥',
-        '恥ずかしい': '😳'
-      };
-
-      const emoji = iconMap[item.plainJapanese] || (item.category === 'phrase' ? '💬' : item.category === 'rule' ? '📌' : '📝');
-      const dim = size === 'lg' ? 'w-14 h-14 text-3xl rounded-2xl' : 'w-10 h-10 text-xl rounded-xl';
-      return `<div class="sticker-badge ${dim} flex items-center justify-center shrink-0 select-none">${emoji}</div>`;
-    }
-
-    /**
-     * ============================================================================
      * 導覽與模式切換控制
      * ============================================================================
      */
@@ -3721,7 +4174,7 @@
       const titleEl = document.getElementById('currentLessonTitle');
 
       if (state.selectedLesson === 'all') {
-        titleEl.textContent = '全部課程總覽（第 1 堂 ～ 第 5 堂）';
+        titleEl.textContent = '全部課程總覽（第 1 堂 ～ 第 6 堂）';
       } else {
         const found = lessons.find(l => l.lessonId === state.selectedLesson);
         titleEl.textContent = found ? `${found.lessonLabel}：${found.lessonTitle}` : '課程筆記';
@@ -3808,8 +4261,9 @@
       }
 
       const categoryGroups = [
-        { key: 'phrase', title: '🗣️ 實用句型與日常對話', badgeBg: 'bg-coralJp/15 text-coralJp' },
+        { key: 'phrase', title: '🗣️ 實用句型與職場禮儀', badgeBg: 'bg-coralJp/15 text-coralJp' },
         { key: 'vocab',  title: '📝 課堂核心單字',       badgeBg: 'bg-indigoJp/10 text-indigoJp' },
+        { key: 'color',  title: '🎨 顏色專區（日文色彩詞彙）', badgeBg: 'bg-rose-500/15 text-rose-700' },
         { key: 'rule',   title: '🔤 發音規則・文法與文化豆知識', badgeBg: 'bg-amber-500/15 text-amber-800' }
       ];
 
@@ -4117,7 +4571,7 @@
       const isMastered = state.masteredIds.has(item.id);
 
       counterEl.textContent = `卡片 ${state.fcIndex + 1} / ${state.fcList.length}`;
-      const catNames = { phrase: '🗣️ 實用句型', vocab: '📝 課堂單字', rule: '🔤 發音・文法與文化' };
+      const catNames = { phrase: '🗣️ 實用句型與禮儀', vocab: '📝 課堂單字', color: '🎨 顏色專區', rule: '🔤 發音・文法與文化' };
       document.getElementById('fcCategoryBadge').textContent = catNames[item.category] || '筆記';
       document.getElementById('fcVisualSticker').innerHTML = getVisualBadgeHtml(item, 'lg');
 
@@ -4135,9 +4589,24 @@
 
     /**
      * ============================================================================
-     * 模式 3：隨堂測驗 (Interactive Quiz)
+     * 模式 3：隨堂測驗 (日系繪本看圖猜詞 ＋ 2x2 糖果色數字徽章風格)
      * ============================================================================
      */
+    function setQuizModeType(modeType) {
+      state.quizModeType = modeType;
+      ['mixed', 'pic2jp'].forEach(t => {
+        const btn = document.getElementById(`qmode-${t}`);
+        if (!btn) return;
+        if (t === modeType) {
+          btn.classList.add('bg-indigoJp', 'text-white', 'shadow-2xs');
+          btn.classList.remove('text-indigoJp', 'hover:bg-white/70');
+        } else {
+          btn.classList.remove('bg-indigoJp', 'text-white', 'shadow-2xs');
+          btn.classList.add('text-indigoJp', 'hover:bg-white/70');
+        }
+      });
+    }
+
     function resetQuizUI() {
       document.getElementById('quizStartScreen').classList.remove('hidden');
       document.getElementById('quizPlayScreen').classList.add('hidden');
@@ -4145,7 +4614,12 @@
     }
 
     function startQuiz(count) {
-      const pool = getFilteredItems(true).filter(i => i.id !== 'l4_r1');
+      let pool = getFilteredItems(true).filter(i => i.id !== 'l4_r1');
+      if (state.quizModeType === 'pic2jp') {
+        const pictorialPool = pool.filter(i => PICTORIAL_VOCAB_KEYS.has(i.plainJapanese));
+        if (pictorialPool.length >= 4) pool = pictorialPool;
+      }
+
       if (pool.length < 4) {
         showToast('⚠️ 目前篩選範圍題目不足 4 題，請先選「全部課程」或「全部分類」');
         return;
@@ -4155,8 +4629,14 @@
       const selected = shuffled.slice(0, Math.min(count, shuffled.length));
 
       state.quizQuestions = selected.map(target => {
-        const types = ['jp2zh', 'zh2jp', 'audio2zh'];
-        const qType = types[Math.floor(Math.random() * types.length)];
+        let qType = 'pic2jp';
+        if (state.quizModeType === 'mixed') {
+          const canPic = PICTORIAL_VOCAB_KEYS.has(target.plainJapanese);
+          const types = canPic
+            ? ['pic2jp', 'pic2jp', 'jp2zh', 'audio2zh']
+            : ['jp2zh', 'zh2jp', 'audio2zh'];
+          qType = types[Math.floor(Math.random() * types.length)];
+        }
         const distractors = pool
           .filter(x => x.id !== target.id)
           .sort(() => Math.random() - 0.5)
@@ -4177,6 +4657,22 @@
       renderQuizQuestion();
     }
 
+    function buildEhonIllustrationHtml(artOrEmoji, subHint = '') {
+      const centerVisual = (typeof artOrEmoji === 'object' && artOrEmoji.type === 'svg')
+        ? `<div class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-xs transform transition hover:scale-105">${artOrEmoji.html}</div>`
+        : `<div class="text-6xl sm:text-7xl drop-shadow-xs transform transition hover:scale-105">${typeof artOrEmoji === 'object' ? artOrEmoji.emoji : artOrEmoji}</div>`;
+
+      return `
+        <div class="ehon-cloud-stage w-44 h-36 sm:w-48 sm:h-40 rounded-3xl flex flex-col items-center justify-center px-3 py-2 select-none">
+          ${centerVisual}
+          <div class="mt-1 flex items-center gap-1.5 text-xs opacity-80">
+            <span>🌼</span><span class="text-[#6B8E23] font-bold tracking-widest">🌱🌿🌱</span><span>🌼</span>
+          </div>
+          ${subHint ? `<div class="text-[11px] font-medium text-inkLight mt-0.5">${subHint}</div>` : ''}
+        </div>
+      `;
+    }
+
     function renderQuizQuestion() {
       const q = state.quizQuestions[state.quizIndex];
       state.quizAnswered = false;
@@ -4191,34 +4687,63 @@
       const audioBtn = document.getElementById('quizAudioBtn');
       const stickerEl = document.getElementById('quizVisualSticker');
 
-      if (q.qType === 'jp2zh') {
-        badgeEl.textContent = '📖 日文選中文';
-        stickerEl.innerHTML = getVisualBadgeHtml(q.target, 'lg');
-        promptEl.innerHTML = q.target.japaneseHtml;
+      const art = getVisualArtwork(q.target);
+
+      if (q.qType === 'pic2jp') {
+        badgeEl.textContent = '🖼️ 繪本看圖猜日文';
+        promptEl.innerHTML = '<span class="cursor-pointer hover:text-coralJp transition" onclick="speakJapanese(\'これはなんですか\', this)">これはなんですか？</span>';
+        stickerEl.innerHTML = buildEhonIllustrationHtml(art);
         audioBtn.classList.remove('hidden');
         audioBtn.classList.add('inline-flex');
+        audioBtn.innerHTML = '<span>🔊 聽問題：これはなんですか？</span>';
+      } else if (q.qType === 'jp2zh') {
+        badgeEl.textContent = '📖 日文選中文';
+        promptEl.innerHTML = q.target.japaneseHtml;
+        stickerEl.innerHTML = buildEhonIllustrationHtml(art);
+        audioBtn.classList.remove('hidden');
+        audioBtn.classList.add('inline-flex');
+        audioBtn.innerHTML = '<span>🔊 聽單字發音</span>';
       } else if (q.qType === 'zh2jp') {
         badgeEl.textContent = '✏️ 中文選日文';
-        stickerEl.innerHTML = getVisualBadgeHtml(q.target, 'lg');
         promptEl.textContent = q.target.meaning;
+        stickerEl.innerHTML = buildEhonIllustrationHtml(art);
         audioBtn.classList.add('hidden');
         audioBtn.classList.remove('inline-flex');
       } else {
         badgeEl.textContent = '🎧 聽力辨識選中文';
-        stickerEl.innerHTML = `<div class="sticker-badge w-14 h-14 text-3xl rounded-2xl flex items-center justify-center">👂</div>`;
-        promptEl.textContent = '請點擊下方按鈕聆聽日文發音';
+        promptEl.textContent = 'おとを きいて えらびましょう！';
+        stickerEl.innerHTML = buildEhonIllustrationHtml('👂', '點擊上方按鈕聽發音');
         audioBtn.classList.remove('hidden');
         audioBtn.classList.add('inline-flex');
+        audioBtn.innerHTML = '<span>🔊 點擊播放題目發音</span>';
         setTimeout(() => speakQuizPrompt(audioBtn), 250);
       }
 
+      // 參考圖片的 2x2 糖果色底色配置（1粉紅、2粉綠、3粉藍、4粉黃）
+      const pastelThemes = [
+        { bg: '#FADADD', border: '#F3B8C0' }, // 1. 粉紅
+        { bg: '#D5F2DF', border: '#AEE2C0' }, // 2. 粉綠
+        { bg: '#D6E8FA', border: '#B2D2F2' }, // 3. 粉藍
+        { bg: '#FDEEC3', border: '#F5DA92' }  // 4. 粉黃
+      ];
+
       const optionsEl = document.getElementById('quizOptions');
       optionsEl.innerHTML = q.options.map((opt, idx) => {
-        const label = q.qType === 'zh2jp' ? opt.japaneseHtml : opt.meaning;
+        const theme = pastelThemes[idx % 4];
+        const isJpOption = (q.qType === 'pic2jp' || q.qType === 'zh2jp');
+        // 在「看圖猜日文」模式中顯示純平假名或漢字，讓畫面像繪本一樣乾淨好讀
+        const label = isJpOption ? (opt.reading || opt.plainJapanese) : opt.meaning;
+
         return `
           <button onclick="submitQuizAnswer(${idx}, this)"
-            class="quiz-opt-btn w-full text-left p-3.5 rounded-2xl border-2 border-linePaper bg-paper/40 hover:border-indigoJp font-bold text-sm sm:text-base text-indigoJp transition">
-            ${label}
+            style="background-color: ${theme.bg}; border-color: ${theme.border};"
+            class="quiz-opt-btn relative flex items-center rounded-2xl border-2 p-1.5 pr-3 shadow-2xs hover:brightness-95 active:scale-[0.99] transition min-h-[56px]">
+            <span class="w-11 h-11 rounded-xl bg-[#5BB947] text-white font-extrabold text-lg sm:text-xl flex items-center justify-center shrink-0 shadow-2xs">
+              ${idx + 1}.
+            </span>
+            <span class="flex-1 text-center font-jp font-extrabold text-base sm:text-lg text-[#1F2937] px-2 leading-snug">
+              ${label}
+            </span>
           </button>
         `;
       }).join('');
@@ -4226,7 +4751,11 @@
 
     function speakQuizPrompt(btn) {
       const q = state.quizQuestions[state.quizIndex];
-      speakJapanese(q.target.plainJapanese || q.target.reading, btn);
+      if (q.qType === 'pic2jp') {
+        speakJapanese('これはなんですか', btn);
+      } else {
+        speakJapanese(q.target.plainJapanese || q.target.reading, btn);
+      }
     }
 
     function submitQuizAnswer(selectedIdx, btnEl) {
@@ -4241,11 +4770,15 @@
       allBtns.forEach((b, i) => {
         b.disabled = true;
         if (q.options[i].id === q.target.id) {
-          b.classList.remove('border-linePaper', 'bg-paper/40');
-          b.classList.add('border-sageJp', 'bg-sageJp/15', 'text-sageJp');
+          b.style.backgroundColor = '#DCFCE7';
+          b.style.borderColor = '#22C55E';
+          b.classList.add('ring-2', 'ring-[#22C55E]');
         } else if (i === selectedIdx && !isCorrect) {
-          b.classList.remove('border-linePaper', 'bg-paper/40');
-          b.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-700');
+          b.style.backgroundColor = '#FFE4E6';
+          b.style.borderColor = '#F43F5E';
+          b.classList.add('ring-2', 'ring-[#F43F5E]');
+        } else {
+          b.classList.add('opacity-55');
         }
       });
 
@@ -4259,7 +4792,7 @@
         state.quizScore += 10;
         document.getElementById('quizScoreLabel').textContent = `目前得分：${state.quizScore}`;
         fbBox.classList.add('bg-sageJp/15', 'text-sageJp');
-        fbTitle.textContent = '⭕ 答對了！太棒了！';
+        fbTitle.textContent = `⭕ 答對了！${q.target.plainJapanese}（${q.target.meaning}）`;
       } else {
         state.quizWrongItems.push(q.target);
         fbBox.classList.add('bg-rose-50', 'text-rose-700');
